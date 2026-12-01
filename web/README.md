@@ -55,7 +55,7 @@ Każdy krój ma jedną rolę: szeryfowy Newsreader tylko w nagłówkach h1–h3 
 Jedynym ozdobnikiem jest motyw z edytora kodu, wzięty z logo: bursztynowa belka pod trzonem T to kursor `_`.
 
 - `.t-hero` jest złożone jak plik: każde bezpośrednie dziecko to linia z numerem w rynnie, `h1` to bieżąca linia, a po nim stoi bursztynowy kursor, który mruga trzy razy po załadowaniu (bez animacji przy `prefers-reduced-motion`). Numery i kursor mają pusty tekst alternatywny, więc czytnik ekranu ich nie czyta.
-- Przycisk główny ma bursztynową dolną krawędź, a karta z linkiem zmienia górną krawędź na bursztyn po najechaniu.
+- Przycisk główny ma bursztynową dolną krawędź (`--tacit-color-primary-bar`; w ciemnym motywie, na bursztynowym przycisku, ciemniejszy bursztyn), a karta z linkiem zmienia górną krawędź na bursztyn po najechaniu.
 - Bursztyn jest tu wyłącznie ozdobą (w jasnym motywie ma 2:1), więc żaden stan nie zależy tylko od niego.
 
 ## Punkty przełamania
