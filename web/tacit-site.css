@@ -1328,7 +1328,9 @@
 		white-space: nowrap;
 	}
 
-	.t-table tr:last-child > * {
+	/* Tylko ostatni wiersz danych. Nagłówek ma jeden wiersz, który też jest ostatni w <thead>, a jego linia oddziela
+	   nagłówek od danych. */
+	.t-table tbody tr:last-child > * {
 		border-bottom: 0;
 	}
 
