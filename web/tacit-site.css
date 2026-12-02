@@ -1288,6 +1288,9 @@
 	/* ── Tabela w ramce, przewijana poziomo na wąskich ekranach.
 	   Znacznik: <div class="t-table" role="region" aria-label="…" tabindex="0"><table>…</table></div> ── */
 	.t-table {
+		/* Ukryty dopisek w komórce (.t-visually-hidden, np. „Usuń <nazwa>”) ma position: absolute. Bez tego
+		   odnosiłby się do strony, wychodził poza przewijaną ramkę i poszerzał stronę przy 320 px (WCAG 1.4.10). */
+		position: relative;
 		overflow-x: auto;
 		border: var(--tacit-border-width) solid var(--tacit-color-line);
 		border-radius: var(--tacit-radius-lg);
