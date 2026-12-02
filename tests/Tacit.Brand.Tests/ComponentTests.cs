@@ -69,6 +69,22 @@ public sealed class CalloutTests : BunitContext
 		Assert.Equal(role, cut.Find(".t-callout").GetAttribute("role"));
 	}
 
+	[Theory]
+	[InlineData(TacitTone.Info, "circle")]
+	[InlineData(TacitTone.Success, "circle")]
+	[InlineData(TacitTone.Warning, "path")]
+	[InlineData(TacitTone.Danger, "circle")]
+	public void Icon_is_decorative_and_matches_tone(TacitTone tone, string firstShape)
+	{
+		var cut = Render<TacitCallout>(p => p.Add(c => c.Tone, tone).AddChildContent("Treść."));
+
+		var icon = cut.Find(".t-callout > svg.t-callout__icon");
+		Assert.Equal("true", icon.GetAttribute("aria-hidden"));
+		Assert.Equal("false", icon.GetAttribute("focusable"));
+		Assert.Equal(firstShape, icon.FirstElementChild!.LocalName);
+		Assert.Equal("Treść.", cut.Find(".t-callout__body > div").TextContent);
+	}
+
 	[Fact]
 	public void Empty_title_hides_title()
 	{

@@ -1,6 +1,7 @@
 @*
     Komunikat .t-callout. Rodzaj komunikatu niesie tytuł, nie tylko kolor (WCAG 1.4.1), dlatego bez Title
     komponent pokazuje tytuł domyślny dla tonu („Informacja”, „Gotowe”, „Ostrzeżenie”, „Błąd”).
+    Ikona tonu (ⓘ ✓ ⚠ ✕) przyspiesza rozpoznanie, ale jest ozdobą (aria-hidden): znaczenie zostaje w tytule.
 
     <TacitCallout Tone="TacitTone.Danger" Live="TacitLive.Assertive">Nie udało się zapisać klienta.</TacitCallout>
 
@@ -9,11 +10,30 @@
 *@
 
 <div @attributes="AdditionalAttributes" class="@CssClass" role="@Role">
-    @if (TitleText.Length > 0)
-    {
-        <span class="t-callout__title">@TitleText</span>
-    }
-    <div>@ChildContent</div>
+    <svg class="t-callout__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        @switch (Tone)
+        {
+            case TacitTone.Success:
+                <circle cx="8" cy="8" r="6.5" /><path d="M5.25 8.25l2 2 3.5-4" />
+                break;
+            case TacitTone.Warning:
+                <path d="M8 1.75l6.5 12H1.5z" /><path d="M8 6.25v3M8 11.5v.1" />
+                break;
+            case TacitTone.Danger:
+                <circle cx="8" cy="8" r="6.5" /><path d="M6 6l4 4M10 6l-4 4" />
+                break;
+            default:
+                <circle cx="8" cy="8" r="6.5" /><path d="M8 7.25v4M8 4.9v.1" />
+                break;
+        }
+    </svg>
+    <div class="t-callout__body">
+        @if (TitleText.Length > 0)
+        {
+            <span class="t-callout__title">@TitleText</span>
+        }
+        <div>@ChildContent</div>
+    </div>
 </div>
 
 @code {
