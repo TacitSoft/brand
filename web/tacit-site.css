@@ -1142,10 +1142,16 @@
 		font-weight: 500;
 	}
 
+	/* Ikona ostrzeżenia jak w TacitCallout. Maska zamiast znaku „⚠”, który część systemów rysuje jako kolorowe emoji. */
 	.t-error::before,
 	.validation-message::before {
-		content: "⚠" / "";
+		content: "" / "";
 		flex: none;
+		width: 1em;
+		height: 1em;
+		margin-block-start: 0.3em;
+		background: currentColor;
+		mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.75l6.5 12H1.5z"/><path d="M8 6.25v3M8 11.5v.1"/></svg>') center / contain no-repeat;
 	}
 
 	/* Podsumowanie błędów nad formularzem (<ValidationSummary /> w Blazorze) */
@@ -1205,7 +1211,11 @@
 		pointer-events: none;
 	}
 
-	/* ── Komunikaty (callout). Typ komunikatu wynika z ikony i tytułu, nie tylko z koloru. ── */
+	/* ── Komunikaty (callout). Typ komunikatu wynika z tytułu i ikony, nie tylko z koloru.
+	   Znacznik: <div class="t-callout"><svg class="t-callout__icon" aria-hidden="true">…</svg>
+	   <div class="t-callout__body"><span class="t-callout__title">…</span><div>…</div></div></div>.
+	   Ikona stoi w osobnej kolumnie, wyrównana do środka pierwszej linii (1em + 0.3em przy interlinii 1.6).
+	   Starszy znacznik bez ikony (tytuł i treść bezpośrednio w .t-callout) dalej działa jako jedna kolumna. ── */
 	.t-callout {
 		--_tone: var(--tacit-color-info);
 		--_tone-bg: var(--tacit-color-info-soft);
@@ -1215,6 +1225,25 @@
 		border-inline-start: 3px solid var(--_tone);
 		border-radius: var(--tacit-radius-sm) var(--tacit-radius) var(--tacit-radius) var(--tacit-radius-sm);
 		background: var(--_tone-bg);
+	}
+
+	.t-callout:has(> .t-callout__icon) {
+		grid-template-columns: auto 1fr;
+		align-items: start;
+		gap: var(--tacit-space-3);
+	}
+
+	.t-callout__icon {
+		width: 1em;
+		height: 1em;
+		margin-block-start: 0.3em;
+		color: var(--_tone);
+	}
+
+	.t-callout__body {
+		display: grid;
+		gap: var(--tacit-space-1);
+		min-width: 0;
 	}
 
 	.t-callout__title {
