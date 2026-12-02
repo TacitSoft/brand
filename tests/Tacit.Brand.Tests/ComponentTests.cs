@@ -259,6 +259,21 @@ public sealed class FieldTests : BunitContext
 	}
 
 	[Fact]
+	public void Summary_looks_like_danger_callout_with_decorative_icon()
+	{
+		var cut = Render<ClientForm>();
+
+		cut.Find("form").Submit();
+
+		var summary = cut.Find(".validation-errors");
+		Assert.Equal(["t-callout", "t-callout--danger", "validation-errors"], summary.ClassList.ToArray());
+		var icon = summary.QuerySelector(":scope > svg.t-callout__icon")!;
+		Assert.Equal("true", icon.GetAttribute("aria-hidden"));
+		Assert.Equal("false", icon.GetAttribute("focusable"));
+		Assert.NotNull(summary.QuerySelector(":scope > .t-callout__body > strong.t-callout__title + ul"));
+	}
+
+	[Fact]
 	public void Summary_keeps_other_errors_with_the_same_message()
 	{
 		var cut = Render<ClientForm>();
