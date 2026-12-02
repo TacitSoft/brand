@@ -84,6 +84,9 @@
 	--tacit-color-on-primary: light-dark(var(--tacit-brand-mark), var(--tacit-navy-950));
 	--tacit-color-primary-soft: light-dark(var(--tacit-navy-100), var(--tacit-navy-750));
 	--tacit-color-on-primary-soft: light-dark(var(--tacit-brand-navy), var(--tacit-navy-300));
+	/* Dolna krawędź przycisku głównego (kursor „_” z logo). W ciemnym motywie przycisk jest bursztynowy,
+	   więc krawędź to ciemniejszy bursztyn; granat zlewałby się z tłem strony. Ozdoba, bez wymogu kontrastu. */
+	--tacit-color-primary-bar: light-dark(var(--tacit-brand-accent), var(--tacit-amber-700));
 
 	/* Akcent marki. Pomarańcz na bieli ma tylko 2:1, więc w jasnym motywie jako kolor tekstu
 	   służy ciemny wariant (accent-text); jasny pomarańcz jest tam wyłącznie ozdobą (paski, kropki). */
