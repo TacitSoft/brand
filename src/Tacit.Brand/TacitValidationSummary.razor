@@ -2,7 +2,8 @@
 @*
     Podsumowanie błędów nad formularzem (.validation-errors), zamiennik <ValidationSummary />. Błąd pola w
     <TacitField For="…"> jest linkiem do kontrolki, a po nieudanym wysłaniu w trybie interaktywnym podsumowanie
-    dostaje fokus, więc czytnik ekranu od razu je czyta (WCAG 3.3.1).
+    dostaje fokus, więc czytnik ekranu od razu je czyta (WCAG 3.3.1). Wygląda jak TacitCallout w tonie Danger;
+    ikona ✕ jest ozdobą (aria-hidden).
 
     <EditForm Model="model" OnValidSubmit="Save">
         <DataAnnotationsValidator />
@@ -16,21 +17,26 @@
 
 @if (errors.Count > 0)
 {
-    <div @attributes="AdditionalAttributes" class="@Css.Join("validation-errors", Css.From(AdditionalAttributes))" tabindex="-1" @ref="element">
-        <strong>@Title(errors.Count)</strong>
-        <ul>
-            @foreach (var (message, id) in errors)
-            {
-                @if (id is null)
+    <div @attributes="AdditionalAttributes" class="@Css.Join("t-callout t-callout--danger validation-errors", Css.From(AdditionalAttributes))" tabindex="-1" @ref="element">
+        <svg class="t-callout__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="6.5" /><path d="M6 6l4 4M10 6l-4 4" />
+        </svg>
+        <div class="t-callout__body">
+            <strong class="t-callout__title">@Title(errors.Count)</strong>
+            <ul>
+                @foreach (var (message, id) in errors)
                 {
-                    <li>@message</li>
+                    @if (id is null)
+                    {
+                        <li>@message</li>
+                    }
+                    else
+                    {
+                        <li><a href="@($"{currentPath}#{id}")">@message</a></li>
+                    }
                 }
-                else
-                {
-                    <li><a href="@($"{currentPath}#{id}")">@message</a></li>
-                }
-            }
-        </ul>
+            </ul>
+        </div>
     </div>
 }
 

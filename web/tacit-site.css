@@ -290,6 +290,12 @@
 		align-content: start;
 	}
 
+	/* Element siatki ma domyślnie min-width: auto, więc jeden długi wyraz (adres URL, identyfikator) poszerzał
+	   całą kolumnę poza ekran przy 320 px. Z min-width: 0 wyraz łamie się dzięki overflow-wrap z body (WCAG 1.4.10). */
+	.t-stack > * {
+		min-width: 0;
+	}
+
 	.t-cluster {
 		display: flex;
 		flex-wrap: wrap;
@@ -1154,15 +1160,36 @@
 		mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.75l6.5 12H1.5z"/><path d="M8 6.25v3M8 11.5v.1"/></svg>') center / contain no-repeat;
 	}
 
-	/* Podsumowanie błędów nad formularzem (<ValidationSummary /> w Blazorze) */
+	/* Podsumowanie błędów nad formularzem. <TacitValidationSummary> renderuje komunikat jak TacitCallout w tonie Danger
+	   (<div class="t-callout t-callout--danger validation-errors"> z ikoną), więc tu jest tylko lista.
+	   <ValidationSummary /> z Blazora (<ul class="validation-errors"><li class="validation-message">) i starszy ręczny
+	   znacznik bez .t-callout dostają ten sam wygląd, bez ikony. */
 	.validation-errors {
 		margin: 0 0 var(--tacit-space-4);
-		padding: var(--tacit-space-4) var(--tacit-space-4) var(--tacit-space-4) var(--tacit-space-8);
-		border: var(--tacit-border-width) solid var(--tacit-color-danger);
-		border-inline-start-width: 4px;
-		border-radius: var(--tacit-radius);
+	}
+
+	.validation-errors:not(.t-callout) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--tacit-space-1);
+		padding: var(--tacit-space-4) var(--tacit-space-5);
+		border-inline-start: 3px solid var(--tacit-color-danger);
+		border-radius: var(--tacit-radius-sm) var(--tacit-radius) var(--tacit-radius) var(--tacit-radius-sm);
 		background: var(--tacit-color-danger-soft);
 		color: var(--tacit-color-fg);
+	}
+
+	ul.validation-errors {
+		list-style: none;
+	}
+
+	/* Wcięcie 1.25em zamiast 40 px z przeglądarki i bez jej marginesów 1em nad i pod listą. */
+	.validation-errors ul {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--tacit-space-1);
+		margin: 0;
+		padding-inline-start: 1.25em;
 	}
 
 	.t-select {
@@ -1220,6 +1247,8 @@
 		--_tone: var(--tacit-color-info);
 		--_tone-bg: var(--tacit-color-info-soft);
 		display: grid;
+		/* minmax(0, …): długi wyraz w treści łamie się zamiast poszerzać komunikat poza ekran (WCAG 1.4.10). */
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--tacit-space-1);
 		padding: var(--tacit-space-4) var(--tacit-space-5);
 		border-inline-start: 3px solid var(--_tone);
@@ -1228,7 +1257,7 @@
 	}
 
 	.t-callout:has(> .t-callout__icon) {
-		grid-template-columns: auto 1fr;
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: start;
 		gap: var(--tacit-space-3);
 	}
@@ -1242,6 +1271,7 @@
 
 	.t-callout__body {
 		display: grid;
+		grid-template-columns: minmax(0, 1fr);
 		gap: var(--tacit-space-1);
 		min-width: 0;
 	}
@@ -1774,6 +1804,7 @@
 		.t-badge,
 		.t-tags > li,
 		.t-callout,
+		.validation-errors,
 		.t-command,
 		.t-segmented button,
 		.t-segmented a {
