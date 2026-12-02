@@ -1288,18 +1288,44 @@
 	/* ── Tabela w ramce, przewijana poziomo na wąskich ekranach.
 	   Znacznik: <div class="t-table" role="region" aria-label="…" tabindex="0"><table>…</table></div> ── */
 	.t-table {
+		/* Cień przy krawędzi, za którą jest jeszcze treść. Dwie warstwy w kolorze karty przewijają się z treścią
+		   (local) i zasłaniają cień (scroll) na tym końcu, do którego tabela już dojechała. Cień ma kolor tekstu:
+		   w jasnym motywie szary, w ciemnym jasna poświata (ciemny cień na ciemnej karcie byłby niewidoczny). */
+		--_shade: color-mix(in srgb, var(--tacit-color-fg) 18%, transparent);
 		/* Ukryty dopisek w komórce (.t-visually-hidden, np. „Usuń <nazwa>”) ma position: absolute. Bez tego
 		   odnosiłby się do strony, wychodził poza przewijaną ramkę i poszerzał stronę przy 320 px (WCAG 1.4.10). */
 		position: relative;
 		overflow-x: auto;
 		border: var(--tacit-border-width) solid var(--tacit-color-line);
 		border-radius: var(--tacit-radius-lg);
-		background: var(--tacit-color-surface);
+		background:
+			linear-gradient(to right, var(--tacit-color-surface) 30%, transparent) left / 2.5rem 100% no-repeat local,
+			linear-gradient(to left, var(--tacit-color-surface) 30%, transparent) right / 2.5rem 100% no-repeat local,
+			radial-gradient(farthest-side at 0 50%, var(--_shade), transparent) left / 0.75rem 100% no-repeat scroll,
+			radial-gradient(farthest-side at 100% 50%, var(--_shade), transparent) right / 0.75rem 100% no-repeat scroll,
+			var(--tacit-color-surface);
 	}
 
+	/* Komórka nazywająca wiersz (<th scope="row">) jest najważniejsza w wierszu: pełny kolor tekstu i waga 500. */
 	.t-table tbody th {
-		color: var(--tacit-color-fg-muted);
 		font-weight: 500;
+	}
+
+	/* Identyfikator to jedna wartość; łamanie na myślniku („portal- / partner”) wygląda jak dwie. Tabela i tak
+	   przewija się w bok. Długie wartości (.t-mono.t-small, np. adresy URL) dalej się łamią, żeby nie wymuszały
+	   przewijania na szerokim ekranie. */
+	.t-table .t-mono:not(.t-small) {
+		white-space: nowrap;
+	}
+
+	/* Mały przycisk w komórce zajmuje w pionie tyle co linia tekstu, więc stoi w linii z resztą wiersza, a wiersz
+	   jest niższy. Cel dotyku zostaje 36 px. Przyciski w jednej komórce nie zawijają się, bo nachodziłyby na siebie. */
+	.t-table td > .t-btn--sm {
+		margin-block: calc((var(--tacit-leading-body) * var(--tacit-text-base) - var(--tacit-target-min-compact)) / 2);
+	}
+
+	.t-table td:has(> .t-btn--sm) {
+		white-space: nowrap;
 	}
 
 	.t-table tr:last-child > * {

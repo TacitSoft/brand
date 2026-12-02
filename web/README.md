@@ -201,7 +201,7 @@ import './tacit-theme-sync.js';
 | `.t-chips`, `.t-chip`, `.t-chip__count` | Filtry z `aria-pressed` |
 | `.t-field`, `.t-label`, `.t-hint`, `.t-error`, `.t-input`, `.t-select`, `.t-textarea`, `.t-check`, `.t-search` | Formularze. Obsługują też klasy z `EditForm` (`.invalid`, `.validation-message`, `.validation-errors`). Podsumowanie błędów `<TacitValidationSummary>` to `.t-callout.t-callout--danger.validation-errors` z ikoną; `<ul class="validation-errors">` z Blazora wygląda tak samo, bez ikony |
 | `.t-callout` + `--success`, `--warning`, `--danger`, `__icon`, `__body`, `__title` | Komunikaty (`<TacitCallout>`). Ikona tonu w osobnej kolumnie, gdy w środku jest `svg.t-callout__icon` (ozdobna, `aria-hidden`); znacznik w `web/preview.html`. Bez ikony jedna kolumna jak dotąd |
-| `.t-table` | Tabela w ramce, przewijana na wąskich ekranach (`<TacitTable>`) |
+| `.t-table` | Tabela w ramce, przewijana na wąskich ekranach (`<TacitTable>`), z cieniem przy krawędzi, za którą jest jeszcze treść. Identyfikatory `.t-mono` się nie łamią (`.t-mono.t-small` tak); mały przycisk w komórce stoi w linii z tekstem wiersza |
 | `.t-datagrid` | Ramka QuickGrid z `Theme="tacit"`: `.t-table` z siatką i `<TacitPaginator>` (paczka `Tacit.Brand.QuickGrid`) pod nią (`src/Tacit.Brand/README.md`, „QuickGrid”) |
 | `.t-command` | Polecenie do skopiowania (`dotnet add package …`) |
 | `.t-breadcrumbs`, `.t-empty`, `.t-footer` | Okruszki, stan pusty, stopka |
