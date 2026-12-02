@@ -1,6 +1,7 @@
 <title>Tacit Style Web</title>
 <meta name="description" content="Podgląd stylów serwisu Tacit w motywie jasnym i ciemnym">
 <script src="tacit-theme.js"></script>
+<script src="tacit-copy.js" defer></script>
 <link rel="stylesheet" href="tacit-fonts.css">
 <link rel="stylesheet" href="tacit-tokens.css">
 <link rel="stylesheet" href="tacit-site.css">
@@ -117,14 +118,13 @@ body { background: var(--tacit-color-bg); color: var(--tacit-color-fg); font: 40
           <p>Każda operacja zwraca sukces albo nazwany błąd (walidacja, brak zasobu, konflikt). Kod wywołujący widzi wszystkie ścieżki w sygnaturze i składa je w potoki zamiast łapać wyjątki. Szczegóły w <a href="#produkt">przewodniku po obsłudze błędów</a>.</p>
 
           <h3>Instalacja</h3>
-          <div class="t-command"><code id="cmd">dotnet add package Tacit.Results</code><button class="t-btn t-btn--sm" type="button" id="copy">Kopiuj</button></div>
-          <p class="t-visually-hidden" aria-live="polite" id="copy-status"></p>
+          <div class="t-command"><code>dotnet add package Tacit.Results</code><button class="t-btn t-btn--sm" type="button" data-tacit-copy hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8" height="8" rx="1.5"/><path d="M10.75 3.25v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg><span data-tacit-copy-label>Kopiuj</span></button><span class="t-visually-hidden" role="status" data-tacit-copy-status></span></div>
 
-          <pre tabindex="0" aria-label="Przykład użycia"><code>var result = await orders.FindAsync(id)
+          <div class="t-code"><div class="t-code__bar"><span class="t-code__lang">C#</span><button class="t-btn t-btn--sm" type="button" data-tacit-copy hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.25" y="5.25" width="8" height="8" rx="1.5"/><path d="M10.75 3.25v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5"/></svg><span data-tacit-copy-label>Kopiuj</span></button><span class="t-visually-hidden" role="status" data-tacit-copy-status></span></div><pre tabindex="0" role="region" aria-label="Przykład użycia"><code>var result = await orders.FindAsync(id)
     .Ensure(o =&gt; o.CanBeCancelled, Error.Conflict("order.locked"))
     .Map(o =&gt; o.Cancel());
 
-return result.Match(Results.Ok, error =&gt; error.ToProblem());</code></pre>
+return result.Match(Results.Ok, error =&gt; error.ToProblem());</code></pre></div>
 
           <h3>Edycje</h3>
           <div class="t-table" role="region" aria-label="Porównanie edycji" tabindex="0">
@@ -310,14 +310,6 @@ document.getElementById('swatches').innerHTML = names.map(n =>
 document.querySelector('.t-chips').addEventListener('click', e => {
   const b = e.target.closest('.t-chip'); if (!b) return;
   document.querySelectorAll('.t-chips .t-chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
-});
-
-// Kopiowanie polecenia z komunikatem dla czytnika ekranu.
-document.getElementById('copy').addEventListener('click', e => {
-  const btn = e.currentTarget, status = document.getElementById('copy-status');
-  const done = () => { btn.textContent = 'Skopiowano'; status.textContent = 'Polecenie skopiowane do schowka'; setTimeout(() => { btn.textContent = 'Kopiuj'; status.textContent = ''; }, 1600); };
-  const fallback = () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('cmd')); getSelection().removeAllRanges(); getSelection().addRange(r); };
-  try { navigator.clipboard.writeText(document.getElementById('cmd').textContent).then(done, fallback); } catch { fallback(); }
 });
 
 // Walidacja formularza: błędy przy polach, podsumowanie z fokusem.

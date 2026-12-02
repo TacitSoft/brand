@@ -157,10 +157,22 @@
 		overflow-wrap: anywhere;
 	}
 
+	/* Cień przy krawędzi, za którą jest jeszcze kod, jak w .t-table. Blok jest ciemny w obu motywach,
+	   więc cień to jasna poświata w kolorze tekstu kodu. */
+	pre,
+	.t-command code {
+		--_shade: color-mix(in srgb, var(--tacit-color-code-fg) 22%, transparent);
+		background:
+			linear-gradient(to right, var(--tacit-color-code-bg) 30%, transparent) left / 2.5rem 100% no-repeat local,
+			linear-gradient(to left, var(--tacit-color-code-bg) 30%, transparent) right / 2.5rem 100% no-repeat local,
+			radial-gradient(farthest-side at 0 50%, var(--_shade), transparent) left / 0.75rem 100% no-repeat scroll,
+			radial-gradient(farthest-side at 100% 50%, var(--_shade), transparent) right / 0.75rem 100% no-repeat scroll,
+			var(--tacit-color-code-bg);
+	}
+
 	pre {
 		padding: var(--tacit-space-4);
 		border-radius: var(--tacit-radius);
-		background: var(--tacit-color-code-bg);
 		color: var(--tacit-color-code-fg);
 		overflow-x: auto;
 		line-height: 1.5;
@@ -1334,8 +1346,13 @@
 		border-bottom: 0;
 	}
 
-	/* ── Polecenie do skopiowania (instalacja paczki) ── */
+	/* ── Polecenie do skopiowania (instalacja paczki). Znacznik:
+	   <div class="t-command"><code>dotnet add package …</code>
+	     <button class="t-btn t-btn--sm" type="button" data-tacit-copy hidden><span data-tacit-copy-label>Kopiuj</span></button>
+	     <span class="t-visually-hidden" role="status" data-tacit-copy-status></span></div>
+	   Kopiowanie i odsłonięcie przycisku: tacit-copy.js. ── */
 	.t-command {
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: var(--tacit-space-2);
@@ -1351,13 +1368,61 @@
 		flex: 1;
 		min-width: 0;
 		padding-block: var(--tacit-space-2);
-		background: none;
 		font-size: var(--tacit-text-sm);
 		white-space: nowrap;
 		overflow-x: auto;
 	}
 
-	.t-command .t-btn {
+	/* ── Blok kodu z paskiem: nazwa języka i przycisk „Kopiuj” (<TacitCode>). Znacznik:
+	   <div class="t-code"><div class="t-code__bar"><span class="t-code__lang">HTTP</span>
+	     <button class="t-btn t-btn--sm" type="button" data-tacit-copy hidden>…<span data-tacit-copy-label>Kopiuj</span></button>
+	     <span class="t-visually-hidden" role="status" data-tacit-copy-status></span></div>
+	   <pre tabindex="0" role="region" aria-label="…"><code>…</code></pre></div>
+	   Przycisk pokazuje tacit-copy.js; bez skryptu i bez nazwy języka pasek znika. ── */
+	.t-code {
+		/* Ukryty komunikat (.t-visually-hidden) ma position: absolute i nie może wyjść poza blok (jak w .t-table). */
+		position: relative;
+		min-width: 0;
+		border-radius: var(--tacit-radius);
+		background: var(--tacit-color-code-bg);
+		color: var(--tacit-color-code-fg);
+		color-scheme: dark;
+	}
+
+	.t-code__bar {
+		display: flex;
+		align-items: center;
+		gap: var(--tacit-space-2);
+		min-height: calc(var(--tacit-target-min-compact) + 2 * var(--tacit-space-1));
+		padding: var(--tacit-space-1) var(--tacit-space-1) var(--tacit-space-1) var(--tacit-space-4);
+		border-bottom: var(--tacit-border-width) solid rgb(255 255 255 / 0.12);
+	}
+
+	.t-code__bar:not(:has(.t-code__lang, .t-btn:not([hidden]))) {
+		display: none;
+	}
+
+	.t-code__lang {
+		color: var(--tacit-color-code-muted);
+		font-size: var(--tacit-text-sm);
+		font-weight: 600;
+	}
+
+	.t-code__bar .t-btn {
+		margin-inline-start: auto;
+	}
+
+	.t-code pre {
+		margin: 0;
+		border-radius: 0 0 var(--tacit-radius) var(--tacit-radius);
+	}
+
+	.t-code:not(:has(.t-code__lang, .t-btn:not([hidden]))) pre {
+		border-radius: var(--tacit-radius);
+	}
+
+	.t-command .t-btn,
+	.t-code .t-btn {
 		--_bg: transparent;
 		--_fg: var(--tacit-color-code-fg);
 		--_border: rgb(255 255 255 / 0.35);
@@ -1837,6 +1902,7 @@
 		.t-callout,
 		.validation-errors,
 		.t-command,
+		.t-code,
 		.t-segmented button,
 		.t-segmented a {
 			border: 1px solid ButtonText;

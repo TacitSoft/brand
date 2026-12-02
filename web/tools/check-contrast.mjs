@@ -80,6 +80,7 @@ const pairs = [
 	['info', 'info-soft', TEXT, 'komunikat informacyjny'],
 	['fg', 'info-soft', TEXT, 'tekst w komunikacie'],
 	['code-fg', 'code-bg', TEXT, 'blok kodu'],
+	['code-muted', 'code-bg', TEXT, 'nazwa języka nad blokiem kodu'],
 	['fg', 'code-inline-bg', TEXT, 'kod w tekście'],
 	['fg', 'selection', TEXT, 'zaznaczony tekst'],
 	['line-strong', 'surface', UI, 'ramka pola formularza na karcie'],
