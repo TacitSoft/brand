@@ -161,6 +161,91 @@ public sealed class BreadcrumbsTests : BunitContext
 	}
 }
 
+public sealed class HeaderTests : BunitContext
+{
+	[Fact]
+	public void Renders_brand_main_nav_with_current_page_theme_switch_and_end_content()
+	{
+		Services.GetRequiredService<NavigationManager>().NavigateTo("katalog/tacit-results");
+
+		var cut = Render<TacitHeader>(p => p
+			.Add(h => h.BrandTag, "backoffice")
+			.Add(h => h.Links, [new TacitLink("Start", "", NavLinkMatch.All), new TacitLink("Katalog", "katalog")])
+			.AddChildContent("<span id=\"end\">koniec</span>"));
+
+		Assert.Equal("t-header", cut.Find("header").ClassName);
+		var brand = cut.Find("a.t-brand");
+		Assert.Equal("", brand.QuerySelector("img")!.GetAttribute("alt"));
+		Assert.Equal("backoffice", brand.QuerySelector(".t-brand__tag")!.TextContent);
+		Assert.Equal("Tacit backoffice", System.Text.RegularExpressions.Regex.Replace(brand.TextContent, @"\s+", " ").Trim());
+		Assert.Equal("Główna", cut.Find("nav.t-nav").GetAttribute("aria-label"));
+		Assert.Equal("Katalog", cut.Find(".t-nav a[aria-current=page]").TextContent);
+		Assert.NotNull(cut.Find(".t-header__end > [data-tacit-theme-switch] ~ #end"));
+	}
+
+	[Fact]
+	public void Without_links_and_theme_switch_renders_only_brand_and_end()
+	{
+		var cut = Render<TacitHeader>(p => p.Add(h => h.ShowThemeSwitch, false));
+
+		Assert.Empty(cut.FindAll("nav"));
+		Assert.Empty(cut.FindAll("[data-tacit-theme-switch]"));
+		Assert.Empty(cut.FindAll(".t-brand__tag"));
+	}
+
+	[Fact]
+	public void Language_switch_names_each_language_in_itself_and_marks_current()
+	{
+		var cut = Render<TacitLanguageSwitch>(p => p
+			.Add(l => l.Items, [new TacitLanguage("pl", "/pl/"), new TacitLanguage("en", "/en/", "English")])
+			.Add(l => l.Current, "PL"));
+
+		Assert.Equal("Język", cut.Find("nav.t-segmented").GetAttribute("aria-label"));
+		var links = cut.FindAll("a");
+		Assert.Equal(["PL", "English"], links.Select(a => a.TextContent));
+		Assert.Equal(["en", "en"], [links[1].GetAttribute("lang")!, links[1].GetAttribute("hreflang")!]);
+		Assert.Equal("page", links[0].GetAttribute("aria-current"));
+		Assert.False(links[1].HasAttribute("aria-current"));
+	}
+
+	[Theory]
+	[InlineData("Anna Nowak", "Anna Nowak")]
+	[InlineData(null, "Konto")]
+	[InlineData("  ", "Konto")]
+	public void Account_link_label_is_never_empty(string? text, string expected)
+	{
+		var cut = Render<TacitAccountLink>(p => p.Add(a => a.Href, "konto").Add(a => a.Text, text));
+
+		var link = cut.Find("a");
+		Assert.Equal("t-btn t-btn--sm t-header__action", link.ClassName);
+		Assert.Equal("true", link.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+		Assert.Equal(expected, link.QuerySelector(".t-header__action-label")!.TextContent);
+	}
+
+	[Fact]
+	public void Skip_link_keeps_current_path_so_base_href_does_not_send_it_home()
+	{
+		Services.GetRequiredService<NavigationManager>().NavigateTo("backoffice/clients?strona=2");
+
+		var cut = Render<TacitSkipLink>();
+
+		var link = cut.Find("a.t-skip-link");
+		Assert.Equal("/backoffice/clients?strona=2#main", link.GetAttribute("href"));
+		Assert.Equal("Przejdź do treści", link.TextContent);
+	}
+
+	[Fact]
+	public void Footer_renders_text_and_links()
+	{
+		var cut = Render<TacitFooter>(p => p
+			.Add(f => f.Links, [new TacitLink("Prywatność", "prywatnosc")])
+			.AddChildContent("© Tacit"));
+
+		Assert.Equal("© Tacit", cut.Find(".t-footer__inner > span").TextContent);
+		Assert.Equal("prywatnosc", cut.Find(".t-footer ul a").GetAttribute("href"));
+	}
+}
+
 public sealed class CodeTests : BunitContext
 {
 	[Fact]

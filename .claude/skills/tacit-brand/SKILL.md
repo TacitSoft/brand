@@ -39,10 +39,10 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 
 - Remove Bootstrap and `app.css` styling from the Blazor template. Two design systems mean two sources of truth.
 - Icons are under `_content/Tacit.Brand/icons/`. `MapStaticAssets` and `@Assets[...]` fingerprint and compress the files; no bundler is needed.
-- `MainLayout` follows `App.razor.example`: `.t-page`, a `.t-skip-link` first, `.t-header` with `<nav class="t-nav" aria-label="…">` and `.t-header__end` holding `<ThemeSwitch />`, the language switch (`<nav class="t-segmented" aria-label="…">` with `lang` and `hreflang` on each link) and the account link, then `<main id="main" tabindex="-1" class="t-wrap t-main">`, `.t-footer`.
+- `MainLayout` follows `App.razor.example`: `.t-page` with `<TacitSkipLink />` first, `<TacitHeader Links>` (brand, main nav, `ThemeSwitch`) holding `<TacitLanguageSwitch Items Current>` and the account link, then `<main id="main" tabindex="-1" class="t-wrap t-main">` and `<TacitFooter Links>`. Do not hand-write `.t-header` or `.t-footer` markup. For translated theme labels pass `ShowThemeSwitch="false"` and put your own `<ThemeSwitch …/>` first in the header content; `NavLabel` must differ from the area menu's `Label`.
 - The header is sticky and one row from 64em; below that it wraps into two rows and scrolls away. In the header `ThemeSwitch` shows icons only (labels stay for screen readers, `title` gives the tooltip). From 80em a decorative trace miniature appears before `.t-header__end`; it is CSS only, needs no markup and yields space first when the header is crowded.
-- The account link is `<a class="t-btn t-btn--sm t-header__action">` with an `aria-hidden` icon and `<span class="t-header__action-label">` inside `<AuthorizeView>`. Below 36em only the icon shows, so the label must never be empty: fall back to a fixed text ("Konto") when `Identity.Name` is null, as `App.razor.example` does.
-- The skip link's `href` is the **current path plus `#main`**, because with `<base href="/">` a bare `#main` goes to the home page. `App.razor.example` shows it with `NavigationManager`.
+- The account link is `<TacitAccountLink Href Text>` inside `<AuthorizeView>` (the package has no authorization dependency). Below 36em only the icon shows, so an empty `Text` (`Identity.Name` null with JWT/OIDC) falls back to `FallbackText` ("Konto"); translate it in multilingual apps.
+- `<TacitSkipLink />` builds the `href` from the **current path plus `#main`**, because with `<base href="/">` a bare `#main` goes to the home page.
 - `Routes.razor` has `<FocusOnNavigate RouteData="routeData" Selector="h1" />`, so a screen reader announces each page after enhanced navigation.
 - Starlight and DocFX use the npm package `@tacitsoft/brand` with its adapters, not the NuGet package. Setup is in `web/README.md`.
 
@@ -161,7 +161,7 @@ The package adds a build step (also transitively, through a module UI package) t
 12. **Relying on `Busy` to stop double submits.** It sets `aria-busy` and a spinner but does not block clicks; ignore the second click in the handler.
 13. **Repeated "Edit" links in table rows** without a hidden suffix. Add `<span class="t-visually-hidden"> @item.Name</span>` so links differ in a screen reader's link list (WCAG 2.4.4).
 14. **A table with `<td>` headers or without `Label`.** Use `<th scope="col">` and `<th scope="row">`, and give `TacitTable` a `Label`.
-15. **A bare `href="#main"` skip link** or `#id` links in an app with `<base href="/">`. They navigate to the home page. Prefix the current path, as `TacitValidationSummary` does for its field links.
+15. **A bare `href="#main"` skip link** or `#id` links in an app with `<base href="/">`. They navigate to the home page. Use `<TacitSkipLink />`, and prefix the current path in other `#id` links, as `TacitValidationSummary` does for its field links.
 16. **Icon-only buttons without `aria-label`**, and decorative images or logos next to their name without `alt=""`.
 17. **Writing a new table, field or button component in a module library.** ADR-C-0031 point 9 wants module pages to look like one app; extend Tacit.Brand instead.
 18. **QuickGrid without `Theme="tacit"` or outside `.t-datagrid` > `.t-table`.** The default theme brings its own fonts, black SVG icons and a grey paginator, and a wide grid pushes the page sideways. Styling QuickGrid in a module's scoped CSS has the same effect as rule 17.
@@ -169,7 +169,7 @@ The package adds a build step (also transitively, through a module UI package) t
 20. **`OnRowClick` as the only way to open a row.** QuickGrid's clickable rows (`tr.row-clickable`) get no focus and no role, so keyboard and screen-reader users cannot reach the action (WCAG 2.1.1). Keep a link or `<TacitButton>` in a cell; the row click only shortens it.
 21. **.NET 11's `<Label For>` with `Input*` instead of `<TacitField>`.** It connects the label only: no hint or error through `aria-describedby`, no `aria-invalid`, no link from `TacitValidationSummary`. Same problem as rule 5.
 22. **The field name written both in `[Display]` and in `Label`.** Keep it in `[Display(Name)]` on the model and leave `Label` out, so the field label, the validation message and other views say the same thing.
-23. **An account link whose label is only `@context.User.Identity?.Name`.** With JWT/OIDC schemes that do not map the Name claim the link has no accessible name, and below 36em no visible text either. Add a fallback text.
+23. **A hand-written account link whose label is only `@context.User.Identity?.Name`.** With JWT/OIDC schemes that do not map the Name claim the link has no accessible name, and below 36em no visible text either. Use `<TacitAccountLink>`, which falls back to "Konto".
 24. **`TacitNav` with `SummaryLabel` equal to `Label`** (or left Polish in an English app). The screen reader then announces the area name twice; the summary says what the button does ("Menu").
 
 ## Accessibility duties left to the page

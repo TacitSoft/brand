@@ -1,0 +1,35 @@
+@*
+    Przełącznik języka w nagłówku (.t-segmented z linkami). Nazwa każdego języka jest w nim samym,
+    z lang i hreflang (WCAG 3.1.2), a bieżący język ma aria-current="page".
+
+    <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/")])" Current="pl" />
+*@
+
+@if (items.Count > 0)
+{
+    <nav @attributes="AdditionalAttributes" class="@Css.Join("t-segmented", Css.From(AdditionalAttributes))" aria-label="@Label">
+        @foreach (var language in items)
+        {
+            <a @key="language.Code" href="@language.Href" lang="@language.Code" hreflang="@language.Code"
+               aria-current="@(IsCurrent(language) ? "page" : null)">@(language.Text ?? language.Code.ToUpperInvariant())</a>
+        }
+    </nav>
+}
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<TacitLanguage>? Items { get; set; }
+
+    /// <summary>Kod bieżącego języka (np. „pl”), porównywany bez wielkości liter.</summary>
+    [Parameter] public string? Current { get; set; }
+
+    /// <summary>Etykieta landmarku. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string Label { get; set; } = "Język";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<TacitLanguage> items = [];
+
+    protected override void OnParametersSet() => items = Items?.ToList() ?? [];
+
+    private bool IsCurrent(TacitLanguage language) => string.Equals(language.Code, Current, StringComparison.OrdinalIgnoreCase);
+}

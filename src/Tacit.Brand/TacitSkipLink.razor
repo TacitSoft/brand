@@ -1,0 +1,30 @@
+@*
+    Link „Przejdź do treści” (.t-skip-link): pierwszy element strony, widoczny po Tab (WCAG 2.4.1).
+    Sam „#main” przy <base href="/"> prowadziłby do strony głównej, dlatego adres to bieżąca ścieżka plus #main.
+    Cel to <main id="main" tabindex="-1">.
+
+    <TacitSkipLink />
+*@
+
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<a @attributes="AdditionalAttributes" class="@Css.Join("t-skip-link", Css.From(AdditionalAttributes))" href="@Href">@Text</a>
+
+@code {
+    [Parameter] public string Text { get; set; } = "Przejdź do treści";
+
+    /// <summary>Identyfikator celu, bez znaku #.</summary>
+    [Parameter] public string Target { get; set; } = "main";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Href => new Uri(Navigation.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped) + "#" + Target;
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    // Link jest w układzie, który zostaje między stronami: adres musi iść za bieżącą ścieżką.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

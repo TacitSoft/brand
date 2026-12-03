@@ -38,6 +38,35 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitBreadcrumbs>` | `.t-breadcrumbs` | Okruszki z bieżącą stroną |
 | `<TacitNav>` | `.t-sidenav` | Menu obszaru modułów z grupami |
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
+| `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto |
+| `<TacitLanguageSwitch>` | `.t-segmented` | Przełącznik języka z `lang`, `hreflang` i `aria-current` |
+| `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” |
+| `<TacitSkipLink>` | `.t-skip-link` | „Przejdź do treści” z bieżącą ścieżką (działa przy `<base href="/">`) |
+| `<TacitFooter>` | `.t-footer` | Stopka: tekst i linki |
+
+### Szkielet strony
+
+```razor
+@* MainLayout.razor *@
+<div class="t-page">
+    <TacitSkipLink />
+    <TacitHeader BrandTag="backoffice" Links="links">
+        <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/")])" Current="pl" />
+        <AuthorizeView>
+            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
+        </AuthorizeView>
+    </TacitHeader>
+    <main id="main" tabindex="-1" class="t-wrap t-main">@Body</main>
+    <TacitFooter Links="@([new("Deklaracja dostępności", "/dostepnosc")])">© Tacit</TacitFooter>
+</div>
+```
+
+- `TacitHeader` wstawia `<ThemeSwitch />` sam. Z przetłumaczonymi etykietami daj `ShowThemeSwitch="false"` i własny `<ThemeSwitch …/>` jako pierwszy element treści. Pozycje `Links` to `TacitLink(Text, Href, Match)`; bieżącą oznacza `NavLink` (`aria-current="page"`), dla strony głównej użyj `NavLinkMatch.All`. `NavLabel` (domyślnie „Główna”) musi się różnić od etykiety menu obszaru.
+- `TacitAccountLink` dostaje nazwę użytkownika w `Text`. Pusta daje `FallbackText` („Konto”), bo poniżej 36em widać samą ikonę, a link nadal musi mieć nazwę. Paczka nie zależy od autoryzacji: `AuthorizeView` zostaje w aplikacji.
+- `TacitLanguageSwitch` pokazuje kod wielkimi literami („PL”), chyba że `TacitLanguage` ma `Text`. Każdy link ma `lang` i `hreflang`, bieżący `aria-current="page"`.
+- `TacitSkipLink` celuje w `<main id="main" tabindex="-1">`; inny cel podaj w `Target`.
+- Pełny wzór: `App.razor.example`.
 
 ### Formularz
 

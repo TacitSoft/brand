@@ -1,0 +1,33 @@
+@*
+    Stopka serwisu .t-footer: tekst po lewej, linki po prawej (na wąskim ekranie jedno pod drugim).
+
+    <TacitFooter Links="@([new("Deklaracja dostępności", "dostepnosc"), new("Prywatność", "prywatnosc")])">© Tacit</TacitFooter>
+*@
+
+<footer @attributes="AdditionalAttributes" class="@Css.Join("t-footer", Css.From(AdditionalAttributes))">
+    <div class="t-wrap t-footer__inner">
+        <span>@ChildContent</span>
+        @if (links.Count > 0)
+        {
+            <ul>
+                @foreach (var link in links)
+                {
+                    <li @key="link.Href"><a href="@link.Href">@link.Text</a></li>
+                }
+            </ul>
+        }
+    </div>
+</footer>
+
+@code {
+    /// <summary>Tekst po lewej (prawa autorskie, nazwa serwisu).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public IEnumerable<TacitLink>? Links { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<TacitLink> links = [];
+
+    protected override void OnParametersSet() => links = Links?.ToList() ?? [];
+}

@@ -1,0 +1,87 @@
+@*
+    Nagłówek serwisu .t-header: marka, nawigacja główna i przełączniki po prawej (motyw, język, konto).
+    Granatowy w obu motywach. Od 64em przyklejony i w jednym wierszu, węższy łamie się na dwa wiersze i przewija.
+    Od 80em przed przełącznikami pojawia się ozdobny ślad wywołań: sam CSS, bez znacznika.
+
+    <TacitHeader BrandTag="backoffice" Links="links">
+        <TacitLanguageSwitch Items="languages" Current="pl" />
+        <AuthorizeView>
+            <Authorized><TacitAccountLink Href="konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <NotAuthorized><TacitAccountLink Href="konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
+        </AuthorizeView>
+    </TacitHeader>
+
+    ThemeSwitch jest wstawiany sam. Z przetłumaczonymi etykietami: ShowThemeSwitch="false" i własny <ThemeSwitch …/>
+    jako pierwszy element treści. Bieżącą stronę w nawigacji oznacza NavLink (aria-current="page").
+*@
+
+@implements IDisposable
+@inject NavigationManager Navigation
+
+<header @attributes="AdditionalAttributes" class="@Css.Join("t-header", Css.From(AdditionalAttributes))">
+    <div class="t-wrap t-header__inner">
+        <a class="t-brand" href="@BrandHref">
+            @* alt="" bo nazwa serwisu stoi obok w tekście *@
+            <img src="_content/Tacit.Brand/icons/icon-rounded.svg" alt="" width="32" height="32" />
+            @BrandName
+            @if (!string.IsNullOrEmpty(BrandTag))
+            {
+                @* Spacja dla czytnika ekranu: bez niej nazwa linku brzmiałaby „Tacitbackoffice”. *@
+                @(" ")<span class="t-brand__tag">@BrandTag</span>
+            }
+        </a>
+        @if (links.Count > 0)
+        {
+            <nav class="t-nav" aria-label="@NavLabel">
+                <ul>
+                    @foreach (var link in links)
+                    {
+                        <li @key="link.Href"><NavLink href="@link.Href" Match="link.Match">@link.Text</NavLink></li>
+                    }
+                </ul>
+            </nav>
+        }
+        <div class="t-header__end">
+            @if (ShowThemeSwitch)
+            {
+                <ThemeSwitch />
+            }
+            @ChildContent
+        </div>
+    </div>
+</header>
+
+@code {
+    [Parameter] public string BrandName { get; set; } = "Tacit";
+
+    /// <summary>Dopisek przy nazwie (np. „backoffice”, „dokumentacja”). Pusty go ukrywa.</summary>
+    [Parameter] public string? BrandTag { get; set; }
+
+    /// <summary>Adres strony głównej, względny do <c>&lt;base href&gt;</c>. Pusty prowadzi do bazy.</summary>
+    [Parameter] public string BrandHref { get; set; } = "";
+
+    /// <summary>Pozycje nawigacji głównej. Bez pozycji nawigacji nie ma.</summary>
+    [Parameter] public IEnumerable<TacitLink>? Links { get; set; }
+
+    /// <summary>Etykieta landmarku nawigacji głównej, inna niż etykiety menu obszaru.</summary>
+    [Parameter] public string NavLabel { get; set; } = "Główna";
+
+    /// <summary>Czy wstawić przełącznik motywu z polskimi etykietami.</summary>
+    [Parameter] public bool ShowThemeSwitch { get; set; } = true;
+
+    /// <summary>Przełączniki po prawej, za przełącznikiem motywu: język, konto.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<TacitLink> links = [];
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    protected override void OnParametersSet() => links = Links?.ToList() ?? [];
+
+    // Nagłówek w układzie zostaje między stronami: bez tego bieżąca pozycja nie przeszłaby po nawigacji.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}
