@@ -28,6 +28,19 @@
     <TacitCallout Tone="TacitTone.Danger">Nie udało się pobrać listy klientów.</TacitCallout>
 </section>
 
+<section class="t-stack" aria-labelledby="cards">
+    <h2 id="cards">TacitCard</h2>
+    <div class="t-grid">
+        <TacitCard Title="Klienci OAuth" Href="clients" Kicker="Tożsamość" Description="Aplikacje, które logują użytkowników przez serwer autoryzacji." Tags="@(["OAuth 2.1", "PKCE"])" Footer="@([$"{clients.Count} klientów", "Interactive Server"])">
+            <Badge><TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge></Badge>
+        </TacitCard>
+        <TacitCard Title="Klucze" Href="keys" Kicker="Kryptografia" Description="Klucze podpisu tokenów i ich rotacja." Tags="@(["JWK", "Rotacja"])" Footer="@(["Statyczny SSR"])" />
+        <TacitCard Title="Dziennik zdarzeń" Href="events" Kicker="Audyt" Description="Logowania, wydane tokeny i zmiany klientów, z sortowaniem i stronicowaniem." Tags="@(["QuickGrid"])" Footer="@(["Statyczny SSR"])">
+            <Badge><TacitBadge Tone="TacitBadgeTone.Danger">Wycofywany do 31.12.2026</TacitBadge></Badge>
+        </TacitCard>
+    </div>
+</section>
+
 <section class="t-stack" aria-labelledby="table">
     <h2 id="table">TacitTable</h2>
     <TacitTable Items="clients" Label="Przykładowi klienci" Caption="Tabela w statycznym SSR" RowKey="c => c.Id">

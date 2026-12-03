@@ -1,0 +1,105 @@
+@*
+    Karta .t-card: pozycja w siatce .t-grid (paczka, usługa, moduł). Cała karta jest klikalna, ale w drzewie
+    dostępności jest jeden link: tytuł. Czytnik nie czyta wtedy całej treści karty jako nazwy linku.
+
+    <div class="t-grid">
+        <TacitCard Title="Tacit.Results" Href="products/results" Kicker="Biblioteka" HeadingLevel="2"
+                   Description="Obsługa błędów bez wyjątków." Tags="@(["Result pattern"])" Footer="@(["v1.0.2", "MIT"])">
+            <Badge><TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge></Badge>
+        </TacitCard>
+    </div>
+
+    Stopka to same teksty: link w stopce leżałby pod nakładką linku tytułu i nie dałoby się go kliknąć.
+    Z tego samego powodu w ChildContent nie umieszczaj linków ani przycisków, gdy karta ma Href.
+*@
+
+@using Microsoft.AspNetCore.Components.Rendering
+
+<article @attributes="AdditionalAttributes" class="@Css.Join("t-card", Css.From(AdditionalAttributes))">
+    @if (Kicker is not null || Badge is not null)
+    {
+        <div class="t-card__head">
+            @if (Kicker is not null)
+            {
+                <span class="t-kicker">@Kicker</span>
+            }
+            @Badge
+        </div>
+    }
+    @Heading
+    @if (Description is not null)
+    {
+        <p>@Description</p>
+    }
+    @ChildContent
+    <TacitTags Items="Tags" />
+    @if (footer.Count > 0)
+    {
+        <div class="t-card__foot">
+            @foreach (var item in footer)
+            {
+                <span>@item</span>
+            }
+        </div>
+    }
+</article>
+
+@code {
+    /// <summary>Tytuł karty, a z <see cref="Href"/> jedyny link karty.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Adres strony szczegółów. Bez niego karta nie jest klikalna.</summary>
+    [Parameter] public string? Href { get; set; }
+
+    /// <summary>Poziom nagłówka tytułu (2–6): o jeden niżej niż nagłówek nad siatką kart.</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    /// <summary>Mała etykieta rodzaju nad tytułem („Biblioteka”).</summary>
+    [Parameter] public string? Kicker { get; set; }
+
+    /// <summary>Odznaka stanu w prawym górnym rogu, zwykle <see cref="TacitBadge"/>.</summary>
+    [Parameter] public RenderFragment? Badge { get; set; }
+
+    /// <summary>Jedno, dwa zdania opisu pod tytułem.</summary>
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>Treść między opisem a tagami.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public IEnumerable<string>? Tags { get; set; }
+
+    /// <summary>Fakty w stopce przy dolnej krawędzi (wersja, platforma, licencja).</summary>
+    [Parameter] public IEnumerable<string>? Footer { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<string> footer = [];
+
+    protected override void OnParametersSet()
+    {
+        if (HeadingLevel is < 2 or > 6)
+        {
+            throw new ArgumentOutOfRangeException(nameof(HeadingLevel), HeadingLevel, "Poziom nagłówka karty musi być od 2 do 6.");
+        }
+
+        footer = Footer?.ToList() ?? [];
+    }
+
+    private void Heading(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "h" + HeadingLevel);
+        if (Href is null)
+        {
+            builder.AddContent(1, Title);
+        }
+        else
+        {
+            builder.OpenElement(2, "a");
+            builder.AddAttribute(3, "class", "t-card__link");
+            builder.AddAttribute(4, "href", Href);
+            builder.AddContent(5, Title);
+            builder.CloseElement();
+        }
+        builder.CloseElement();
+    }
+}
