@@ -13,6 +13,7 @@
 
     @* Najpierw motyw (blokująco, bez defer), potem style: inaczej strona mignie w złym motywie. *@
     <script src="_content/Tacit.Brand/tacit-theme.js"></script>
+    <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>  @* przycisk „Kopiuj” w TacitCode *@
     <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />

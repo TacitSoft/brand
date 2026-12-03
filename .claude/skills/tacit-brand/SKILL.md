@@ -31,6 +31,7 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 
 @* App.razor, <head>: the theme script first and blocking (no flash), then fonts → tokens → site *@
 <script src="_content/Tacit.Brand/tacit-theme.js"></script>
+<script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
@@ -59,6 +60,7 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 | A status that changes (saved, N results) | `<TacitCallout Live="TacitLive.Polite">` rendered **always**, changing only its content | `Polite` → `role="status"`, `Assertive` → `role="alert"` (only for errors that stop work). |
 | Breadcrumbs | `<TacitBreadcrumbs Items>` with `TacitBreadcrumb(Text, Href)` | The last item is the current page: no link, `aria-current="page"`. |
 | An area menu | `<TacitNav class="t-area__nav" Label Items>` with `TacitNavItem` | Groups in order of first appearance, ungrouped items on top. Renders nothing without items. Below 64em the lists collapse into a `<details>` whose summary shows `SummaryLabel` (default "Menu", pass a translation; not `Label`, which the landmark already announces); from 64em they are always expanded. The menu closes after navigation. |
+| A code sample to copy | `<TacitCode Language Label Code>` | Bar with the language and a "Kopiuj" button handled by `tacit-copy.js` (hidden without it). Pass the code in `Code` as a string, not as child content (Razor indentation would leak into `<pre>`). One-line install commands use `.t-command` markup with the same `data-tacit-copy` button. |
 | No data | `<TacitEmpty>` | Say what to do next, with a link. |
 | Anything else (cards, badges, chips, panels, facts) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
 
@@ -188,7 +190,7 @@ Out of scope of the package: WebAssembly/Auto render modes are not tested; there
 
 ## Review checklist
 
-- [ ] The host loads `tacit-theme.js` (blocking, first) and then fonts → tokens → site, through `@Assets[...]`; no Bootstrap or second design system.
+- [ ] The host loads `tacit-theme.js` (blocking, first), `tacit-copy.js` (defer) and then fonts → tokens → site, through `@Assets[...]`; no Bootstrap or second design system.
 - [ ] Module libraries ship only scoped `*.razor.css` and link no global stylesheet.
 - [ ] No hex, `rgb()`, `hsl()` or named colour in scoped CSS; only semantic `var(--tacit-color-…)` tokens. TBRAND001 is an error in libraries with UI.
 - [ ] The header has the theme switch, a language switch with `lang`/`hreflang` and an account link whose label is never empty.

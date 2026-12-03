@@ -12,11 +12,12 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `tacit-fonts.css` + `fonts/` | `@font-face` dla rodzin „Tacit Display”, „Tacit Sans” i „Tacit Mono”, hostowanych lokalnie | wszyscy |
 | `tacit-site.css` | Reset, typografia, układ i komponenty `.t-*` | Blazor |
 | `tacit-theme.js` | Przełącznik jasny/ciemny/systemowy, bez mignięcia przy ładowaniu, ze wspólnym zapisem dla serwisu i dokumentacji | Blazor |
+| `tacit-copy.js` | Przycisk „Kopiuj” w bloku kodu (`<TacitCode>`, `.t-code`) i w poleceniu (`.t-command`), z komunikatem dla czytnika ekranu | Blazor |
 | `tacit-theme-sync.js` | Przenosi wybór motywu z dokumentacji do serwisu | Starlight, DocFX |
 | `adapters/starlight.css` | `--tacit-*` → `--sl-*`, granatowy nagłówek, fonty nagłówków | Starlight |
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek | DocFX modern |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
-| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
+| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitCode`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
 | `../samples/Tacit.Brand.Sample/` | Aplikacja Blazor do oglądania komponentów: obszar z menu, tabela, formularz interaktywny i statyczny (SSR). `dotnet run --project samples/Tacit.Brand.Sample`, potem http://localhost:5273 | rozwój |
 | `../tests/Tacit.Brand.Tests/` | Testy znacznika komponentów (bUnit): powiązania etykiet, `aria-*`, stan pusty, menu | CI |
 | `tools/check-contrast.mjs` | Sprawdza kontrast WCAG wszystkich par tokenów w obu motywach | CI |
@@ -78,7 +79,7 @@ Z `web/` powstają dwie paczki o tej samej wersji, publikowane w **GitHub Packag
 | Paczka | Feed | Dla kogo | Zawartość |
 |---|---|---|---|
 | npm `@tacitsoft/brand` | `https://npm.pkg.github.com` | Starlight, DocFX | Wszystkie pliki CSS i JS, adaptery, fonty |
-| NuGet `Tacit.Brand` | `https://nuget.pkg.github.com/TacitSoft/index.json` | Serwis Blazor, biblioteki z UI modułów | Tokeny, fonty, `tacit-site.css`, `tacit-theme.js`, ikony, `<ThemeSwitch />`, komponenty stron modułów, reguła TBRAND001 |
+| NuGet `Tacit.Brand` | `https://nuget.pkg.github.com/TacitSoft/index.json` | Serwis Blazor, biblioteki z UI modułów | Tokeny, fonty, `tacit-site.css`, `tacit-theme.js`, `tacit-copy.js`, ikony, `<ThemeSwitch />`, komponenty stron modułów, reguła TBRAND001 |
 
 Pliki leżą tylko w `web/`. Projekt `src/Tacit.Brand` ich nie kopiuje, tylko podlinkowuje jako static web assets.
 
@@ -203,6 +204,7 @@ import './tacit-theme-sync.js';
 | `.t-callout` + `--success`, `--warning`, `--danger`, `__icon`, `__body`, `__title` | Komunikaty (`<TacitCallout>`). Ikona tonu w osobnej kolumnie, gdy w środku jest `svg.t-callout__icon` (ozdobna, `aria-hidden`); znacznik w `web/preview.html`. Bez ikony jedna kolumna jak dotąd |
 | `.t-table` | Tabela w ramce, przewijana na wąskich ekranach (`<TacitTable>`), z cieniem przy krawędzi, za którą jest jeszcze treść. Identyfikatory `.t-mono` się nie łamią (`.t-mono.t-small` tak); mały przycisk w komórce stoi w linii z tekstem wiersza |
 | `.t-datagrid` | Ramka QuickGrid z `Theme="tacit"`: `.t-table` z siatką i `<TacitPaginator>` (paczka `Tacit.Brand.QuickGrid`) pod nią (`src/Tacit.Brand/README.md`, „QuickGrid”) |
-| `.t-command` | Polecenie do skopiowania (`dotnet add package …`) |
+| `.t-code` + `__bar`, `__lang` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” (`<TacitCode>`, `tacit-copy.js`). Każdy `pre` przewija się w bok z cieniem przy krawędzi |
+| `.t-command` | Polecenie do skopiowania (`dotnet add package …`) z przyciskiem `data-tacit-copy` (`tacit-copy.js`); znacznik w `web/preview.html` |
 | `.t-breadcrumbs`, `.t-empty`, `.t-footer` | Okruszki, stan pusty, stopka |
 | `.t-visually-hidden`, `.t-muted`, `.t-mono`, `.t-small`, `.t-nowrap` | Narzędzia |
