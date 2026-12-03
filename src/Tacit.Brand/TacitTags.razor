@@ -1,0 +1,29 @@
+@*
+    Lista tagów .t-tags: kategorie, słowa kluczowe, technologie. Tagi nie są interaktywne;
+    filtr do klikania to .t-chip z aria-pressed.
+
+    <TacitTags Items="@(["OAuth 2.1", "PKCE"])" Label="Technologie" />
+*@
+
+@if (items.Count > 0)
+{
+    <ul @attributes="AdditionalAttributes" class="@Css.Join("t-tags", Css.From(AdditionalAttributes))" aria-label="@Label">
+        @foreach (var item in items)
+        {
+            <li>@item</li>
+        }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<string>? Items { get; set; }
+
+    /// <summary>Nazwa listy dla czytnika ekranu, gdy z otoczenia nie wynika, czego dotyczą tagi.</summary>
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<string> items = [];
+
+    protected override void OnParametersSet() => items = Items?.ToList() ?? [];
+}

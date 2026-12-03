@@ -1,10 +1,10 @@
 @if (Kind == ClientKind.Public)
 {
-    <span class="t-badge t-badge--accent">publiczny</span>
+    <TacitBadge Tone="TacitBadgeTone.Accent">publiczny</TacitBadge>
 }
 else
 {
-    <span class="t-badge">poufny</span>
+    <TacitBadge>poufny</TacitBadge>
 }
 
 @code {

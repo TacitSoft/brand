@@ -62,7 +62,9 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 | An area menu | `<TacitNav class="t-area__nav" Label Items>` with `TacitNavItem` | Groups in order of first appearance, ungrouped items on top. Renders nothing without items. Below 64em the lists collapse into a `<details>` whose summary shows `SummaryLabel` (default "Menu", pass a translation; not `Label`, which the landmark already announces); from 64em they are always expanded. The menu closes after navigation. |
 | A code sample to copy | `<TacitCode Language Label Code>` | Bar with the language and a "Kopiuj" button handled by `tacit-copy.js` (hidden without it). Pass the code in `Code` as a string, not as child content (Razor indentation would leak into `<pre>`). One-line install commands use `.t-command` markup with the same `data-tacit-copy` button. |
 | No data | `<TacitEmpty>` | Say what to do next, with a link. |
-| Anything else (cards, badges, chips, panels, facts) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
+| A status label next to a name ("Nowość", "publiczny", "wycofany") | `<TacitBadge Tone>` | Short label, not a sentence (a sentence is a `TacitCallout`). The text carries the meaning; `TacitBadgeTone.Danger` is outlined. |
+| Tags (categories, technologies) | `<TacitTags Items Label>` | Not interactive; a clickable filter is `.t-chip` with `aria-pressed`. |
+| Anything else (cards, chips, panels, facts) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
 
 ## A sortable, paged grid (QuickGrid)
 
