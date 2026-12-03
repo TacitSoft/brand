@@ -38,6 +38,8 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitBreadcrumbs>` | `.t-breadcrumbs` | Okruszki z bieżącą stroną |
 | `<TacitNav>` | `.t-sidenav` | Menu obszaru modułów z grupami |
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
+| `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
+| `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
 | `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto |
 | `<TacitLanguageSwitch>` | `.t-segmented` | Przełącznik języka z `lang`, `hreflang` i `aria-current` |
 | `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” |
@@ -164,6 +166,8 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - `TacitButton` z `Href` renderuje `<a>` (nawigacja), a bez niego `<button type="button">` (akcja). `Busy` ustawia `aria-busy` i pokazuje kółko ładowania, ale nie blokuje kliknięć, więc w obsłudze zdarzenia zignoruj drugie kliknięcie. Przycisk z samą ikoną dostaje `aria-label`.
 - `TacitCallout` bez `Title` pokazuje tytuł tonu („Informacja”, „Gotowe”, „Ostrzeżenie”, „Błąd”), bo rodzaju komunikatu nie wolno oddawać samym kolorem. `Live="Polite"` daje `role="status"`, a `Live="Assertive"` daje `role="alert"`. Region na żywo musi istnieć przed zmianą treści, więc renderuj komponent stale i zmieniaj tylko treść. Gdy komunikat ma się pojawiać i znikać, owiń go w stale renderowany `<div role="status">` i wstawiaj w nim `<TacitCallout>` warunkowo (tak robi sample).
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
+- `TacitBadge` to krótka etykieta stanu przy nazwie (`<TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>`), nie zdanie: zdanie z wyjaśnieniem to `TacitCallout`. Znaczenie niesie tekst, kolor tylko je wzmacnia. `Danger` ma obramowanie zamiast tła.
+- `TacitTags` (`Items`, opcjonalnie `Label` dla czytnika ekranu) nie renderuje nic bez pozycji. Tagi nie są klikalne; filtr to `.t-chip` z `aria-pressed`.
 
 ### Blok kodu
 

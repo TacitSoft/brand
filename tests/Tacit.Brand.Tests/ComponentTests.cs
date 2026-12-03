@@ -281,6 +281,36 @@ public sealed class CodeTests : BunitContext
 	}
 }
 
+public sealed class BadgeTests : BunitContext
+{
+	[Theory]
+	[InlineData(TacitBadgeTone.Default, "t-badge")]
+	[InlineData(TacitBadgeTone.Accent, "t-badge t-badge--accent")]
+	[InlineData(TacitBadgeTone.Success, "t-badge t-badge--success")]
+	[InlineData(TacitBadgeTone.Danger, "t-badge t-badge--danger")]
+	public void Badge_tone_maps_to_modifier_class(TacitBadgeTone tone, string expected)
+	{
+		var cut = Render<TacitBadge>(p => p.Add(b => b.Tone, tone).AddChildContent("Nowość"));
+
+		var badge = cut.Find("span");
+		Assert.Equal(expected, badge.ClassName);
+		Assert.Equal("Nowość", badge.TextContent);
+	}
+
+	[Fact]
+	public void Tags_render_list_with_optional_label_and_nothing_without_items()
+	{
+		var cut = Render<TacitTags>(p => p.Add(t => t.Items, ["OAuth 2.1", "PKCE"]).Add(t => t.Label, "Technologie"));
+
+		var list = cut.Find("ul.t-tags");
+		Assert.Equal("Technologie", list.GetAttribute("aria-label"));
+		Assert.Equal(["OAuth 2.1", "PKCE"], list.QuerySelectorAll("li").Select(li => li.TextContent));
+
+		var empty = Render<TacitTags>(p => p.Add(t => t.Items, []));
+		Assert.Empty(empty.FindAll("ul"));
+	}
+}
+
 public sealed class NavTests : BunitContext
 {
 	[Fact]

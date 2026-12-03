@@ -1,0 +1,27 @@
+@*
+    Odznaka .t-badge: krótka etykieta stanu przy nazwie („Nowość”, „aktywny”, „wycofany”), nie zdanie.
+    Znaczenie niesie tekst, kolor tylko je wzmacnia (WCAG 1.4.1). Zdanie z wyjaśnieniem to TacitCallout.
+
+    <TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>
+*@
+
+<span @attributes="AdditionalAttributes" class="@CssClass">@ChildContent</span>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public TacitBadgeTone Tone { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass => Css.Join(
+        "t-badge",
+        Tone switch
+        {
+            TacitBadgeTone.Accent => "t-badge--accent",
+            TacitBadgeTone.Success => "t-badge--success",
+            TacitBadgeTone.Danger => "t-badge--danger",
+            _ => null,
+        },
+        Css.From(AdditionalAttributes));
+}

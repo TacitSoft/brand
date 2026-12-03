@@ -27,6 +27,22 @@ public enum TacitTone
 	Danger,
 }
 
+/// <summary>Ton odznaki <see cref="TacitBadge"/>.</summary>
+public enum TacitBadgeTone
+{
+	/// <summary>Zwykła etykieta stanu (np. „poufny”).</summary>
+	Default,
+
+	/// <summary>Wyróżnienie: nowość, wersja zapoznawcza.</summary>
+	Accent,
+
+	/// <summary>Stan aktywny, poprawny.</summary>
+	Success,
+
+	/// <summary>Wycofany, zablokowany: obramowanie zamiast tła.</summary>
+	Danger,
+}
+
 /// <summary>Czy komunikat jest regionem na żywo, który czytnik ekranu ogłasza po zmianie treści.</summary>
 public enum TacitLive
 {
