@@ -40,6 +40,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
 | `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
 | `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
+| `<TacitChips>` | `.t-chips`, `.t-chip` | Filtry listy: wybór pojedynczy, w adresie albo interaktywnie |
 | `<TacitCode>` | `.t-code` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” |
 | `<TacitCommand>` | `.t-command` | Polecenie jednowierszowe z przyciskiem „Kopiuj” |
 | `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto |
@@ -170,6 +171,31 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
 - `TacitBadge` to krótka etykieta stanu przy nazwie (`<TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>`), nie zdanie: zdanie z wyjaśnieniem to `TacitCallout`. Znaczenie niesie tekst, kolor tylko je wzmacnia. `Danger` ma obramowanie zamiast tła.
 - `TacitTags` (`Items`, opcjonalnie `Label` dla czytnika ekranu) nie renderuje nic bez pozycji. Tagi nie są klikalne; filtr to `.t-chip` z `aria-pressed`.
+
+### Filtry
+
+```razor
+@* Filtr w adresie (?rodzaj=publiczny): działa w statycznym SSR, link da się wysłać, działa „Wstecz” *@
+<TacitChips Label="Rodzaj klienta" Items="chips" QueryParameter="rodzaj" Selected="@Rodzaj" />
+<p class="t-visually-hidden" role="status">Znaleziono @visible.Count klientów</p>
+
+@code {
+    [SupplyParameterFromQuery] public string? Rodzaj { get; set; }
+
+    private TacitChip[] chips =>
+    [
+        new("Wszystkie", null, all.Count),
+        new("Poufne", "poufny", all.Count(c => c.Kind == ClientKind.Confidential)),
+        new("Publiczne", "publiczny", all.Count(c => c.Kind == ClientKind.Public)),
+    ];
+}
+```
+
+- Jedna grupa to jedno pytanie z kilkoma odpowiedziami. Wybór jest pojedynczy, a pierwsza pozycja to „Wszystko” z `Value = null`. Kilka warunków naraz to kilka grup, każda z własnym `Label`.
+- Z `QueryParameter` filtry są linkami z `aria-current="true"` na wybranym. Adres to bieżący adres z podmienionym parametrem, pozostałe parametry zostają, a „Wszystko” usuwa parametr. Gdy lista jest stronicowana, numer strony zostaje: zresetuj go na stronie, jeśli wybrany filtr ma mniej stron.
+- Bez `QueryParameter` filtry są przyciskami z `aria-pressed` i `@bind-Selected`. Działa to tylko w trybie interaktywnym; w statycznym SSR kliknięcie nic nie zrobi.
+- Pozycja z własnym `Href` jest linkiem w obu trybach.
+- `Count` podaj przy wszystkich filtrach w grupie albo przy żadnym. Liczbę wyników po zmianie ogłoś w stale renderowanym regionie `role="status"` nad listą, bo zmiany listy czytnik ekranu nie zauważy (sample: strona klientów).
 
 ### Blok kodu
 

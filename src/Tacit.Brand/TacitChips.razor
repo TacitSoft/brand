@@ -1,0 +1,87 @@
+@*
+    Filtry .t-chips: jedno pytanie z kilkoma odpowiedziami nad listą, którą zawężają. Wybór pojedynczy,
+    pierwsza pozycja to zwykle „Wszystko” z Value = null.
+
+    Filtr w adresie (działa też w statycznym SSR, link da się wysłać, działa „Wstecz”):
+        <TacitChips Label="Rodzaj" Items="chips" QueryParameter="rodzaj" Selected="@Rodzaj" />
+        @code { [SupplyParameterFromQuery] public string? Rodzaj { get; set; } }
+    Każda pozycja jest linkiem z aria-current="true" na wybranej. Adres to bieżący adres z podmienionym
+    parametrem (pozostałe zostają), a „Wszystko” usuwa parametr.
+
+    Przyciski (tylko tryby interaktywne; w statycznym SSR kliknięcie nic by nie zrobiło):
+        <TacitChips Label="Rodzaj" Items="chips" @bind-Selected="kind" />
+    Każda pozycja jest przyciskiem z aria-pressed.
+
+    Pozycja z własnym Href jest linkiem w obu trybach. Liczbę wyników po zmianie filtra ogłasza strona
+    w regionie role="status" nad listą, bo czytnik ekranu nie zauważy, że lista się zmieniła.
+*@
+
+@implements IDisposable
+@inject NavigationManager Navigation
+
+@if (items.Count > 0)
+{
+    <div @attributes="AdditionalAttributes" class="@Css.Join("t-chips", Css.From(AdditionalAttributes))" role="group" aria-label="@Label">
+        @foreach (var chip in items)
+        {
+            var selected = IsSelected(chip);
+            var href = chip.Href ?? (QueryParameter is null ? null : Navigation.GetUriWithQueryParameter(QueryParameter, Normalize(chip.Value)));
+            if (href is not null)
+            {
+                <a @key="chip.Value ?? chip.Text" class="t-chip" href="@href" aria-current="@(selected ? "true" : null)">@Content(chip)</a>
+            }
+            else
+            {
+                <button @key="chip.Value ?? chip.Text" type="button" class="t-chip" aria-pressed="@(selected ? "true" : "false")" @onclick="() => Select(chip)">@Content(chip)</button>
+            }
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IEnumerable<TacitChip>? Items { get; set; }
+
+    /// <summary>Nazwa grupy dla czytnika ekranu, czyli pytanie, na które odpowiadają filtry („Rodzaj”).</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Wartość wybranego filtra. Null albo pusta oznacza pozycję z Value = null („Wszystko”).</summary>
+    [Parameter] public string? Selected { get; set; }
+
+    [Parameter] public EventCallback<string?> SelectedChanged { get; set; }
+
+    /// <summary>Nazwa parametru adresu: filtry stają się linkami, które podmieniają ten parametr.</summary>
+    [Parameter] public string? QueryParameter { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<TacitChip> items = [];
+
+    protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
+
+    protected override void OnParametersSet() => items = Items?.ToList() ?? [];
+
+    private bool IsSelected(TacitChip chip) => Normalize(chip.Value) == Normalize(Selected);
+
+    private static string? Normalize(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
+    private async Task Select(TacitChip chip)
+    {
+        Selected = Normalize(chip.Value);
+        await SelectedChanged.InvokeAsync(Selected);
+    }
+
+    private static RenderFragment Content(TacitChip chip) => __builder =>
+    {
+        @* Spacja przed licznikiem dla czytnika ekranu („Poufne 2”, nie „Poufne2”); Razor przycina ją w znaczniku. *@
+        <text>@(chip.Count is null ? chip.Text : chip.Text + " ")</text>
+        if (chip.Count is { } count)
+        {
+            <span class="t-chip__count">@count</span>
+        }
+    };
+
+    // Adresy linków zależą od bieżącego adresu (pozostałe parametry), więc idą za nawigacją.
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

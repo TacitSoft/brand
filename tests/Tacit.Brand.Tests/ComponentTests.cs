@@ -330,6 +330,71 @@ public sealed class CommandTests : BunitContext
 	}
 }
 
+public sealed class ChipsTests : BunitContext
+{
+	private static readonly TacitChip[] Chips =
+	[
+		new("Wszystko", null, 3),
+		new("Poufne", "poufny", 2),
+		new("Publiczne", "publiczny", 1),
+	];
+
+	[Fact]
+	public void Query_mode_renders_links_that_swap_the_parameter_and_keep_others()
+	{
+		Services.GetRequiredService<NavigationManager>().NavigateTo("clients?strona=2&rodzaj=poufny");
+
+		var cut = Render<TacitChips>(p => p
+			.Add(c => c.Label, "Rodzaj")
+			.Add(c => c.Items, Chips)
+			.Add(c => c.QueryParameter, "rodzaj")
+			.Add(c => c.Selected, "poufny"));
+
+		var group = cut.Find(".t-chips");
+		Assert.Equal("group", group.GetAttribute("role"));
+		Assert.Equal("Rodzaj", group.GetAttribute("aria-label"));
+		Assert.Empty(cut.FindAll("button"));
+		var links = cut.FindAll("a.t-chip");
+		Assert.Equal("http://localhost/clients?strona=2", links[0].GetAttribute("href"));
+		Assert.Equal("http://localhost/clients?strona=2&rodzaj=publiczny", links[2].GetAttribute("href"));
+		Assert.Equal("true", links[1].GetAttribute("aria-current"));
+		Assert.False(links[0].HasAttribute("aria-current"));
+		Assert.Equal("Poufne 2", links[1].TextContent);
+		Assert.Equal("2", links[1].QuerySelector(".t-chip__count")!.TextContent);
+	}
+
+	[Fact]
+	public void Button_mode_marks_all_when_nothing_selected_and_reports_the_new_value()
+	{
+		string? reported = "brak";
+		var cut = Render<TacitChips>(p => p
+			.Add(c => c.Label, "Rodzaj")
+			.Add(c => c.Items, Chips)
+			.Add(c => c.SelectedChanged, (string? v) => reported = v));
+
+		var buttons = cut.FindAll("button.t-chip");
+		Assert.Equal(["true", "false", "false"], buttons.Select(b => b.GetAttribute("aria-pressed")!));
+		Assert.All(buttons, b => Assert.Equal("button", b.GetAttribute("type")));
+
+		buttons[2].Click();
+
+		Assert.Equal("publiczny", reported);
+		Assert.Equal("true", cut.FindAll("button.t-chip")[2].GetAttribute("aria-pressed"));
+	}
+
+	[Fact]
+	public void Item_with_own_href_is_a_link_and_count_is_optional()
+	{
+		var cut = Render<TacitChips>(p => p
+			.Add(c => c.Label, "Rodzaj")
+			.Add(c => c.Items, [new TacitChip("Wszystko", null), new TacitChip("Archiwum", "archiwum", Href: "archiwum")]));
+
+		Assert.Single(cut.FindAll("button"));
+		Assert.Equal("archiwum", cut.Find("a.t-chip").GetAttribute("href"));
+		Assert.Empty(cut.FindAll(".t-chip__count"));
+	}
+}
+
 public sealed class NavTests : BunitContext
 {
 	[Fact]

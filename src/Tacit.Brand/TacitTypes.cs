@@ -77,6 +77,13 @@ public sealed record TacitNavItem(string Title, string Href, string? Group = nul
 /// <param name="Match">Kiedy link w nagłówku jest bieżący. Dla strony głównej użyj <see cref="NavLinkMatch.All"/>.</param>
 public sealed record TacitLink(string Text, string Href, NavLinkMatch Match = NavLinkMatch.Prefix);
 
+/// <summary>Filtr w <see cref="TacitChips"/>.</summary>
+/// <param name="Text">Etykieta: jedno, dwa słowa („Biblioteki”).</param>
+/// <param name="Value">Wartość filtra, null dla „Wszystko”.</param>
+/// <param name="Count">Liczba wyników po wybraniu filtra. Podaj przy wszystkich filtrach w grupie albo przy żadnym.</param>
+/// <param name="Href">Własny adres filtra, gdy nie wystarcza <c>QueryParameter</c>.</param>
+public sealed record TacitChip(string Text, string? Value, int? Count = null, string? Href = null);
+
 /// <summary>Język w <see cref="TacitLanguageSwitch"/>.</summary>
 /// <param name="Code">Kod języka (BCP 47, np. „pl”, „en”), trafia do lang i hreflang.</param>
 /// <param name="Href">Adres tej samej strony w tym języku.</param>
