@@ -34,69 +34,49 @@
 
 @* ───────────────────────── MainLayout.razor ───────────────────────── *@
 @inherits LayoutComponentBase
-@inject NavigationManager Navigation
 
 <div class="t-page">
-    @* Pierwszy element strony, widoczny po Tab (WCAG 2.4.1). Sam „#main” przy <base href="/"> prowadziłby
-       do strony głównej, dlatego link ma ścieżkę bieżącej strony. *@
-    <a class="t-skip-link" href="@(new Uri(Navigation.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped))#main">Przejdź do treści</a>
+    @* Pierwszy element strony, widoczny po Tab (WCAG 2.4.1). Adres to bieżąca ścieżka plus #main,
+       bo sam „#main” przy <base href="/"> prowadziłby do strony głównej. *@
+    <TacitSkipLink />
 
-    <header class="t-header">
-        <div class="t-wrap t-header__inner">
-            <a class="t-brand" href="/">
-                <img src="_content/Tacit.Brand/icons/icon-rounded.svg" alt="" width="32" height="32" />  @* alt="" bo nazwa jest obok w tekście *@
-                Tacit
-            </a>
-            <nav class="t-nav" aria-label="Główna">
-                <ul>
-                    <li><NavLink href="katalog">Katalog</NavLink></li>
-                    <li><a href="/docs/pl/">Dokumentacja</a></li>
-                    <li><a href="/api/">API</a></li>
-                </ul>
-            </nav>
-            <div class="t-header__end">
-                <ThemeSwitch />
-                @* Przełącznik języka: nazwa każdego języka w nim samym, z lang i hreflang (WCAG 3.1.2) *@
-                <nav class="t-segmented" aria-label="Język">
-                    <a href="/pl/" lang="pl" hreflang="pl" aria-current="page">PL</a>
-                    <a href="/en/" lang="en" hreflang="en">EN</a>
-                </nav>
-                @* Konto. Poniżej 36em widać samą ikonę, a etykietę czyta czytnik ekranu, więc link zawsze ma nazwę.
-                   AuthorizeView wymaga @using Microsoft.AspNetCore.Components.Authorization i AddCascadingAuthenticationState(). *@
-                <AuthorizeView>
-                    <Authorized>
-                        <a class="t-btn t-btn--sm t-header__action" href="/konto">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                            @* Gdy schemat logowania nie mapuje claimu Name (np. JWT/OIDC z samym sub), link i tak musi mieć nazwę. *@
-                            <span class="t-header__action-label">@(string.IsNullOrWhiteSpace(context.User.Identity?.Name) ? "Konto" : context.User.Identity.Name)</span>
-                        </a>
-                    </Authorized>
-                    <NotAuthorized>
-                        <a class="t-btn t-btn--sm t-header__action" href="/konto/logowanie">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-                            <span class="t-header__action-label">Zaloguj się</span>
-                        </a>
-                    </NotAuthorized>
-                </AuthorizeView>
-            </div>
-        </div>
-    </header>
+    @* Marka, nawigacja główna (bieżąca strona przez NavLink), przełącznik motywu, a w treści język i konto. *@
+    <TacitHeader Links="links">
+        @* Nazwa każdego języka w nim samym, z lang i hreflang (WCAG 3.1.2) *@
+        <TacitLanguageSwitch Items="languages" Current="pl" />
+        @* Konto. Poniżej 36em widać samą ikonę, a etykietę czyta czytnik ekranu. Pusta nazwa użytkownika
+           (np. JWT/OIDC bez claimu Name) daje etykietę „Konto”.
+           AuthorizeView wymaga @using Microsoft.AspNetCore.Components.Authorization i AddCascadingAuthenticationState(). *@
+        <AuthorizeView>
+            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
+        </AuthorizeView>
+    </TacitHeader>
 
     @* tabindex="-1" pozwala linkowi „Przejdź do treści” przenieść tam fokus *@
     <main id="main" tabindex="-1" class="t-wrap t-main">
         @Body
     </main>
 
-    <footer class="t-footer">
-        <div class="t-wrap t-footer__inner">
-            <span>© Tacit</span>
-            <ul>
-                <li><a href="/dostepnosc">Deklaracja dostępności</a></li>
-                <li><a href="/prywatnosc">Prywatność</a></li>
-            </ul>
-        </div>
-    </footer>
+    <TacitFooter Links="footerLinks">© Tacit</TacitFooter>
 </div>
+
+@code {
+    private static readonly TacitLink[] links =
+    [
+        new("Katalog", "katalog"),
+        new("Dokumentacja", "/docs/pl/"),
+        new("API", "/api/"),
+    ];
+
+    private static readonly TacitLanguage[] languages = [new("pl", "/pl/"), new("en", "/en/")];
+
+    private static readonly TacitLink[] footerLinks =
+    [
+        new("Deklaracja dostępności", "/dostepnosc"),
+        new("Prywatność", "/prywatnosc"),
+    ];
+}
 
 @* FocusOnNavigate w Routes.razor przenosi fokus na <h1> po nawigacji (czytnik ogłasza nową stronę):
    <FocusOnNavigate RouteData="routeData" Selector="h1" /> *@

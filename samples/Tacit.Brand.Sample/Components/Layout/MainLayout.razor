@@ -1,36 +1,15 @@
 @inherits LayoutComponentBase
-@inject NavigationManager Navigation
 
 <div class="t-page">
-    <a class="t-skip-link" href="@MainHref">Przejdź do treści</a>
+    <TacitSkipLink />
 
-    <header class="t-header">
-        <div class="t-wrap t-header__inner">
-            <a class="t-brand" href="">
-                <img src="_content/Tacit.Brand/icons/icon-rounded.svg" alt="" width="32" height="32" />
-                Tacit <span class="t-brand__tag">sample</span>
-            </a>
-            <nav class="t-nav" aria-label="Główna">
-                <ul>
-                    <li><NavLink href="" Match="NavLinkMatch.All">Komponenty</NavLink></li>
-                    <li><NavLink href="clients">Backoffice</NavLink></li>
-                </ul>
-            </nav>
-            <div class="t-header__end">
-                <ThemeSwitch />
-            </div>
-        </div>
-    </header>
+    <TacitHeader BrandTag="sample" Links="links" />
 
     <main id="main" tabindex="-1" class="t-wrap t-main">
         @Body
     </main>
 
-    <footer class="t-footer">
-        <div class="t-wrap t-footer__inner">
-            <span>Tacit.Brand.Sample: podgląd komponentów Razor</span>
-        </div>
-    </footer>
+    <TacitFooter>Tacit.Brand.Sample: podgląd komponentów Razor</TacitFooter>
 </div>
 
 <div id="blazor-error-ui" role="alert">
@@ -39,6 +18,9 @@
 </div>
 
 @code {
-    // Sam „#main” przy <base href="/"> prowadziłby do strony głównej, dlatego link ma ścieżkę bieżącej strony.
-    private string MainHref => new Uri(Navigation.Uri).GetComponents(UriComponents.PathAndQuery, UriFormat.UriEscaped) + "#main";
+    private static readonly TacitLink[] links =
+    [
+        new("Komponenty", "", NavLinkMatch.All),
+        new("Backoffice", "clients"),
+    ];
 }

@@ -54,3 +54,15 @@ public sealed record TacitBreadcrumb(string Text, string? Href = null);
 /// <param name="Group">Grupa w menu, null dla pozycji bez grupy (na górze menu).</param>
 /// <param name="Match">Kiedy pozycja jest bieżąca. Dla strony głównej obszaru użyj <see cref="NavLinkMatch.All"/>.</param>
 public sealed record TacitNavItem(string Title, string Href, string? Group = null, NavLinkMatch Match = NavLinkMatch.Prefix);
+
+/// <summary>Link nawigacji głównej w <see cref="TacitHeader"/> albo w stopce <see cref="TacitFooter"/>.</summary>
+/// <param name="Text">Tekst linku.</param>
+/// <param name="Href">Adres, względny do <c>&lt;base href&gt;</c> albo bezwzględny.</param>
+/// <param name="Match">Kiedy link w nagłówku jest bieżący. Dla strony głównej użyj <see cref="NavLinkMatch.All"/>.</param>
+public sealed record TacitLink(string Text, string Href, NavLinkMatch Match = NavLinkMatch.Prefix);
+
+/// <summary>Język w <see cref="TacitLanguageSwitch"/>.</summary>
+/// <param name="Code">Kod języka (BCP 47, np. „pl”, „en”), trafia do lang i hreflang.</param>
+/// <param name="Href">Adres tej samej strony w tym języku.</param>
+/// <param name="Text">Widoczny tekst, domyślnie kod wielkimi literami („PL”).</param>
+public sealed record TacitLanguage(string Code, string Href, string? Text = null);

@@ -1,0 +1,27 @@
+@*
+    Link konta w nagłówku (.t-btn.t-btn--sm.t-header__action): ikona i etykieta, poniżej 36em sama ikona.
+    Etykieta zostaje dla czytnika ekranu, więc nie może być pusta. Gdy Text jest pusty (np. schemat JWT/OIDC
+    nie mapuje claimu Name), link dostaje FallbackText.
+
+    <AuthorizeView>
+        <Authorized><TacitAccountLink Href="konto" Text="@context.User.Identity?.Name" /></Authorized>
+        <NotAuthorized><TacitAccountLink Href="konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
+    </AuthorizeView>
+*@
+
+<a @attributes="AdditionalAttributes" class="@Css.Join("t-btn t-btn--sm t-header__action", Css.From(AdditionalAttributes))" href="@Href">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+    <span class="t-header__action-label">@(string.IsNullOrWhiteSpace(Text) ? FallbackText : Text)</span>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Etykieta: nazwa zalogowanego albo „Zaloguj się”.</summary>
+    [Parameter] public string? Text { get; set; }
+
+    /// <summary>Etykieta, gdy <see cref="Text"/> jest pusty. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string FallbackText { get; set; } = "Konto";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}
