@@ -161,6 +161,41 @@ public sealed class BreadcrumbsTests : BunitContext
 	}
 }
 
+public sealed class CodeTests : BunitContext
+{
+	[Fact]
+	public void Renders_bar_with_language_hidden_copy_button_and_status_region()
+	{
+		var cut = Render<TacitCode>(p => p
+			.Add(c => c.Language, "HTTP")
+			.Add(c => c.Code, "POST /payments HTTP/1.1\n    Host: api.example.com")
+			.AddUnmatched("class", "extra"));
+
+		Assert.Equal("t-code extra", cut.Find("div").ClassName);
+		Assert.Equal("HTTP", cut.Find(".t-code__lang").TextContent);
+		var button = cut.Find("button[data-tacit-copy]");
+		Assert.True(button.HasAttribute("hidden"));
+		Assert.Equal("button", button.GetAttribute("type"));
+		Assert.Equal("Skopiowano", button.GetAttribute("data-tacit-copied"));
+		Assert.Equal("Kopiuj", button.QuerySelector("[data-tacit-copy-label]")!.TextContent);
+		Assert.Equal("true", button.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+		Assert.Equal("status", cut.Find("[data-tacit-copy-status]").GetAttribute("role"));
+		Assert.Equal("POST /payments HTTP/1.1\n    Host: api.example.com", cut.Find("pre > code").TextContent);
+	}
+
+	[Fact]
+	public void Scrollable_block_is_named_region_reachable_by_keyboard_and_language_is_optional()
+	{
+		var cut = Render<TacitCode>(p => p.Add(c => c.Code, "dotnet build").Add(c => c.Label, "Polecenie"));
+
+		Assert.Empty(cut.FindAll(".t-code__lang"));
+		var pre = cut.Find("pre");
+		Assert.Equal("0", pre.GetAttribute("tabindex"));
+		Assert.Equal("region", pre.GetAttribute("role"));
+		Assert.Equal("Polecenie", pre.GetAttribute("aria-label"));
+	}
+}
+
 public sealed class NavTests : BunitContext
 {
 	[Fact]

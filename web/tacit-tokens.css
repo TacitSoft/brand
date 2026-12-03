@@ -109,6 +109,7 @@
 	/* Kod: ciemny blok w obu motywach, jak w prototypie katalogu. */
 	--tacit-color-code-bg: light-dark(var(--tacit-ink), #070E18);
 	--tacit-color-code-fg: var(--tacit-snow);
+	--tacit-color-code-muted: var(--tacit-navy-200);
 	--tacit-color-code-inline-bg: light-dark(var(--tacit-navy-50), var(--tacit-navy-750));
 
 	/* Nagłówek serwisu: granatowy pasek z pomarańczową krawędzią w obu motywach (Blazor, Starlight, DocFX). */

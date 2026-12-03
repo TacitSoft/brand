@@ -41,7 +41,7 @@
 		<!-- To, czego używa serwis. Adaptery Starlight/DocFX, podgląd i narzędzia zostają tylko w npm i repo.
 		     ContentRoot = katalog pliku źródłowego: bez tego aplikacja z referencją do projektu (sample) szukałaby
 		     plików w nieistniejącym src/Tacit.Brand/wwwroot. Paczka i tak dostaje kopie plików. -->
-		<Content Include="$(BrandWebDir)tacit-tokens.css;$(BrandWebDir)tacit-fonts.css;$(BrandWebDir)tacit-site.css;$(BrandWebDir)tacit-theme.js"
+		<Content Include="$(BrandWebDir)tacit-tokens.css;$(BrandWebDir)tacit-fonts.css;$(BrandWebDir)tacit-site.css;$(BrandWebDir)tacit-theme.js;$(BrandWebDir)tacit-copy.js"
 		         Link="wwwroot/%(Filename)%(Extension)"
 		         ContentRoot="%(RootDir)%(Directory)" />
 		<Content Include="$(BrandWebDir)fonts/*.woff2;$(BrandWebDir)fonts/OFL-*.txt"

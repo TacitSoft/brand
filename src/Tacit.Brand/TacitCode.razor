@@ -1,0 +1,50 @@
+@*
+    Blok kodu .t-code z paskiem: nazwa języka i przycisk „Kopiuj”. Kopiowanie obsługuje tacit-copy.js
+    (delegacja zdarzeń na document), więc komponent działa w statycznym SSR i w trybach interaktywnych.
+    Bez skryptu przycisk zostaje ukryty (hidden), a pasek bez nazwy języka znika.
+
+    <TacitCode Language="HTTP" Code="@request" />
+
+    Kod podaj w Code jako tekst: treść między znacznikami wciągnęłaby wcięcia Razora do bloku <pre>.
+    Blok przewija się w bok (tabindex="0", żeby dało się go przewinąć klawiaturą), więc ma nazwę regionu z Label.
+*@
+
+<div @attributes="AdditionalAttributes" class="@CssClass">
+    <div class="t-code__bar">
+        @if (!string.IsNullOrEmpty(Language))
+        {
+            <span class="t-code__lang">@Language</span>
+        }
+        <button type="button" class="t-btn t-btn--sm" data-tacit-copy data-tacit-copied="@CopiedLabel" data-tacit-selected="@SelectedLabel" hidden>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <rect x="5.25" y="5.25" width="8" height="8" rx="1.5" /><path d="M10.75 3.25v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+            </svg>
+            <span data-tacit-copy-label>@CopyLabel</span>
+        </button>
+        <span class="t-visually-hidden" role="status" data-tacit-copy-status></span>
+    </div>
+    <pre tabindex="0" role="region" aria-label="@Label"><code>@Code</code></pre>
+</div>
+
+@code {
+    /// <summary>Kod do pokazania i skopiowania, z zachowanymi wcięciami i końcami wierszy.</summary>
+    [Parameter, EditorRequired] public string Code { get; set; } = "";
+
+    /// <summary>Nazwa języka w pasku („HTTP”, „C#”, „JSON”). Pusta ukrywa nazwę.</summary>
+    [Parameter] public string? Language { get; set; }
+
+    /// <summary>Nazwa przewijanego regionu dla czytnika ekranu.</summary>
+    [Parameter] public string Label { get; set; } = "Przykład kodu";
+
+    [Parameter] public string CopyLabel { get; set; } = "Kopiuj";
+
+    /// <summary>Tekst przycisku i komunikat dla czytnika po skopiowaniu.</summary>
+    [Parameter] public string CopiedLabel { get; set; } = "Skopiowano";
+
+    /// <summary>Komunikat, gdy schowek jest niedostępny i skrypt tylko zaznaczył kod.</summary>
+    [Parameter] public string SelectedLabel { get; set; } = "Zaznaczono kod, skopiuj go skrótem Ctrl+C";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass => Css.Join("t-code", Css.From(AdditionalAttributes));
+}

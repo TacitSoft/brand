@@ -12,8 +12,9 @@ Marka Tacit dla serwisu Blazor: tokeny `--tacit-*`, fonty, style komponentów `.
 ```
 
 ```razor
-@* App.razor, <head>: najpierw skrypt motywu (blokująco), potem style *@
+@* App.razor, <head>: najpierw skrypt motywu (blokująco), skrypt kopiowania (defer), potem style *@
 <script src="_content/Tacit.Brand/tacit-theme.js"></script>
+<script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
@@ -134,6 +135,17 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - `TacitButton` z `Href` renderuje `<a>` (nawigacja), a bez niego `<button type="button">` (akcja). `Busy` ustawia `aria-busy` i pokazuje kółko ładowania, ale nie blokuje kliknięć, więc w obsłudze zdarzenia zignoruj drugie kliknięcie. Przycisk z samą ikoną dostaje `aria-label`.
 - `TacitCallout` bez `Title` pokazuje tytuł tonu („Informacja”, „Gotowe”, „Ostrzeżenie”, „Błąd”), bo rodzaju komunikatu nie wolno oddawać samym kolorem. `Live="Polite"` daje `role="status"`, a `Live="Assertive"` daje `role="alert"`. Region na żywo musi istnieć przed zmianą treści, więc renderuj komponent stale i zmieniaj tylko treść. Gdy komunikat ma się pojawiać i znikać, owiń go w stale renderowany `<div role="status">` i wstawiaj w nim `<TacitCallout>` warunkowo (tak robi sample).
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
+
+### Blok kodu
+
+```razor
+<TacitCode Language="HTTP" Label="Przykład żądania" Code="@request" />
+```
+
+- Pasek nad kodem ma nazwę języka i przycisk „Kopiuj”. Kopiowanie obsługuje `tacit-copy.js`: bez niego przycisk jest ukryty, a pasek bez `Language` znika.
+- Kod podaj w `Code` jako tekst. Treść między znacznikami wciągnęłaby wcięcia Razora do `<pre>`.
+- Po kliknięciu przycisk pokazuje „Skopiowano”, a czytnik ekranu słyszy ten sam komunikat. Gdy schowek jest niedostępny (strona po http), skrypt zaznacza kod i mówi „Zaznaczono kod, skopiuj go skrótem Ctrl+C”. W aplikacji wielojęzycznej przekaż `CopyLabel`, `CopiedLabel`, `SelectedLabel` i `Label` z `IStringLocalizer`.
+- Jednowierszowe polecenie (`dotnet add package …`) to znacznik `.t-command` z tym samym przyciskiem (`web/README.md`).
 
 ### Menu obszaru
 
