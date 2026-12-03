@@ -470,8 +470,10 @@
 	/* Konto (logowanie albo nazwa zalogowanego) na granacie. Znacznik:
 	   <a class="t-btn t-btn--sm t-header__action" href="…"><svg aria-hidden="true">…</svg>
 	      <span class="t-header__action-label">Zaloguj się</span></a>
-	   Poniżej 36em widać samą ikonę, a etykieta zostaje dla czytnika ekranu. */
-	.t-header__action {
+	   Poniżej 36em widać samą ikonę, a etykieta zostaje dla czytnika ekranu.
+	   Selektor z .t-header, bo .t-btn i .t-btn--sm stoją niżej w tej samej warstwie i przy równej wadze
+	   nadpisywały tło, ramkę i odstępy. */
+	.t-header .t-header__action {
 		--_bg: transparent;
 		--_fg: var(--tacit-color-header-fg);
 		--_border: rgb(255 255 255 / 0.35);
@@ -486,7 +488,7 @@
 	}
 
 	@media (max-width: 35.99em) {
-		.t-header__action {
+		.t-header .t-header__action {
 			min-width: var(--tacit-target-min-compact);
 			padding-inline: var(--tacit-space-2);
 		}
