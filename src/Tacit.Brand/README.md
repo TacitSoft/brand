@@ -40,6 +40,8 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
 | `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
 | `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
+| `<TacitCode>` | `.t-code` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” |
+| `<TacitCommand>` | `.t-command` | Polecenie jednowierszowe z przyciskiem „Kopiuj” |
 | `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto |
 | `<TacitLanguageSwitch>` | `.t-segmented` | Przełącznik języka z `lang`, `hreflang` i `aria-current` |
 | `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” |
@@ -178,7 +180,7 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - Pasek nad kodem ma nazwę języka i przycisk „Kopiuj”. Kopiowanie obsługuje `tacit-copy.js`: bez niego przycisk jest ukryty, a pasek bez `Language` znika.
 - Kod podaj w `Code` jako tekst. Treść między znacznikami wciągnęłaby wcięcia Razora do `<pre>`.
 - Po kliknięciu przycisk pokazuje „Skopiowano”, a czytnik ekranu słyszy ten sam komunikat. Gdy schowek jest niedostępny (strona po http), skrypt zaznacza kod i mówi „Zaznaczono kod, skopiuj go skrótem Ctrl+C”. W aplikacji wielojęzycznej przekaż `CopyLabel`, `CopiedLabel`, `SelectedLabel` i `Label` z `IStringLocalizer`.
-- Jednowierszowe polecenie (`dotnet add package …`) to znacznik `.t-command` z tym samym przyciskiem (`web/README.md`).
+- Jednowierszowe polecenie (`dotnet add package …`) to `<TacitCommand Command="dotnet add package Tacit.Results" />` z tym samym przyciskiem i tekstami (`Label`, `CopyLabel`, `CopiedLabel`, `SelectedLabel`). Długie polecenie przewija się w bok, więc kod jest osiągalny klawiaturą (`tabindex="0"`, region z nazwą).
 
 ### Menu obszaru
 

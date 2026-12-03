@@ -1,0 +1,36 @@
+@*
+    Polecenie jednowierszowe .t-command (instalacja paczki) z przyciskiem „Kopiuj”. Kopiowanie obsługuje
+    tacit-copy.js, tak jak w TacitCode: bez skryptu przycisk jest ukryty. Długie polecenie przewija się w bok,
+    dlatego kod ma tabindex="0" i nazwę regionu z Label (przewijanie klawiaturą).
+
+    <TacitCommand Command="dotnet add package Tacit.Results" />
+*@
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-command", Css.From(AdditionalAttributes))">
+    <code tabindex="0" role="region" aria-label="@Label">@Command</code>
+    <button type="button" class="t-btn t-btn--sm" data-tacit-copy data-tacit-copied="@CopiedLabel" data-tacit-selected="@SelectedLabel" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="5.25" y="5.25" width="8" height="8" rx="1.5" /><path d="M10.75 3.25v-.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" />
+        </svg>
+        <span data-tacit-copy-label>@CopyLabel</span>
+    </button>
+    <span class="t-visually-hidden" role="status" data-tacit-copy-status></span>
+</div>
+
+@code {
+    /// <summary>Polecenie do pokazania i skopiowania.</summary>
+    [Parameter, EditorRequired] public string Command { get; set; } = "";
+
+    /// <summary>Nazwa przewijanego regionu dla czytnika ekranu.</summary>
+    [Parameter] public string Label { get; set; } = "Polecenie";
+
+    [Parameter] public string CopyLabel { get; set; } = "Kopiuj";
+
+    /// <summary>Tekst przycisku i komunikat dla czytnika po skopiowaniu.</summary>
+    [Parameter] public string CopiedLabel { get; set; } = "Skopiowano";
+
+    /// <summary>Komunikat, gdy schowek jest niedostępny i skrypt tylko zaznaczył polecenie.</summary>
+    [Parameter] public string SelectedLabel { get; set; } = "Zaznaczono polecenie, skopiuj je skrótem Ctrl+C";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

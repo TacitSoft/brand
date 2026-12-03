@@ -311,6 +311,25 @@ public sealed class BadgeTests : BunitContext
 	}
 }
 
+public sealed class CommandTests : BunitContext
+{
+	[Fact]
+	public void Renders_scrollable_named_command_with_hidden_copy_button_and_status()
+	{
+		var cut = Render<TacitCommand>(p => p.Add(c => c.Command, "dotnet add package Tacit.Results"));
+
+		Assert.Equal("t-command", cut.Find("div").ClassName);
+		var code = cut.Find(".t-command > code");
+		Assert.Equal("dotnet add package Tacit.Results", code.TextContent);
+		Assert.Equal("0", code.GetAttribute("tabindex"));
+		Assert.Equal("Polecenie", code.GetAttribute("aria-label"));
+		var button = cut.Find("button[data-tacit-copy]");
+		Assert.True(button.HasAttribute("hidden"));
+		Assert.Equal("Kopiuj", button.QuerySelector("[data-tacit-copy-label]")!.TextContent);
+		Assert.Equal("status", cut.Find("[data-tacit-copy-status]").GetAttribute("role"));
+	}
+}
+
 public sealed class NavTests : BunitContext
 {
 	[Fact]
