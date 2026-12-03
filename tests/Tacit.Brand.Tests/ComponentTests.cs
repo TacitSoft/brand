@@ -311,6 +311,51 @@ public sealed class BadgeTests : BunitContext
 	}
 }
 
+public sealed class CardTests : BunitContext
+{
+	[Fact]
+	public void Card_renders_preview_markup_with_title_as_the_only_link()
+	{
+		var cut = Render<TacitCard>(p => p
+			.Add(c => c.Title, "Tacit.Results")
+			.Add(c => c.Href, "products/results")
+			.Add(c => c.HeadingLevel, 2)
+			.Add(c => c.Kicker, "Biblioteka")
+			.Add(c => c.Description, "Obsługa błędów bez wyjątków.")
+			.Add(c => c.Tags, ["Result pattern", "Async pipeline"])
+			.Add(c => c.Footer, ["v1.0.2", "MIT"])
+			.Add(c => c.Badge, "<span class=\"t-badge t-badge--accent\">Nowość</span>"));
+
+		cut.MarkupMatches(
+			"""
+			<article class="t-card">
+			  <div class="t-card__head"><span class="t-kicker">Biblioteka</span><span class="t-badge t-badge--accent">Nowość</span></div>
+			  <h2><a class="t-card__link" href="products/results">Tacit.Results</a></h2>
+			  <p>Obsługa błędów bez wyjątków.</p>
+			  <ul class="t-tags"><li>Result pattern</li><li>Async pipeline</li></ul>
+			  <div class="t-card__foot"><span>v1.0.2</span><span>MIT</span></div>
+			</article>
+			""");
+		Assert.Single(cut.FindAll("a"));
+	}
+
+	[Fact]
+	public void Card_without_href_kicker_or_footer_renders_only_the_heading()
+	{
+		var cut = Render<TacitCard>(p => p.Add(c => c.Title, "Moduł").Add(c => c.AdditionalAttributes, new Dictionary<string, object> { ["class"] = "wide" }));
+
+		cut.MarkupMatches("""<article class="t-card wide"><h3>Moduł</h3></article>""");
+	}
+
+	[Theory]
+	[InlineData(1)]
+	[InlineData(7)]
+	public void Card_rejects_heading_level_outside_2_to_6(int level)
+	{
+		Assert.Throws<ArgumentOutOfRangeException>(() => Render<TacitCard>(p => p.Add(c => c.Title, "X").Add(c => c.HeadingLevel, level)));
+	}
+}
+
 public sealed class CommandTests : BunitContext
 {
 	[Fact]

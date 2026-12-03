@@ -40,6 +40,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
 | `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
 | `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
+| `<TacitCard>` | `.t-card` | Karta w siatce `.t-grid`, cała klikalna, z jednym linkiem w tytule |
 | `<TacitChips>` | `.t-chips`, `.t-chip` | Filtry listy: wybór pojedynczy, w adresie albo interaktywnie |
 | `<TacitCode>` | `.t-code` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” |
 | `<TacitCommand>` | `.t-command` | Polecenie jednowierszowe z przyciskiem „Kopiuj” |
@@ -171,6 +172,23 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
 - `TacitBadge` to krótka etykieta stanu przy nazwie (`<TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>`), nie zdanie: zdanie z wyjaśnieniem to `TacitCallout`. Znaczenie niesie tekst, kolor tylko je wzmacnia. `Danger` ma obramowanie zamiast tła.
 - `TacitTags` (`Items`, opcjonalnie `Label` dla czytnika ekranu) nie renderuje nic bez pozycji. Tagi nie są klikalne; filtr to `.t-chip` z `aria-pressed`.
+
+### Karty
+
+```razor
+<div class="t-grid">
+    <TacitCard Title="Tacit.Results" Href="products/results" Kicker="Biblioteka" HeadingLevel="2"
+               Description="Obsługa błędów bez wyjątków: Result<T> z czytelnym modelem błędów."
+               Tags="@(["Result pattern", "Async pipeline"])" Footer="@(["v1.0.2", "net10.0, net11.0", "MIT"])">
+        <Badge><TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge></Badge>
+    </TacitCard>
+</div>
+```
+
+- Z `Href` cała karta jest klikalna, a w drzewie dostępności jest jeden link: tytuł. Nie owijaj karty w `<a>`, bo czytnik przeczyta wtedy całą jej treść jako nazwę linku.
+- `HeadingLevel` (2–6, domyślnie 3) to poziom o jeden niższy niż nagłówek nad siatką kart.
+- `Footer` przyjmuje same teksty (wersja, platforma, licencja). Link albo przycisk w stopce czy w `ChildContent` leżałby pod nakładką linku tytułu i nie dałoby się go kliknąć.
+- Karty w rzędzie mają równą wysokość, a stopka przylega do dołu, więc stopki są wyrównane.
 
 ### Filtry
 
