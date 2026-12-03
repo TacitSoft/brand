@@ -18,7 +18,12 @@
     }
 </div>
 
-<TacitTable Items="clients" Label="Klienci OAuth" RowKey="c => c.Id">
+@* Filtr w adresie (?rodzaj=publiczny): link da się wysłać i działa „Wstecz”. *@
+<TacitChips Label="Rodzaj klienta" Items="chips" QueryParameter="rodzaj" Selected="@Rodzaj" />
+@* Liczba wyników dla czytnika ekranu, bo zmiany listy po kliknięciu filtra nie widać bez wzroku. *@
+<p class="t-visually-hidden" role="status">@ResultText</p>
+
+<TacitTable Items="Visible" Label="Klienci OAuth" RowKey="c => c.Id">
     <Header>
         <th scope="col">Nazwa</th>
         <th scope="col">Identyfikator</th>
@@ -43,8 +48,30 @@
 @code {
     [Inject] private ClientStore Store { get; set; } = default!;
 
+    [SupplyParameterFromQuery] public string? Rodzaj { get; set; }
+
     private IReadOnlyList<Client> clients = [];
     private string? status;
+
+    private static readonly Dictionary<string, ClientKind> Kinds = new() { ["poufny"] = ClientKind.Confidential, ["publiczny"] = ClientKind.Public };
+
+    private IReadOnlyList<Client> Visible =>
+        Rodzaj is not null && Kinds.TryGetValue(Rodzaj, out var kind) ? clients.Where(c => c.Kind == kind).ToList() : clients;
+
+    private TacitChip[] chips =>
+    [
+        new("Wszystkie", null, clients.Count),
+        new("Poufne", "poufny", clients.Count(c => c.Kind == ClientKind.Confidential)),
+        new("Publiczne", "publiczny", clients.Count(c => c.Kind == ClientKind.Public)),
+    ];
+
+    // „Klient” jest męskoosobowy: po 2, 3, 4 też „klientów” („dwóch klientów”).
+    private string ResultText => Visible.Count switch
+    {
+        0 => "Nie znaleziono klientów",
+        1 => "Znaleziono 1 klienta",
+        var n => $"Znaleziono {n} klientów",
+    };
 
     protected override void OnInitialized() => clients = Store.All();
 

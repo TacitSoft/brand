@@ -1040,7 +1040,8 @@
 		font-size: var(--tacit-text-sm);
 	}
 
-	/* ── Filtry (chipy). Przycisk z aria-pressed, zaznaczenie widać też po ikonie, nie tylko po kolorze. ── */
+	/* ── Filtry (chipy, <TacitChips>). Przycisk z aria-pressed albo link z aria-current="true" (filtr w adresie,
+	   działa w statycznym SSR). Zaznaczenie widać też po ikonie i wadze, nie tylko po kolorze. ── */
 	.t-chips {
 		display: flex;
 		flex-wrap: wrap;
@@ -1058,6 +1059,7 @@
 		background: var(--tacit-color-surface);
 		color: var(--tacit-color-fg);
 		font-size: var(--tacit-text-sm);
+		text-decoration: none;
 		white-space: nowrap;
 	}
 
@@ -1065,15 +1067,17 @@
 		border-color: var(--tacit-color-primary);
 	}
 
-	.t-chip[aria-pressed="true"] {
+	.t-chip[aria-pressed="true"],
+	.t-chip[aria-current="true"] {
 		border-color: var(--tacit-color-primary);
 		background: var(--tacit-color-primary-soft);
 		color: var(--tacit-color-on-primary-soft);
 		font-weight: 600;
 	}
 
-	.t-chip[aria-pressed="true"]::before {
-		content: "✓" / "";  /* ikona tylko wizualna: stan ogłasza aria-pressed */
+	.t-chip[aria-pressed="true"]::before,
+	.t-chip[aria-current="true"]::before {
+		content: "✓" / "";  /* ikona tylko wizualna: stan ogłasza aria-pressed albo aria-current */
 		font-weight: 700;
 	}
 
@@ -1913,7 +1917,8 @@
 		.t-segmented [aria-pressed="true"],
 		.t-segmented [aria-current="true"],
 		.t-segmented [aria-current="page"],
-		.t-chip[aria-pressed="true"] {
+		.t-chip[aria-pressed="true"],
+		.t-chip[aria-current="true"] {
 			forced-color-adjust: none;
 			background: Highlight;
 			color: HighlightText;

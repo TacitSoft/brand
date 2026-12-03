@@ -64,7 +64,8 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 | No data | `<TacitEmpty>` | Say what to do next, with a link. |
 | A status label next to a name ("Nowość", "publiczny", "wycofany") | `<TacitBadge Tone>` | Short label, not a sentence (a sentence is a `TacitCallout`). The text carries the meaning; `TacitBadgeTone.Danger` is outlined. |
 | Tags (categories, technologies) | `<TacitTags Items Label>` | Not interactive; a clickable filter is `.t-chip` with `aria-pressed`. |
-| Anything else (cards, chips, panels, facts) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
+| Filters above a list | `<TacitChips Label Items QueryParameter Selected>` with `TacitChip(Text, Value, Count)` | Single choice, first item "Wszystko" with `Value: null`. With `QueryParameter` the chips are links that swap the query parameter (works in static SSR, read it with `[SupplyParameterFromQuery]`); without it they are `aria-pressed` buttons with `@bind-Selected`, interactive modes only. Announce the new result count in a `role="status"` region. |
+| Anything else (cards, panels, facts) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
 
 ## A sortable, paged grid (QuickGrid)
 
