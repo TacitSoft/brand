@@ -93,6 +93,8 @@
 	--tacit-color-accent: var(--tacit-brand-accent);
 	--tacit-color-accent-text: light-dark(var(--tacit-amber-700), var(--tacit-amber-400));
 	--tacit-color-accent-soft: light-dark(var(--tacit-amber-100), var(--tacit-amber-800));
+	/* Poświata za smugą śladu w hero: sama ozdoba. W jasnym motywie ledwie widoczna, bo mocniejsza wygląda jak plama. */
+	--tacit-color-accent-glow: light-dark(color-mix(in srgb, var(--tacit-brand-accent) 9%, transparent), color-mix(in srgb, var(--tacit-brand-accent) 22%, transparent));
 
 	--tacit-color-success: light-dark(#1B6B3A, #6FD49A);
 	--tacit-color-success-soft: light-dark(#E2F3E8, #10291B);
