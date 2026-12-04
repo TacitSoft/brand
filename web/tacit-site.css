@@ -854,6 +854,50 @@
 		}
 	}
 
+	/* Smuga śladu: miniatura trace z belki rozwinięta na hero, po prawej od nagłówka. Kaskada spanów na osi czasu
+	   (każdy kolejny zaczyna się później), bursztyn = ścieżka krytyczna z ogonem zanikającym do przezroczystości,
+	   za nią poświata. Sama ozdoba bez treści, więc czytnik ekranu jej nie widzi. Od 64em, bo niżej nagłówek zajmuje
+	   całą szerokość i smuga weszłaby pod tekst. Wiersze co 1/6 wysokości: pozycja x w procentach to
+	   początek / (1 − szerokość), tak jak liczy background-position. Maska wygasza lewe 22%, żeby smuga nie
+	   dotykała nagłówka (kolor maski nie ma znaczenia, liczy się tylko krycie). */
+	@media (min-width: 64em) and (forced-colors: none) {
+		.t-hero {
+			position: relative;
+			isolation: isolate;
+		}
+
+		.t-hero::before,
+		.t-hero::after {
+			content: "";
+			position: absolute;
+			pointer-events: none;
+		}
+
+		.t-hero::before {
+			z-index: -2;
+			inset: 0 0 0 50%;
+			background: radial-gradient(closest-side, var(--tacit-color-accent-glow), transparent) 62% 32% / 70% 90% no-repeat;
+		}
+
+		.t-hero::after {
+			--_span: color-mix(in srgb, var(--tacit-color-fg-muted) 26%, transparent);
+			--_axis: color-mix(in srgb, var(--tacit-color-fg-muted) 18%, transparent);
+			--_hot: linear-gradient(to right, transparent, var(--tacit-color-accent) 85%);
+			z-index: -1;
+			inset: calc(var(--tacit-space-16) + 0.5rem) 0 calc(var(--tacit-space-10) + 3rem) 56%;
+			background:
+				linear-gradient(var(--_axis), var(--_axis)) 0 0 / 1px 100% no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 0 0 / 100% 5px no-repeat,
+				var(--_hot) 6.4% 16.7% / 53% 7px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 7.3% 33.3% / 18% 5px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 31% 50% / 13% 5px no-repeat,
+				var(--_hot) 84.8% 66.7% / 34% 7px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 69.8% 83.3% / 14% 5px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 98.9% 100% / 9% 5px no-repeat;
+			mask: linear-gradient(to right, transparent, var(--tacit-color-fg) 22%);
+		}
+	}
+
 	.t-lead {
 		max-width: 52ch;
 		color: var(--tacit-color-fg-muted);
@@ -934,10 +978,20 @@
 		outline-offset: var(--tacit-focus-offset);
 	}
 
-	/* Najechanie: górna krawędź karty zmienia się na bursztyn, bez ruchu karty. */
+	/* Najechanie: górna krawędź karty zmienia się na bursztyn, bez ruchu karty. Poza trybem wymuszonych kolorów
+	   krawędź jest smugą jak w hero: tło pod przezroczystą krawędzią, bursztyn wygasa na 75% szerokości. */
 	.t-card:has(.t-card__link):hover {
 		border-color: var(--tacit-color-line-strong);
 		border-top-color: var(--tacit-color-accent);
+	}
+
+	@media (forced-colors: none) {
+		.t-card:has(.t-card__link):hover {
+			border-top-color: transparent;
+			background:
+				linear-gradient(to right, var(--tacit-color-accent), transparent 75%) top / 100% 2px no-repeat border-box,
+				var(--tacit-color-surface);
+		}
 	}
 
 	.t-card:has(.t-card__link):hover .t-card__link {
