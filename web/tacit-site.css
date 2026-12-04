@@ -681,7 +681,7 @@
 		padding: var(--tacit-space-2) var(--tacit-space-5);
 		border: var(--tacit-border-width) solid var(--_border);
 		border-radius: var(--tacit-radius);
-		background: var(--_bg);
+		background-color: var(--_bg);
 		color: var(--_fg);
 		font-weight: 600;
 		line-height: 1.2;
@@ -691,17 +691,25 @@
 	}
 
 	.t-btn:hover {
-		background: var(--_bg-hover);
+		background-color: var(--_bg-hover);
 		color: var(--_fg);
 	}
 
-	/* Bursztynowa krawędź u dołu jak kursor „_” pod trzonem T w logo. To ozdoba: przycisk rozpoznaje się po wypełnieniu. */
+	/* Bursztynowa krawędź u dołu jak kursor „_” pod trzonem T w logo. To ozdoba: przycisk rozpoznaje się po wypełnieniu.
+	   Warstwa tła przycięta do zewnętrznego kształtu (border-box) z przezroczystą dolną ramką: pasek sięga do dolnej
+	   krawędzi, ma płaską górę i zaokrąglone dolne rogi, jak w Figmie. Cień wewnętrzny leżał w środku ramki i zostawiał
+	   pod paskiem linię w kolorze ramki. Dlatego .t-btn i :hover zmieniają tylko background-color. */
 	.t-btn--primary {
 		--_bg: var(--tacit-color-primary);
 		--_fg: var(--tacit-color-on-primary);
 		--_border: var(--tacit-color-primary);
 		--_bg-hover: var(--tacit-color-primary-hover);
-		box-shadow: inset 0 -3px 0 var(--tacit-color-primary-bar);
+		border-bottom-color: transparent;
+		background-image: linear-gradient(var(--tacit-color-primary-bar), var(--tacit-color-primary-bar));
+		background-position: bottom;
+		background-size: 100% 3px;
+		background-repeat: no-repeat;
+		background-origin: border-box;
 	}
 
 	.t-btn--ghost {
