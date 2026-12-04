@@ -419,6 +419,19 @@
 		padding-top: env(safe-area-inset-top, 0px);
 	}
 
+	/* Dolna krawędź jako smuga (--tacit-header-streak) na przezroczystej ramce. W trybie wymuszonych kolorów zostaje
+	   jednolita ramka CanvasText. */
+	@media (forced-colors: none) {
+		.t-header {
+			border-bottom-color: transparent;
+			background-image: var(--tacit-header-streak);
+			background-position: bottom;
+			background-size: 100% var(--tacit-header-border);
+			background-repeat: no-repeat;
+			background-origin: border-box;
+		}
+	}
+
 	/* Poniżej 64em nagłówek łamie się na 2–3 wiersze, więc przyklejony zabierałby za dużo ekranu telefonu i tabletu. */
 	@media (min-width: 64em) {
 		.t-header {
@@ -857,15 +870,19 @@
 	/* Smuga śladu: miniatura trace z belki rozwinięta na hero, po prawej od nagłówka. Kaskada spanów na osi czasu
 	   (każdy kolejny zaczyna się później), bursztyn = ścieżka krytyczna z ogonem zanikającym do przezroczystości,
 	   za nią poświata. Sama ozdoba bez treści, więc czytnik ekranu jej nie widzi. Od 64em, bo niżej nagłówek zajmuje
-	   całą szerokość i smuga weszłaby pod tekst. Wiersze co 1/6 wysokości: pozycja x w procentach to
+	   całą szerokość i smuga weszłaby pod tekst. Liczy się szerokość samego hero, nie okna (zapytanie kontenerowe
+	   mierzy zawartość, bez rynny), bo w układzie z menu bocznym hero jest węższe niż okno. W takim węższym hero
+	   (od 50em zawartości) nagłówek powinien być krótki, bo smuga zaczyna się w 56% szerokości. Wiersze co 1/6 wysokości: pozycja x w procentach to
 	   początek / (1 − szerokość), tak jak liczy background-position. Maska wygasza lewe 22%, żeby smuga nie
 	   dotykała nagłówka (kolor maski nie ma znaczenia, liczy się tylko krycie). */
-	@media (min-width: 64em) and (forced-colors: none) {
-		.t-hero {
-			position: relative;
-			isolation: isolate;
-		}
+	/* Pozycja i izolacja poza zapytaniem: element nie odpytuje samego siebie, tylko jego pseudoelementy. */
+	.t-hero {
+		container: t-hero / inline-size;
+		position: relative;
+		isolation: isolate;
+	}
 
+	@container t-hero (min-width: 50em) {
 		.t-hero::before,
 		.t-hero::after {
 			content: "";
@@ -895,6 +912,33 @@
 				linear-gradient(var(--_span), var(--_span)) 69.8% 83.3% / 14% 5px no-repeat,
 				linear-gradient(var(--_span), var(--_span)) 98.9% 100% / 9% 5px no-repeat;
 			mask: linear-gradient(to right, transparent, var(--tacit-color-fg) 22%);
+		}
+
+		/* Strona błędu: ślad przerwany. Ścieżka krytyczna kończy się spanem błędu, dalsze spany to przerywane obrysy
+		   (nie wykonały się), poświata w kolorze błędu. Znacznik daje TacitErrorPage. */
+		.t-hero--error::before {
+			background: radial-gradient(closest-side, var(--tacit-color-danger-glow), transparent) 52% 40% / 60% 80% no-repeat;
+		}
+
+		.t-hero--error::after {
+			--_ghost: repeating-linear-gradient(to right, color-mix(in srgb, var(--tacit-color-fg-muted) 35%, transparent) 0 6px, transparent 6px 11px);
+			--_err: var(--tacit-color-danger);
+			background:
+				linear-gradient(var(--_axis), var(--_axis)) 0 0 / 1px 100% no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 0 0 / 100% 5px no-repeat,
+				var(--_hot) 6.4% 16.7% / 53% 7px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 7.3% 33.3% / 18% 5px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 31% 50% / 13% 5px no-repeat,
+				linear-gradient(var(--_err), var(--_err)) 59.6% 66.7% / 6% 7px no-repeat,
+				var(--_ghost) 69.8% 83.3% / 14% 3px no-repeat,
+				var(--_ghost) 98.9% 100% / 9% 3px no-repeat;
+		}
+	}
+
+	@media (forced-colors: active) {
+		.t-hero::before,
+		.t-hero::after {
+			content: none;
 		}
 	}
 
@@ -1678,6 +1722,44 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: var(--tacit-space-4);
+	}
+
+	/* Koniec śladu: linia nad stopką to oś, a przy prawej krawędzi treści kończy ją bursztynowy span ze znacznikiem.
+	   Belka otwiera ślad z lewej, stopka zamyka go z prawej. Sama ozdoba. Prawa krawędź treści = wewnętrzny odstęp
+	   .t-wrap (ten sam element), a ramka stopki leży o padding-block stopki nad .t-footer__inner. */
+	@media (forced-colors: none) {
+		.t-footer__inner {
+			--_end: max(var(--tacit-gutter), env(safe-area-inset-left, 0px));
+			position: relative;
+		}
+
+		.t-footer__inner::before,
+		.t-footer__inner::after {
+			content: "";
+			position: absolute;
+			inset-inline-end: var(--_end);
+			pointer-events: none;
+		}
+
+		.t-footer__inner::before {
+			top: calc(-1 * var(--tacit-space-8) - 2px);
+			width: 7rem;
+			height: 3px;
+			background: linear-gradient(to right, transparent, var(--tacit-color-accent) 70%);
+		}
+
+		.t-footer__inner::after {
+			top: calc(-1 * var(--tacit-space-8) - 6px);
+			width: 2px;
+			height: 11px;
+			background: var(--tacit-color-accent);
+		}
+	}
+
+	@media (min-width: 48em) and (forced-colors: none) {
+		.t-footer__inner {
+			--_end: var(--tacit-gutter-wide);
+		}
 	}
 
 	.t-footer ul {

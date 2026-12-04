@@ -38,6 +38,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitBreadcrumbs>` | `.t-breadcrumbs` | Okruszki z bieżącą stroną |
 | `<TacitNav>` | `.t-sidenav` | Menu obszaru modułów z grupami |
 | `<TacitEmpty>` | `.t-empty` | Stan pusty |
+| `<TacitErrorPage>` | `.t-hero--error` | Strona błędu (404, 500) z przerwanym śladem |
 | `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
 | `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
 | `<TacitCard>` | `.t-card` | Karta w siatce `.t-grid`, cała klikalna, z jednym linkiem w tytule |
@@ -172,6 +173,21 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
 - `TacitBadge` to krótka etykieta stanu przy nazwie (`<TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>`), nie zdanie: zdanie z wyjaśnieniem to `TacitCallout`. Znaczenie niesie tekst, kolor tylko je wzmacnia. `Danger` ma obramowanie zamiast tła.
 - `TacitTags` (`Items`, opcjonalnie `Label` dla czytnika ekranu) nie renderuje nic bez pozycji. Tagi nie są klikalne; filtr to `.t-chip` z `aria-pressed`.
+
+### Strona błędu
+
+```razor
+@* Pages/NotFound.razor *@
+@page "/not-found"
+<PageTitle>Nie znaleziono strony · Tacit</PageTitle>
+<TacitErrorPage>
+    <TacitButton Href="" Variant="TacitButtonVariant.Primary">Strona główna</TacitButton>
+</TacitErrorPage>
+```
+
+- Domyślne teksty są dla 404 („Błąd 404”, „Tej strony nie ma”). Dla innych błędów podaj `Eyebrow`, `Title` i `Text`; `Text="@null"` pomija akapit.
+- Nagłówek to `<h1>`, więc `FocusOnNavigate` przenosi na niego fokus i czytnik ekranu ogłasza błąd.
+- W Routerze `NotFoundPage="typeof(Pages.NotFound)"`, a w `Program.cs` `app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true)`, żeby nieznany adres w statycznym SSR dał kod 404 z tą treścią (sample tak robi). Strona błędu zwykle używa układu bez menu obszaru (`@layout MainLayout`).
 
 ### Karty
 

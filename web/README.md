@@ -17,7 +17,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/starlight.css` | `--tacit-*` → `--sl-*`, granatowy nagłówek, fonty nagłówków | Starlight |
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek | DocFX modern |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
-| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
+| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
 | `../samples/Tacit.Brand.Sample/` | Aplikacja Blazor do oglądania komponentów: obszar z menu, tabela, formularz interaktywny i statyczny (SSR). `dotnet run --project samples/Tacit.Brand.Sample`, potem http://localhost:5273 | rozwój |
 | `../tests/Tacit.Brand.Tests/` | Testy znacznika komponentów (bUnit): powiązania etykiet, `aria-*`, stan pusty, menu | CI |
 | `tools/check-contrast.mjs` | Sprawdza kontrast WCAG wszystkich par tokenów w obu motywach | CI |
@@ -56,7 +56,8 @@ Każdy krój ma jedną rolę: szeryfowy Newsreader tylko w nagłówkach h1–h3 
 Jedynym ozdobnikiem jest motyw z edytora kodu, wzięty z logo: bursztynowa belka pod trzonem T to kursor `_`.
 
 - `.t-hero` jest złożone jak plik: każde bezpośrednie dziecko to linia z numerem w rynnie, `h1` to bieżąca linia, a po nim stoi bursztynowy kursor, który mruga trzy razy po załadowaniu (bez animacji przy `prefers-reduced-motion`). Numery i kursor mają pusty tekst alternatywny, więc czytnik ekranu ich nie czyta.
-- Od 64em po prawej od nagłówka hero stoi smuga śladu: kaskada spanów jak w widoku trace, bursztynowa ścieżka krytyczna z zanikającym ogonem i poświata `--tacit-color-accent-glow`. To pseudoelementy `.t-hero::before` i `::after`, bez znacznika; w trybie wymuszonych kolorów znikają. Nie stawiaj w hero własnego tła ani obrazka po prawej, bo zasłonią smugę. Ten sam gest powtarza górna krawędź karty przy najechaniu.
+- Gdy samo hero ma co najmniej 50em szerokości zawartości (zapytanie kontenerowe, więc działa też obok menu bocznego), po prawej od nagłówka stoi smuga śladu: kaskada spanów jak w widoku trace, bursztynowa ścieżka krytyczna z zanikającym ogonem i poświata `--tacit-color-accent-glow`. Smuga zaczyna się w 56% szerokości hero, więc w węższym hero nagłówek powinien być krótki. To pseudoelementy `.t-hero::before` i `::after`, bez znacznika; w trybie wymuszonych kolorów znikają. Nie stawiaj w hero własnego tła ani obrazka po prawej, bo zasłonią smugę.
+- Ten sam motyw powtarzają: dolna krawędź belki (smuga `--tacit-header-streak`, też w adapterach Starlight i DocFX), koniec śladu nad stopką przy prawej krawędzi treści i górna krawędź karty przy najechaniu. Na stronie błędu (`.t-hero--error`, komponent `<TacitErrorPage>`) ślad jest przerwany: ścieżka krytyczna kończy się spanem błędu, dalsze spany są przerywane, poświata `--tacit-color-danger-glow`.
 - Przycisk główny ma bursztynową dolną krawędź (`--tacit-color-primary-bar`; w ciemnym motywie, na bursztynowym przycisku, ciemniejszy bursztyn), a karta z linkiem zmienia górną krawędź na bursztyn po najechaniu.
 - Bursztyn jest tu wyłącznie ozdobą (w jasnym motywie ma 2:1), więc żaden stan nie zależy tylko od niego.
 
@@ -207,5 +208,6 @@ import './tacit-theme-sync.js';
 | `.t-datagrid` | Ramka QuickGrid z `Theme="tacit"`: `.t-table` z siatką i `<TacitPaginator>` (paczka `Tacit.Brand.QuickGrid`) pod nią (`src/Tacit.Brand/README.md`, „QuickGrid”) |
 | `.t-code` + `__bar`, `__lang` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” (`<TacitCode>`, `tacit-copy.js`). Każdy `pre` przewija się w bok z cieniem przy krawędzi |
 | `.t-command` | Polecenie do skopiowania (`dotnet add package …`, `<TacitCommand>`) z przyciskiem `data-tacit-copy` (`tacit-copy.js`) |
-| `.t-breadcrumbs`, `.t-empty`, `.t-footer` | Okruszki, stan pusty, stopka |
+| `.t-breadcrumbs`, `.t-empty`, `.t-footer` | Okruszki, stan pusty, stopka z końcem śladu |
+| `.t-hero--error` | Hero strony błędu z przerwanym śladem (`<TacitErrorPage>`) |
 | `.t-visually-hidden`, `.t-muted`, `.t-mono`, `.t-small`, `.t-nowrap` | Narzędzia |

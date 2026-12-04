@@ -9,6 +9,8 @@ builder.Services.AddSingleton<ClientStore>();
 
 var app = builder.Build();
 
+// Nieznany adres w statycznym SSR: odpowiedź 404 z treścią strony /not-found (TacitErrorPage).
+app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();

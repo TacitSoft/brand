@@ -356,6 +356,37 @@ public sealed class CardTests : BunitContext
 	}
 }
 
+public sealed class ErrorPageTests : BunitContext
+{
+	[Fact]
+	public void Error_page_defaults_to_404_with_actions_in_a_cluster()
+	{
+		var cut = Render<TacitErrorPage>(p => p.AddChildContent("<a class=\"t-btn\" href=\"\">Strona główna</a>"));
+
+		cut.MarkupMatches(
+			"""
+			<section class="t-hero t-hero--error">
+			  <span class="t-eyebrow">Błąd 404</span>
+			  <h1>Tej strony nie ma</h1>
+			  <p class="t-lead">Adres mógł się zmienić albo strona została usunięta. Sprawdź adres albo zacznij od strony głównej.</p>
+			  <div class="t-cluster"><a class="t-btn" href="">Strona główna</a></div>
+			</section>
+			""");
+	}
+
+	[Fact]
+	public void Error_page_takes_custom_texts_and_skips_empty_parts()
+	{
+		var cut = Render<TacitErrorPage>(p => p
+			.Add(e => e.Eyebrow, "Błąd 500")
+			.Add(e => e.Title, "Coś poszło nie tak")
+			.Add(e => e.Text, null)
+			.Add(e => e.AdditionalAttributes, new Dictionary<string, object> { ["class"] = "wide" }));
+
+		cut.MarkupMatches("""<section class="t-hero t-hero--error wide"><span class="t-eyebrow">Błąd 500</span><h1>Coś poszło nie tak</h1></section>""");
+	}
+}
+
 public sealed class CommandTests : BunitContext
 {
 	[Fact]

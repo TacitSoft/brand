@@ -80,12 +80,17 @@ h4 {
 	box-shadow: none;
 }
 
-/* Nagłówek: granatowy pasek z pomarańczową krawędzią, ten sam co .t-header w serwisie.
+/* Nagłówek: granatowy pasek z pomarańczową krawędzią (smugą), ten sam co .t-header w serwisie.
    Szablon daje mu klasę .bg-body z !important, stąd !important tutaj. */
 body > header {
 	color-scheme: dark;
 	background-color: var(--tacit-color-header-bg) !important;
 	border-bottom: var(--tacit-header-border) solid var(--tacit-color-header-accent) !important;
+	background-image: var(--tacit-header-streak);
+	background-position: bottom;
+	background-size: 100% var(--tacit-header-border);
+	background-repeat: no-repeat;
+	background-origin: border-box;
 	min-height: calc(var(--tacit-header-height) + var(--tacit-header-border));
 	--bs-body-color: var(--tacit-color-header-fg);
 	--bs-navbar-color: var(--tacit-color-header-muted);
@@ -94,6 +99,13 @@ body > header {
 	--bs-navbar-brand-color: var(--tacit-color-header-fg);
 	--bs-navbar-brand-hover-color: var(--tacit-color-header-fg);
 	--bs-nav-link-color: var(--tacit-color-header-muted);
+}
+
+/* Smugę widać przez przezroczystą ramkę; w trybie wymuszonych kolorów zostaje jednolita ramka. */
+@media (forced-colors: none) {
+	body > header {
+		border-bottom-color: transparent !important;
+	}
 }
 
 body > header .navbar-brand,

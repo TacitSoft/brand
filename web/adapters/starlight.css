@@ -60,17 +60,29 @@
 	--sl-color-purple-high: var(--tacit-color-fg);
 }
 
-/* Nagłówek: granatowy pasek z pomarańczową krawędzią, ten sam co .t-header w serwisie.
+/* Nagłówek: granatowy pasek z pomarańczową krawędzią (smugą), ten sam co .t-header w serwisie.
    color-scheme: dark sprawia, że tokeny (i zmienne --sl-* na nich oparte) rozwiązują się w środku jak w ciemnym motywie. */
 .header {
 	color-scheme: dark;
 	background-color: var(--tacit-color-header-bg);
 	border-bottom: var(--tacit-header-border) solid var(--tacit-color-header-accent);
+	background-image: var(--tacit-header-streak);
+	background-position: bottom;
+	background-size: 100% var(--tacit-header-border);
+	background-repeat: no-repeat;
+	background-origin: border-box;
 	--sl-color-bg-nav: var(--tacit-color-header-bg);
 	--sl-color-white: var(--tacit-color-header-fg);
 	--sl-color-gray-1: var(--tacit-color-header-fg);
 	--sl-color-gray-2: var(--tacit-color-header-muted);
 	--sl-color-text-accent: var(--tacit-color-header-accent);
+}
+
+/* Smugę widać przez przezroczystą ramkę; w trybie wymuszonych kolorów zostaje jednolita ramka. */
+@media (forced-colors: none) {
+	.header {
+		border-bottom-color: transparent;
+	}
 }
 
 .site-title {
