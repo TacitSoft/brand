@@ -1,0 +1,42 @@
+@*
+    Pole wyszukiwania .t-search z lupą. Nazwa pola to ukryta etykieta (Label), nie placeholder: placeholder znika
+    po wpisaniu, a czytnik ekranu potrzebuje nazwy zawsze. Lupa jest ozdobą.
+
+    Filtr na stronie interaktywnej (wartość zmienia się przy każdym znaku):
+        <TacitSearch Label="Szukaj klienta" @bind-Value="query" />
+        <p class="t-visually-hidden" role="status">Znaleziono @visible.Count klientów</p>
+
+    Statyczny SSR: w formularzu GET z Name, wartość wraca w adresie (?q=…):
+        <form method="get" role="search"><TacitSearch Label="Szukaj w katalogu" Name="q" Value="@Q" /></form>
+*@
+
+<label @attributes="AdditionalAttributes" class="@Css.Join("t-search", Css.From(AdditionalAttributes))">
+    <span class="t-visually-hidden">@Label</span>
+    <svg viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+    <input class="t-input" type="search" id="@Id" name="@Name" value="@Value" placeholder="@(Placeholder ?? Label)" autocomplete="off" @oninput="OnInput" />
+</label>
+
+@code {
+    /// <summary>Nazwa pola dla czytnika ekranu: co się wyszukuje („Szukaj po nazwie lub możliwości”).</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string? Value { get; set; }
+
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    /// <summary>Podpowiedź w pustym polu. Domyślnie <see cref="Label"/>.</summary>
+    [Parameter] public string? Placeholder { get; set; }
+
+    /// <summary>Nazwa w formularzu GET (statyczny SSR), np. „q”.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private Task OnInput(ChangeEventArgs e)
+    {
+        Value = e.Value as string;
+        return ValueChanged.InvokeAsync(Value);
+    }
+}

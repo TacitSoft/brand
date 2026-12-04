@@ -1,0 +1,28 @@
+@inherits TacitField
+@*
+    Pole wyboru .t-check w polu formularza: kontrolka stoi w etykiecie, więc klikalny jest cały tekst. Parametry,
+    walidacja i linki z TacitValidationSummary są takie same jak w TacitField, bo TacitCheck dziedziczy jego logikę
+    i podmienia tylko znaczniki. Podpowiedź i błąd są wcięte pod tekst etykiety i połączone przez aria-describedby.
+
+    <TacitCheck For="() => model.RequireConsent" Hint="Użytkownik zobaczy ekran zgody przy pierwszym logowaniu." Context="field">
+        <InputCheckbox @bind-Value="model.RequireConsent" @attributes="field.Attributes" />
+    </TacitCheck>
+
+    Pole, które trzeba zaznaczyć (zgoda): Required daje gwiazdkę i aria-required, a regułę daje model,
+    np. [Range(typeof(bool), "true", "true", ErrorMessage = "…")].
+*@
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-field t-field--check", Css.From(AdditionalAttributes))">
+    <label class="t-check" for="@FieldId" data-required="@Required">
+        @ChildContent?.Invoke(BuildContext())
+        <span class="t-check__text">@labelText</span>
+    </label>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <span class="t-hint" id="@HintId">@Hint</span>
+    }
+    @if (messages.Count > 0)
+    {
+        <span class="t-error" id="@ErrorId">@string.Join(" ", messages)</span>
+    }
+</div>

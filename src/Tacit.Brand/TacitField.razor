@@ -67,12 +67,13 @@
 
     private EditContext? subscribedContext;
     private FieldIdentifier? fieldId;
-    private List<string> messages = [];
-    private string labelText = "";
+    // private protected: TacitCheck dziedziczy logikę pola i podmienia tylko znaczniki.
+    private protected List<string> messages = [];
+    private protected string labelText = "";
 
-    private string FieldId => Id ?? DefaultId(fieldId!.Value);
-    private string HintId => FieldId + "-hint";
-    private string ErrorId => FieldId + "-error";
+    private protected string FieldId => Id ?? DefaultId(fieldId!.Value);
+    private protected string HintId => FieldId + "-hint";
+    private protected string ErrorId => FieldId + "-error";
 
     internal static string DefaultId(FieldIdentifier identifier) =>
         $"{identifier.Model.GetType().Name}-{identifier.FieldName}".ToLowerInvariant();
@@ -142,7 +143,7 @@
         return string.IsNullOrWhiteSpace(name) ? null : name;
     }
 
-    private TacitFieldContext BuildContext()
+    private protected TacitFieldContext BuildContext()
     {
         var describedBy = Css.Join(string.IsNullOrEmpty(Hint) ? null : HintId, messages.Count > 0 ? ErrorId : null);
         var attributes = new Dictionary<string, object> { ["id"] = FieldId };

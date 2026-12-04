@@ -32,6 +32,8 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 |---|---|---|
 | `<TacitTable>` | `.t-table`, `.t-empty` | Tabela danych przewijana w poziomie i osiągalna klawiaturą, ze stanem pustym |
 | `<TacitField>` | `.t-field`, `.t-label`, `.t-hint`, `.t-error` | Pole formularza: etykieta, podpowiedź i błąd połączone z kontrolką, zgodne z `EditForm` |
+| `<TacitCheck>` | `.t-field--check`, `.t-check` | Pole wyboru w formularzu: kontrolka w etykiecie, te same parametry co `TacitField` |
+| `<TacitSearch>` | `.t-search` | Pole wyszukiwania z lupą i ukrytą etykietą |
 | `<TacitValidationSummary>` | `.validation-errors` | Podsumowanie błędów z linkami do pól, z fokusem po nieudanym wysłaniu |
 | `<TacitButton>` | `.t-btn` | Przycisk (`<button>`) albo link w wyglądzie przycisku (`<a>`) |
 | `<TacitCallout>` | `.t-callout` | Komunikat, opcjonalnie region na żywo |
@@ -42,6 +44,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitBadge>` | `.t-badge` | Odznaka stanu przy nazwie, `Tone`: Default, Accent, Success, Danger |
 | `<TacitTags>` | `.t-tags` | Lista tagów (kategorie, technologie), nieinteraktywna |
 | `<TacitCard>` | `.t-card` | Karta w siatce `.t-grid`, cała klikalna, z jednym linkiem w tytule |
+| `<TacitPanel>` | `.t-panel` | Panel w bocznej kolumnie z tytułem jako nagłówkiem |
 | `<TacitChips>` | `.t-chips`, `.t-chip` | Filtry listy: wybór pojedynczy, w adresie albo interaktywnie |
 | `<TacitCode>` | `.t-code` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” |
 | `<TacitCommand>` | `.t-command` | Polecenie jednowierszowe z przyciskiem „Kopiuj” |
@@ -100,7 +103,16 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 - `Required` daje gwiazdkę i `aria-required`, ale nie atrybut `required`, bo ten włącza walidację przeglądarki obok `EditForm`. Samą regułę daje `[Required]` na modelu.
 - Identyfikator kontrolki powstaje z typu modelu i nazwy pola (`clientmodel-name`). Gdy ten sam model jest na stronie dwa razy, podaj `Id`.
 - Bez `EditForm` podaj `Id` zamiast `For`, `Label` i błąd w parametrze `Error`. Ten parametr przyjmuje też błąd z odpowiedzi serwera przy `EditForm`.
-- `<TacitValidationSummary />` linkuje błędy pól z `<TacitField For>` do kontrolek. W trybie interaktywnym po nieudanym wysłaniu dostaje fokus (WCAG 3.3.1). W statycznym SSR fokus nie przechodzi sam, ale podsumowanie stoi na górze formularza.
+- Pole wyboru to `<TacitCheck>` z tymi samymi parametrami (`For`, `Hint`, `Required`, `Error`, `Id`, `Label`). Kontrolka stoi w etykiecie przed tekstem, podpowiedź i błąd są wcięte pod tekst:
+
+  ```razor
+  <TacitCheck For="() => model.RequireConsent" Hint="Użytkownik zobaczy ekran zgody." Context="field">
+      <InputCheckbox @bind-Value="model.RequireConsent" @attributes="field.Attributes" />
+  </TacitCheck>
+  ```
+
+  Pole, które trzeba zaznaczyć (zgoda na regulamin): `Required` daje gwiazdkę, a regułę model, np. `[Range(typeof(bool), "true", "true", ErrorMessage = "…")]`.
+- `<TacitValidationSummary />` linkuje błędy pól z `<TacitField For>` i `<TacitCheck For>` do kontrolek. W trybie interaktywnym po nieudanym wysłaniu dostaje fokus (WCAG 3.3.1). W statycznym SSR fokus nie przechodzi sam, ale podsumowanie stoi na górze formularza.
 
 ### Tabela
 
@@ -173,6 +185,37 @@ Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z
 - W `TacitBreadcrumbs` ostatnia pozycja to bieżąca strona: bez linku, z `aria-current="page"`.
 - `TacitBadge` to krótka etykieta stanu przy nazwie (`<TacitBadge Tone="TacitBadgeTone.Accent">Nowość</TacitBadge>`), nie zdanie: zdanie z wyjaśnieniem to `TacitCallout`. Znaczenie niesie tekst, kolor tylko je wzmacnia. `Danger` ma obramowanie zamiast tła.
 - `TacitTags` (`Items`, opcjonalnie `Label` dla czytnika ekranu) nie renderuje nic bez pozycji. Tagi nie są klikalne; filtr to `.t-chip` z `aria-pressed`.
+
+### Wyszukiwanie
+
+```razor
+@* Filtr na stronie interaktywnej: wartość zmienia się przy każdym znaku *@
+<TacitSearch Label="Szukaj po nazwie lub identyfikatorze" Placeholder="Szukaj klienta" @bind-Value="query" />
+<p class="t-visually-hidden" role="status">@ResultText</p>
+
+@* Statyczny SSR: formularz GET, wartość wraca w adresie (?q=…) *@
+<form method="get" role="search">
+    <TacitSearch Label="Szukaj w katalogu" Name="q" Value="@Q" />
+</form>
+```
+
+- `Label` jest nazwą pola dla czytnika ekranu i domyślną podpowiedzią. Placeholder nie zastępuje etykiety, bo znika po wpisaniu.
+- Liczbę wyników ogłaszaj w regionie `role="status"`, który istnieje stale, i powiedz w `Empty` tabeli, że nic nie pasuje do frazy.
+
+### Panel boczny
+
+```razor
+<div class="t-split">
+    <article>…</article>
+    <aside class="t-stack" aria-label="Szczegóły produktu">
+        <TacitPanel Title="Szczegóły">
+            <dl class="t-facts"><dt>Wersja</dt><dd>1.0.2</dd><dt>Licencja</dt><dd>MIT</dd></dl>
+        </TacitPanel>
+    </aside>
+</div>
+```
+
+- `HeadingLevel` (2–6, domyślnie 3) ustaw o jeden niżej niż nagłówek sekcji. Bez `Title` panel nie ma nagłówka.
 
 ### Strona błędu
 
