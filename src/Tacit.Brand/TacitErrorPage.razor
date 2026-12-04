@@ -1,0 +1,42 @@
+@*
+    Strona błędu (404, 500): hero .t-hero--error z przerwanym śladem. Ścieżka krytyczna kończy się spanem błędu,
+    dalsze spany się nie wykonały. Ślad to ozdoba w CSS, bez znacznika. Domyślne teksty są dla 404.
+
+    @page "/not-found"
+    <PageTitle>Nie znaleziono strony · Tacit</PageTitle>
+    <TacitErrorPage>
+        <TacitButton Href="" Variant="TacitButtonVariant.Primary">Strona główna</TacitButton>
+    </TacitErrorPage>
+
+    Akcje (ChildContent) to przyciski albo linki dokąd dalej. Nagłówek to <h1>, więc FocusOnNavigate przenosi na niego
+    fokus, a czytnik ekranu ogłasza błąd po nawigacji.
+*@
+
+<section @attributes="AdditionalAttributes" class="@Css.Join("t-hero t-hero--error", Css.From(AdditionalAttributes))">
+    <span class="t-eyebrow">@Eyebrow</span>
+    <h1>@Title</h1>
+    @if (Text is not null)
+    {
+        <p class="t-lead">@Text</p>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="t-cluster">@ChildContent</div>
+    }
+</section>
+
+@code {
+    /// <summary>Etykieta nad nagłówkiem z kodem błędu.</summary>
+    [Parameter] public string Eyebrow { get; set; } = "Błąd 404";
+
+    /// <summary>Co się stało, krótko: to jest nagłówek strony.</summary>
+    [Parameter] public string Title { get; set; } = "Tej strony nie ma";
+
+    /// <summary>Dlaczego i co zrobić dalej. Null pomija akapit.</summary>
+    [Parameter] public string? Text { get; set; } = "Adres mógł się zmienić albo strona została usunięta. Sprawdź adres albo zacznij od strony głównej.";
+
+    /// <summary>Akcje: dokąd dalej (strona główna, dokumentacja, ponów).</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

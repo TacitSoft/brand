@@ -95,6 +95,8 @@
 	--tacit-color-accent-soft: light-dark(var(--tacit-amber-100), var(--tacit-amber-800));
 	/* Poświata za smugą śladu w hero: sama ozdoba. W jasnym motywie ledwie widoczna, bo mocniejsza wygląda jak plama. */
 	--tacit-color-accent-glow: light-dark(color-mix(in srgb, var(--tacit-brand-accent) 9%, transparent), color-mix(in srgb, var(--tacit-brand-accent) 22%, transparent));
+	/* Poświata za przerwanym śladem na stronie błędu (.t-hero--error). */
+	--tacit-color-danger-glow: light-dark(color-mix(in srgb, var(--tacit-color-danger) 6%, transparent), color-mix(in srgb, var(--tacit-color-danger) 14%, transparent));
 
 	--tacit-color-success: light-dark(#1B6B3A, #6FD49A);
 	--tacit-color-success-soft: light-dark(#E2F3E8, #10291B);
@@ -171,6 +173,9 @@
 	--tacit-gutter-wide: var(--tacit-space-8);
 	--tacit-header-height: 3.75rem;    /* 60 px, wspólna dla Blazora, Starlight i DocFX */
 	--tacit-header-border: 3px;
+	/* Dolna krawędź belki jako smuga: pełny bursztyn pod marką, przy prawej krawędzi 30% (nie do zera, żeby belka
+	   dalej była oddzielona od strony). Wspólna dla .t-header i adapterów Starlight i DocFX. */
+	--tacit-header-streak: linear-gradient(to right, var(--tacit-color-header-accent) 12%, color-mix(in srgb, var(--tacit-color-header-accent) 30%, transparent) 80%);
 
 	/* Punkty przełamania. Media queries nie przyjmują var(), więc nie ma ich jako tokenów: używaj tylko tych czterech
 	   wartości, także w *.razor.css (min-width: X albo max-width: X - 0.01em).
