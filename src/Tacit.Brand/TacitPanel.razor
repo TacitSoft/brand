@@ -1,0 +1,47 @@
+@*
+    Panel .t-panel: blok w bocznej kolumnie (cena, szczegóły, powiązane). Tytuł jest nagłówkiem, więc panel
+    pojawia się w liście nagłówków czytnika ekranu.
+
+    <aside class="t-stack">
+        <TacitPanel Title="Szczegóły">
+            <dl class="t-facts"><dt>Wersja</dt><dd>1.0.2</dd><dt>Licencja</dt><dd>MIT</dd></dl>
+        </TacitPanel>
+    </aside>
+*@
+
+@using Microsoft.AspNetCore.Components.Rendering
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-panel", Css.From(AdditionalAttributes))">
+    @if (Title is not null)
+    {
+        @Heading
+    }
+    @ChildContent
+</div>
+
+@code {
+    /// <summary>Tytuł panelu. Null pomija nagłówek.</summary>
+    [Parameter] public string? Title { get; set; }
+
+    /// <summary>Poziom nagłówka tytułu (2–6): o jeden niżej niż nagłówek sekcji, w której stoi panel.</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 3;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (HeadingLevel is < 2 or > 6)
+        {
+            throw new ArgumentOutOfRangeException(nameof(HeadingLevel), HeadingLevel, "Poziom nagłówka panelu musi być od 2 do 6.");
+        }
+    }
+
+    private void Heading(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "h" + HeadingLevel);
+        builder.AddContent(1, Title);
+        builder.CloseElement();
+    }
+}

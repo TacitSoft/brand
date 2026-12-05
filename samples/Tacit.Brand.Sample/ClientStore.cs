@@ -62,6 +62,9 @@ public sealed class ClientModel
 	[Url(ErrorMessage = "Podaj pełny adres, np. https://app.example.com/callback.")]
 	public string? RedirectUri { get; set; }
 
+	[Display(Name = "Wymagaj zgody użytkownika")]
+	public bool RequireConsent { get; set; } = true;
+
 	[Display(Name = "Notatki")]
 	public string? Notes { get; set; }
 }

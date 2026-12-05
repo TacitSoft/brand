@@ -1083,8 +1083,7 @@
 		background: var(--tacit-color-surface);
 	}
 
-	.t-panel > h2,
-	.t-panel > h3 {
+	.t-panel > :is(h2, h3, h4, h5, h6) {
 		font-size: var(--tacit-text-lg);
 		line-height: 1.3;
 		letter-spacing: 0;
@@ -1202,7 +1201,8 @@
 	}
 
 	/* Pole wymagane: gwiazdka jest dodatkiem wizualnym; w znaczniku daj też required/aria-required. */
-	.t-label[data-required]::after {
+	.t-label[data-required]::after,
+	.t-check[data-required] > .t-check__text::after {
 		content: " *";
 		color: var(--tacit-color-danger);
 	}
@@ -1338,6 +1338,18 @@
 		height: 1.25rem;
 		margin-top: 0.15em;
 		accent-color: var(--tacit-color-primary);
+	}
+
+	/* Pole wyboru w TacitCheck: kontrolka w etykiecie, podpowiedź i błąd wcięte pod tekst etykiety
+	   (szerokość pola 1.25rem + odstęp .t-check). Bez minimalnej wysokości, żeby podpowiedź stała przy etykiecie:
+	   celem kliknięcia jest cała etykieta, wysoka na linię tekstu, więc minimum 24 px (WCAG 2.5.8) jest spełnione. */
+	.t-field--check > .t-check {
+		min-height: 0;
+	}
+
+	.t-field--check > .t-hint,
+	.t-field--check > .t-error {
+		margin-inline-start: calc(1.25rem + var(--tacit-space-3));
 	}
 
 	/* Pole wyszukiwania z ikoną */

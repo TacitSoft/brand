@@ -19,7 +19,10 @@
 </div>
 
 @* Filtr w adresie (?rodzaj=publiczny): link da się wysłać i działa „Wstecz”. *@
-<TacitChips Label="Rodzaj klienta" Items="chips" QueryParameter="rodzaj" Selected="@Rodzaj" />
+<div class="t-cluster" style="justify-content: space-between">
+    <TacitChips Label="Rodzaj klienta" Items="chips" QueryParameter="rodzaj" Selected="@Rodzaj" />
+    <TacitSearch Label="Szukaj po nazwie lub identyfikatorze" Placeholder="Szukaj klienta" @bind-Value="query" style="flex: 1 1 16rem; max-width: 24rem" />
+</div>
 @* Liczba wyników dla czytnika ekranu, bo zmiany listy po kliknięciu filtra nie widać bez wzroku. *@
 <p class="t-visually-hidden" role="status">@ResultText</p>
 
@@ -42,7 +45,16 @@
             </TacitButton>
         </td>
     </Row>
-    <Empty>Nie masz klientów. <a href="clients/new">Dodaj pierwszego</a>.</Empty>
+    <Empty>
+        @if (string.IsNullOrWhiteSpace(query))
+        {
+            <text>Nie masz klientów. <a href="clients/new">Dodaj pierwszego</a>.</text>
+        }
+        else
+        {
+            <text>Żaden klient nie pasuje do „@query”. Sprawdź pisownię albo wyczyść pole wyszukiwania.</text>
+        }
+    </Empty>
 </TacitTable>
 
 @code {
@@ -55,8 +67,14 @@
 
     private static readonly Dictionary<string, ClientKind> Kinds = new() { ["poufny"] = ClientKind.Confidential, ["publiczny"] = ClientKind.Public };
 
-    private IReadOnlyList<Client> Visible =>
-        Rodzaj is not null && Kinds.TryGetValue(Rodzaj, out var kind) ? clients.Where(c => c.Kind == kind).ToList() : clients;
+    private string? query;
+
+    private IReadOnlyList<Client> Visible => clients
+        .Where(c => Rodzaj is null || !Kinds.TryGetValue(Rodzaj, out var kind) || c.Kind == kind)
+        .Where(c => string.IsNullOrWhiteSpace(query)
+            || c.Name.Contains(query.Trim(), StringComparison.CurrentCultureIgnoreCase)
+            || c.ClientId.Contains(query.Trim(), StringComparison.OrdinalIgnoreCase))
+        .ToList();
 
     private TacitChip[] chips =>
     [

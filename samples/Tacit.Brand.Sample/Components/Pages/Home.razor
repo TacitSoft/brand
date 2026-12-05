@@ -64,6 +64,28 @@
     </TacitTable>
 </section>
 
+<section class="t-stack" aria-labelledby="panels">
+    <h2 id="panels">TacitPanel</h2>
+    <div class="t-split">
+        <p>Panele stoją w bocznej kolumnie obok treści: podsumowanie, fakty, linki dalej. Tytuł panelu jest nagłówkiem o jeden poziom niżej niż nagłówek sekcji.</p>
+        <aside class="t-stack" aria-label="Podsumowanie klientów">
+            <TacitPanel Title="Podsumowanie">
+                <dl class="t-facts">
+                    <dt>Klienci</dt><dd>@clients.Count</dd>
+                    <dt>Poufni</dt><dd>@clients.Count(c => c.Kind == ClientKind.Confidential)</dd>
+                    <dt>Publiczni</dt><dd>@clients.Count(c => c.Kind == ClientKind.Public)</dd>
+                </dl>
+            </TacitPanel>
+            <TacitPanel Title="Na skróty">
+                <ul class="t-links">
+                    <li><a href="clients/new"><span>Nowy klient</span><small>Formularz interaktywny</small></a></li>
+                    <li><a href="events"><span>Dziennik zdarzeń</span><small>QuickGrid</small></a></li>
+                </ul>
+            </TacitPanel>
+        </aside>
+    </div>
+</section>
+
 <section class="t-stack" aria-labelledby="empty">
     <h2 id="empty">Stan pusty</h2>
     <TacitTable Items="Array.Empty<Client>()" Label="Zgody">

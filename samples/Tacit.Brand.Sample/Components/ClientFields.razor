@@ -19,6 +19,10 @@
     <InputText @bind-Value="Model.RedirectUri" class="t-input" type="url" @attributes="field.Attributes" />
 </TacitField>
 
+<TacitCheck For="() => Model.RequireConsent" Hint="Przy pierwszym logowaniu użytkownik zobaczy, do czego klient dostaje dostęp." Context="field">
+    <InputCheckbox @bind-Value="Model.RequireConsent" @attributes="field.Attributes" />
+</TacitCheck>
+
 <TacitField For="() => Model.Notes" Hint="Opcjonalne, widoczne tylko w backoffice." Context="field">
     <InputTextArea @bind-Value="Model.Notes" class="t-textarea" @attributes="field.Attributes" />
 </TacitField>
