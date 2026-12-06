@@ -21,6 +21,7 @@
     "tacit-theme-sync.js",
     "adapters/",
     "fonts/",
+    "icons/",
     "README.md",
     "DOSTEPNOSC.md"
   ],
@@ -33,6 +34,7 @@
     "./tacit-theme-sync.js": "./tacit-theme-sync.js",
     "./adapters/*": "./adapters/*",
     "./fonts/*": "./fonts/*",
+    "./icons/*": "./icons/*",
     "./package.json": "./package.json"
   },
   "sideEffects": [
