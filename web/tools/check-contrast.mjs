@@ -1,43 +1,9 @@
 // Sprawdza kontrast par kolorów z tacit-tokens.css w obu motywach według WCAG 2.2.
 // Uruchom po każdej zmianie koloru:   node web/tools/check-contrast.mjs
 // Kończy się kodem 1, gdy któraś para nie spełnia progu, więc nadaje się do CI.
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadTokens } from '../adapters/resolve-tokens.mjs';
 
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'tacit-tokens.css'), 'utf8')
-	.replace(/\/\*[\s\S]*?\*\//g, '');
-
-// Bierzemy tylko główny blok :root z tokenami (ten z --tacit-brand-navy), bez wariantów @media.
-const block = css.split(/(?=:root\s*\{)/).find((part) => part.includes('--tacit-brand-navy'));
-const tokens = Object.fromEntries([...block.matchAll(/(--tacit-[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
-
-function resolve(value, mode, depth = 0) {
-	if (depth > 20) throw new Error(`Cykl w tokenach: ${value}`);
-	value = value.trim();
-	const ld = value.match(/^light-dark\((.*)\)$/s);
-	if (ld) {
-		const [light, dark] = splitArgs(ld[1]);
-		return resolve(mode === 'light' ? light : dark, mode, depth + 1);
-	}
-	const v = value.match(/^var\((--[\w-]+)\)$/);
-	if (v) {
-		if (!(v[1] in tokens)) throw new Error(`Brak tokenu ${v[1]}`);
-		return resolve(tokens[v[1]], mode, depth + 1);
-	}
-	if (/^#[0-9a-f]{6}$/i.test(value)) return value.toUpperCase();
-	throw new Error(`Nieobsługiwana wartość: ${value}`);
-}
-
-function splitArgs(s) {
-	let level = 0;
-	for (let i = 0; i < s.length; i++) {
-		if (s[i] === '(') level++;
-		else if (s[i] === ')') level--;
-		else if (s[i] === ',' && level === 0) return [s.slice(0, i), s.slice(i + 1)];
-	}
-	throw new Error(`light-dark bez dwóch argumentów: ${s}`);
-}
+const { resolve } = loadTokens();
 
 function luminance(hex) {
 	const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
@@ -81,6 +47,11 @@ const pairs = [
 	['fg', 'info-soft', TEXT, 'tekst w komunikacie'],
 	['code-fg', 'code-bg', TEXT, 'blok kodu'],
 	['code-muted', 'code-bg', TEXT, 'nazwa języka nad blokiem kodu'],
+	['syntax-keyword', 'code-bg', TEXT, 'słowo kluczowe w bloku kodu'],
+	['syntax-type', 'code-bg', TEXT, 'nazwa typu w bloku kodu'],
+	['syntax-literal', 'code-bg', TEXT, 'tekst i liczba w bloku kodu'],
+	['syntax-comment', 'code-bg', TEXT, 'komentarz w bloku kodu'],
+	['syntax-punctuation', 'code-bg', TEXT, 'interpunkcja w bloku kodu'],
 	['fg', 'code-inline-bg', TEXT, 'kod w tekście'],
 	['fg', 'selection', TEXT, 'zaznaczony tekst'],
 	['line-strong', 'surface', UI, 'ramka pola formularza na karcie'],

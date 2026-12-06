@@ -2,7 +2,7 @@
 
 Projekt wizualny marki jest w pliku Figma [**Tacit.Brand – Design System**](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System). To repozytorium jest jego odpowiednikiem w kodzie. Ten dokument mówi, co z Figmy jest już wdrożone, gdzie leży w repo i co jest dopiero propozycją.
 
-Stan: 2026-12-05.
+Stan: 2026-12-06.
 
 ## Zasady
 
@@ -30,7 +30,7 @@ Linki prowadzą do strony w pliku Figma. Ścieżki `.razor` są względem `src/T
 | [TacitBadge](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=40-2) | TacitBadge (Tone), TacitTag | `TacitBadge.razor`, `TacitTags.razor`, `.t-badge`, `.t-tags` | wdrożone | |
 | [TacitTable](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=53-2) | TacitTable/Cell, TacitEmpty, TacitPaginator, TacitPaginator/Przycisk | `TacitTable.razor`, `TacitEmpty.razor`, `.t-table`, `.t-empty`, `.t-datagrid`; `src/Tacit.Brand.QuickGrid/TacitPaginator.razor` | wdrożone | Paginator jest w osobnej paczce `Tacit.Brand.QuickGrid` |
 | [Szkielet strony](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=68-2) | TacitHeader, TacitBreadcrumbs, TacitNav, TacitNav/Item, TacitFooter, ekrany „Klienci OAuth” (komputer/telefon, jasny/ciemny) | `TacitHeader.razor` (z `ThemeSwitch.razor`, `TacitLanguageSwitch.razor`, `TacitAccountLink.razor`), `TacitBreadcrumbs.razor`, `TacitNav.razor`, `TacitFooter.razor`, `.t-header`, `.t-nav`, `.t-area`, `.t-footer`, `.t-segmented` | wdrożone | Ekrany to przykład składania widoku, odwzorowany w `samples/Tacit.Brand.Sample` |
-| [Kod](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=78-2) | TacitCode (Copied), TacitCommand | `TacitCode.razor`, `TacitCommand.razor`, `.t-code`, `.t-command`, `web/tacit-copy.js` | wdrożone | Kod jest jednokolorowy: brak palety kolorowania składni (patrz „Planowane”) |
+| [Kod](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=78-2) | TacitCode (Copied), TacitCommand, Kolorowanie składni | `TacitCode.razor`, `TacitCommand.razor`, `.t-code`, `.t-command`, `web/tacit-copy.js`; paleta składni: `--tacit-color-syntax-*` w `web/tacit-tokens.css`, `web/adapters/expressive-code.mjs`, `web/adapters/docfx.css` | wdrożone | Ramka „Kolorowanie składni”: zmienne `syntax/*`, przykład C# i kontrast ról. Składnię kolorują Starlight i DocFX; `TacitCode` w Blazorze jej nie koloruje |
 | [TacitChips](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=88-2) | TacitChip (State) | `TacitChips.razor`, `.t-chips`, `.t-chip` | wdrożone | |
 | [TacitCard](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=96-2) | TacitCard (State), siatka `.t-grid`, TacitPanel | `TacitCard.razor`, `TacitPanel.razor`, `.t-card`, `.t-grid`, `.t-panel`, `.t-split` | wdrożone | |
 | [Akcent – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=107-2) | Smuga śladu: belka, stopka, hero, strona 404 (jasny/ciemny), zasady akcentu | `--tacit-header-streak` w `web/tacit-tokens.css`; `.t-header`, `.t-footer`, `.t-hero`, `.t-card` | wdrożone | Wdrożone w PR #24 i #26. Nazwa strony ma jeszcze dopisek „– propozycja” i warto ją zmienić, np. na „Akcent” |
@@ -52,10 +52,10 @@ Serwis dokumentacji bibliotek Tacit (ADR-C-0026, repo `dokumentacja`) korzysta z
 
 | Brak | Figma | Kod | Status |
 |---|---|---|---|
-| Paleta kolorowania składni (keyword, type, string, number, comment, punctuation) dla obu motywów | Wariant `TacitCode` z kolorowaną składnią | Tokeny `--tacit-syntax-*` sprawdzane przez `check-contrast.mjs`; motyw Expressive Code w `adapters/starlight.css`; mapowanie highlight.js w `adapters/docfx.css` | brak |
+| Paleta kolorowania składni (słowa kluczowe, typy, literały, komentarze, interpunkcja), jedna dla obu motywów | Strona *Kod*, ramka „Kolorowanie składni” | `--tacit-color-syntax-*` sprawdzane przez `check-contrast.mjs`; `adapters/expressive-code.mjs` (Starlight); mapowanie highlight.js w `adapters/docfx.css` | wdrożone |
 | Makieta strony przewodnika: drzewo nawigacji, treść, spis „On this page”, poprzednia/następna strona (komputer/telefon, jasny/ciemny) | Nowa strona „Dokumentacja – propozycja” | — | brak |
 | `TacitHeader` z wyszukiwarką, dla dokumentacji | Wariant w „Szkielet strony” albo na stronie „Dokumentacja” | Nadpisanie komponentów nagłówka Starlight | brak |
-| Blok kodu Starlight w stylu `TacitCode` (nagłówek z językiem, „Kopiuj”) | — (wystarczy `TacitCode`) | `adapters/starlight.css` (ramka Expressive Code) | brak |
+| Blok kodu Starlight w stylu `TacitCode` (nagłówek z językiem, „Kopiuj”) | — (wystarczy `TacitCode`) | `adapters/expressive-code.mjs` (wtyczka `tacit-frames`), `adapters/starlight.css` | wdrożone: pasek z nazwą języka, stały przycisk z ikoną i napisem w języku strony („Kopiuj”/„Skopiowano”), polecenie powłoki w jednej linii jak `TacitCommand`, bez ramki terminala |
 | Pasek boczny: bieżąca pozycja i grupy rozwijane jak `TacitNav/Item` | — (wystarczy `TacitNav`) | `adapters/starlight.css` | brak |
 | `<Aside>` jak `TacitCallout` (kształt, ikony tonów) | — | `adapters/starlight.css` | częściowo: tylko kolory |
 | `<Card>`, `<LinkCard>` jak `TacitCard`; `<Badge>` jak `TacitBadge`; `<Tabs>` jak `.t-segmented`; hero jak `.t-hero` | — | `adapters/starlight.css` | częściowo: tylko kolory |

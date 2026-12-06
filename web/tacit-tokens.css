@@ -64,6 +64,8 @@
 	--tacit-amber-300: #F8C46B;
 	--tacit-amber-100: #FDE9C4;
 
+	--tacit-green-300: #6FD49A;
+
 	/* ── Kolory semantyczne: light-dark(jasny, ciemny) ── */
 	--tacit-color-bg: light-dark(var(--tacit-navy-25), var(--tacit-navy-950));
 	--tacit-color-surface: light-dark(#FFFFFF, var(--tacit-navy-850));
@@ -98,7 +100,7 @@
 	/* Poświata za przerwanym śladem na stronie błędu (.t-hero--error). */
 	--tacit-color-danger-glow: light-dark(color-mix(in srgb, var(--tacit-color-danger) 6%, transparent), color-mix(in srgb, var(--tacit-color-danger) 14%, transparent));
 
-	--tacit-color-success: light-dark(#1B6B3A, #6FD49A);
+	--tacit-color-success: light-dark(#1B6B3A, var(--tacit-green-300));
 	--tacit-color-success-soft: light-dark(#E2F3E8, #10291B);
 	--tacit-color-danger: light-dark(#B3261E, #FF8A80);
 	--tacit-color-danger-soft: light-dark(#FBE7E5, #3A1512);
@@ -115,6 +117,14 @@
 	--tacit-color-code-fg: var(--tacit-snow);
 	--tacit-color-code-muted: var(--tacit-navy-200);
 	--tacit-color-code-inline-bg: light-dark(var(--tacit-navy-50), var(--tacit-navy-750));
+
+	/* Kolorowanie składni w bloku kodu (Starlight: adapters/expressive-code.mjs, DocFX: adapters/docfx.css).
+	   Blok kodu jest ciemny w obu motywach, więc paleta jest jedna. Pozostały tekst ma kolor --tacit-color-code-fg. */
+	--tacit-color-syntax-keyword: var(--tacit-amber-400);
+	--tacit-color-syntax-type: var(--tacit-navy-300);
+	--tacit-color-syntax-literal: var(--tacit-green-300);
+	--tacit-color-syntax-comment: var(--tacit-navy-250);
+	--tacit-color-syntax-punctuation: var(--tacit-navy-200);
 
 	/* Nagłówek serwisu: granatowy pasek z pomarańczową krawędzią w obu motywach (Blazor, Starlight, DocFX). */
 	--tacit-color-header-bg: var(--tacit-brand-navy);
