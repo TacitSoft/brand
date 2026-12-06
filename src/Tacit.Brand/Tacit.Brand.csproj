@@ -51,6 +51,11 @@
 		         Link="wwwroot/icons/%(Filename)%(Extension)"
 		         ContentRoot="%(RootDir)%(Directory)" />
 
+		<!-- Symbole bibliotek Tacit (16×16, stroke="currentColor"), np. icons/libraries/results.svg. -->
+		<Content Include="$(BrandWebDir)icons/libraries/*.svg"
+		         Link="wwwroot/icons/libraries/%(Filename)%(Extension)"
+		         ContentRoot="%(RootDir)%(Directory)" />
+
 		<None Include="$(MSBuildThisFileDirectory)../../icon-rounded-128.png" Pack="true" PackagePath="icon.png" Visible="false" />
 		<None Include="README.md" Pack="true" PackagePath="\" />
 		<!-- Ostrzeżenie TBRAND001 o hexie w *.razor.css u odbiorców paczki (także przechodnich). -->
