@@ -140,3 +140,43 @@ body > header .nav-link.active {
 html {
 	scroll-padding-top: calc(var(--tacit-header-height) + var(--tacit-header-border) + var(--tacit-space-4));
 }
+
+/* Bloki kodu i kolorowanie składni (highlight.js) w palecie Tacit, jak w Starlight. Blok jest ciemny w obu motywach.
+   Szablon modern ustawia kolory tokenów także pod [data-bs-theme=dark], więc :is(:root, :root[data-bs-theme])
+   podnosi specyficzność ponad jego reguły. */
+pre {
+	background: var(--tacit-color-code-bg);
+	border-radius: var(--tacit-radius);
+}
+
+:is(:root, :root[data-bs-theme]) pre code,
+:is(:root, :root[data-bs-theme]) pre code.hljs {
+	background: transparent;
+	color: var(--tacit-color-code-fg);
+	padding: var(--tacit-space-4);
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-keyword, .hljs-built_in, .hljs-literal, .hljs-meta .hljs-keyword) {
+	color: var(--tacit-color-syntax-keyword);
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-type, .hljs-title.class_, .hljs-title.class_.inherited__) {
+	color: var(--tacit-color-syntax-type);
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-string, .hljs-number, .hljs-regexp, .hljs-char.escape_) {
+	color: var(--tacit-color-syntax-literal);
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-comment, .hljs-doctag) {
+	color: var(--tacit-color-syntax-comment);
+	font-style: italic;
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-punctuation, .hljs-operator) {
+	color: var(--tacit-color-syntax-punctuation);
+}
+
+:is(:root, :root[data-bs-theme]) :is(.hljs-title, .hljs-title.function_, .hljs-params, .hljs-variable, .hljs-attr, .hljs-property, .hljs-meta) {
+	color: var(--tacit-color-code-fg);
+}

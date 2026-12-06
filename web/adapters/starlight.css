@@ -5,6 +5,7 @@
  *   starlight({
  *     customCss: ['@tacit/brand/tacit-fonts.css', '@tacit/brand/tacit-tokens.css', '@tacit/brand/adapters/starlight.css'],
  *     head: [{ tag: 'script', attrs: { src: '/docs/tacit-theme-sync.js' } }],
+ *     expressiveCode: tacitExpressiveCode(),   // z '@tacitsoft/brand/adapters/expressive-code.mjs'
  *   })
  * (ścieżki zależą od tego, jak pliki z TacitSoft/brand trafią do projektu, patrz web/README.md).
  *
@@ -60,9 +61,9 @@
 	--sl-color-purple-high: var(--tacit-color-fg);
 }
 
-/* Nagłówek: granatowy pasek z pomarańczową krawędzią (smugą), ten sam co .t-header w serwisie.
+/* Nagłówek strony (header.header, nie figcaption.header w ramce terminala Expressive Code): granatowy pasek z pomarańczową krawędzią (smugą), ten sam co .t-header w serwisie.
    color-scheme: dark sprawia, że tokeny (i zmienne --sl-* na nich oparte) rozwiązują się w środku jak w ciemnym motywie. */
-.header {
+header.header {
 	color-scheme: dark;
 	background-color: var(--tacit-color-header-bg);
 	border-bottom: var(--tacit-header-border) solid var(--tacit-color-header-accent);
@@ -80,7 +81,7 @@
 
 /* Smugę widać przez przezroczystą ramkę; w trybie wymuszonych kolorów zostaje jednolita ramka. */
 @media (forced-colors: none) {
-	.header {
+	header.header {
 		border-bottom-color: transparent;
 	}
 }
@@ -120,4 +121,126 @@ h1#_top,
 /* Lepki nagłówek nie może zasłaniać fokusu ani celu kotwicy (WCAG 2.4.11). */
 html {
 	scroll-padding-top: calc(var(--sl-nav-height) + var(--tacit-space-4));
+}
+
+/* Bloki kodu (Expressive Code, adapters/expressive-code.mjs). Motyw Expressive Code ma jedno tło, jaśniejsze
+   z dwóch teł bloku kodu. Tu podmieniamy je na --tacit-color-code-bg bieżącego motywu, także w pasku
+   z nazwą pliku i w ramce terminala. */
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	--ec-codeBg: var(--tacit-color-code-bg);
+	--ec-frm-edBg: var(--tacit-color-code-bg);
+	--ec-frm-edActTabBg: var(--tacit-color-code-bg);
+	--ec-frm-edTabBarBg: var(--tacit-color-code-bg);
+	--ec-frm-trmBg: var(--tacit-color-code-bg);
+	--ec-frm-trmTtbBg: var(--tacit-color-code-bg);
+}
+
+/* Ramka bloku kodu jak TacitCode i TacitCommand z Figmy (strona „Kod”). Klasy tacit-code, tacit-command
+   i elementy tacit-code__lang, tacit-copy__* dokłada wtyczka tacit-frames z adapters/expressive-code.mjs.
+   Przedrostek :root podnosi specyficzność ponad reguły Expressive Code, które mają po kilka klas. */
+:root .expressive-code .frame.tacit-code:not(.is-terminal) .header {
+	display: flex;
+	align-items: center;
+	min-height: calc(var(--tacit-target-min-compact) + 2 * var(--tacit-space-1));
+	padding: var(--tacit-space-1) var(--tacit-space-1) var(--tacit-space-1) var(--tacit-space-4);
+	background: var(--tacit-color-code-bg);
+	border-bottom: var(--tacit-border-width) solid rgb(255 255 255 / 0.12);
+}
+
+:root .expressive-code .frame.tacit-code:not(.is-terminal) .header::before,
+:root .expressive-code .frame.tacit-code:not(.is-terminal) .title::after {
+	content: none;
+}
+
+:root .expressive-code .frame.tacit-code:not(.is-terminal) :is(.tacit-code__lang, .title) {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	color: var(--tacit-color-code-muted);
+}
+
+:root .expressive-code .frame.tacit-code pre {
+	border-start-start-radius: 0;
+	border-start-end-radius: 0;
+}
+
+/* Przycisk „Kopiuj”: zawsze widoczny, ikona i napis, cienka jasna ramka (TacitCode, Copied=No/Yes). */
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy {
+	inset-block-start: var(--tacit-space-1);
+	inset-inline-end: var(--tacit-space-1);
+}
+
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy button,
+:root .expressive-code .frame:is(.tacit-code, .tacit-command):hover .copy button:not(:hover),
+:root .expressive-code .frame:is(.tacit-code, .tacit-command):focus-within :focus-visible ~ .copy button:not(:hover),
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy .feedback.show ~ button:not(:hover) {
+	display: inline-flex;
+	align-items: center;
+	align-self: center;
+	gap: var(--tacit-space-2);
+	width: auto;
+	height: var(--tacit-target-min-compact);
+	padding: 0 var(--tacit-space-3);
+	border-radius: var(--tacit-radius);
+	background: transparent;
+	opacity: 1;
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	line-height: 1;
+	color: var(--tacit-color-code-fg);
+}
+
+/* Ramka przycisku. Expressive Code rysuje ją na ::before grubością obramowania bloku, które tu ma 0 px. */
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy button::before {
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	opacity: 1;
+}
+
+/* Ikona kopiowania z Expressive Code (maska na ::after) przed napisem zamiast na całym przycisku. */
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy button::after {
+	position: static;
+	order: -1;
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+	margin: 0;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy :is(.tacit-copy__label, .tacit-copy__copied) {
+	position: relative;
+}
+
+/* Po skopiowaniu napis zmienia się na „Skopiowano” zamiast dymka. Czytnik ekranu dostaje komunikat
+   z regionu aria-live, który Expressive Code ma obok przycisku. */
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy .feedback,
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy .tacit-copy__copied,
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy .feedback.show ~ button .tacit-copy__label {
+	display: none;
+}
+
+:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy .feedback.show ~ button .tacit-copy__copied {
+	display: inline;
+}
+
+/* Polecenie w jednej linii (TacitCommand): bez paska, przycisk w tej samej linii co polecenie. */
+:root .expressive-code .frame.tacit-command .header {
+	display: none;
+}
+
+:root .expressive-code .frame.tacit-command pre {
+	padding-inline-end: calc(var(--tacit-space-12) + var(--tacit-space-12));
+}
+
+:root .expressive-code .frame.tacit-command .copy {
+	inset-block: 0;
+	inset-inline-end: var(--tacit-space-3);
+	align-items: center;
 }
