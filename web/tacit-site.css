@@ -22,9 +22,11 @@
 		box-sizing: border-box;
 	}
 
+	/* Stałe miejsce na pasek przewijania: przejście między krótką a długą stroną nie przesuwa układu w bok. */
 	html {
 		-webkit-text-size-adjust: 100%;
 		text-size-adjust: 100%;
+		scrollbar-gutter: stable;
 	}
 
 	/* Lepki nagłówek (od 64em) nie może zasłaniać elementu z fokusem ani celu kotwicy (WCAG 2.4.11).
@@ -447,11 +449,162 @@
 		min-height: var(--tacit-header-height);
 	}
 
-	.t-header__end {
+	/* Przełączniki (motyw, język, konto) w <details class="t-header__menu"> (ADR-C-0047). Znacznik:
+	   <details class="t-header__menu"><summary class="t-header__menu-button">[.t-avatar | svg]
+	     <span class="t-visually-hidden">Menu</span></summary><div class="t-header__end">…</div></details>
+	   Od 36em ::details-content pokazuje treść zamkniętego <details> w belce, bez przycisku. Poniżej 36em w belce
+	   jest tylko przycisk, a treść otwiera się pod belką jako panel. Przeglądarka bez ::details-content zostawia
+	   przycisk także na szerokim ekranie, więc przełączniki nadal są osiągalne. Bez JS. */
+	.t-header__menu {
 		margin-inline-start: auto;
+	}
+
+	.t-header__end {
 		display: flex;
 		align-items: center;
 		gap: var(--tacit-space-2);
+	}
+
+	.t-header__menu-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: var(--tacit-target-min);
+		min-height: var(--tacit-target-min);
+		border-radius: var(--tacit-radius-pill);
+		color: var(--tacit-color-header-fg);
+		list-style: none;
+		cursor: pointer;
+	}
+
+	.t-header__menu-button::-webkit-details-marker {
+		display: none;
+	}
+
+	/* Bez zalogowanego: ikona menu w obwódce jak przycisk konta (.t-header__action). */
+	.t-header__menu-button > svg {
+		box-sizing: content-box;
+		width: 1.25rem;
+		height: 1.25rem;
+		padding: calc((var(--tacit-target-min-compact) - 1.25rem) / 2 - 1px);
+		border: 1px solid rgb(255 255 255 / 0.35);
+		border-radius: var(--tacit-radius-pill);
+	}
+
+	.t-header__menu-button:hover > svg {
+		background: rgb(255 255 255 / 0.08);
+	}
+
+	.t-header__menu[open] > .t-header__menu-button > :is(svg, .t-avatar) {
+		box-shadow: 0 0 0 2px var(--tacit-color-header-bg), 0 0 0 4px var(--tacit-color-header-accent);
+	}
+
+	@supports selector(::details-content) {
+		@media (min-width: 36em) {
+			.t-header__menu-button {
+				display: none;
+			}
+
+			.t-header__menu::details-content {
+				content-visibility: visible;
+				block-size: auto;
+			}
+		}
+	}
+
+	/* Panel menu na telefonie: pod belką, w motywie strony (nie granatowym), pozycje pionowo: konto, język, motyw.
+	   Nazwy sekcji to etykiety, które przełączniki i tak mają dla czytnika ekranu (aria-label). */
+	@media (max-width: 35.99em) {
+		.t-header__menu > .t-header__end {
+			color-scheme: light dark;
+			position: absolute;
+			inset-inline: var(--tacit-gutter);
+			top: calc(100% + var(--tacit-space-2));
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--tacit-space-4);
+			max-height: calc(100dvh - var(--tacit-header-height) - var(--tacit-space-8));
+			overflow-y: auto;
+			padding: var(--tacit-space-4);
+			border: var(--tacit-border-width) solid var(--tacit-color-line);
+			border-radius: var(--tacit-radius-lg);
+			background: var(--tacit-color-surface);
+			color: var(--tacit-color-fg);
+			box-shadow: var(--tacit-shadow-raised);
+		}
+
+		:root[data-theme="light"] .t-header__menu > .t-header__end,
+		:root[data-bs-theme="light"] .t-header__menu > .t-header__end {
+			color-scheme: light;
+		}
+
+		:root[data-theme="dark"] .t-header__menu > .t-header__end,
+		:root[data-bs-theme="dark"] .t-header__menu > .t-header__end {
+			color-scheme: dark;
+		}
+
+		/* Konto i wylogowanie (TacitLogoutButton) na górze panelu, w tej kolejności, na całą szerokość. */
+		.t-header__menu .t-header__end > :is(.t-header__action, .t-header__logout) {
+			order: -1;
+		}
+
+		.t-header__menu .t-header__end .t-header__action {
+			--_fg: var(--tacit-color-fg);
+			--_border: var(--tacit-color-line);
+			--_bg-hover: var(--tacit-color-surface-sunken);
+			justify-content: flex-start;
+			width: 100%;
+			min-height: var(--tacit-target-min);
+		}
+
+		.t-header__menu .t-header__end > [data-tacit-theme-switch] {
+			order: 1;
+		}
+
+		.t-header__menu .t-header__end .t-segmented {
+			display: grid;
+			gap: 2px;
+			padding: 0;
+			border: 0;
+			border-radius: 0;
+			background: none;
+		}
+
+		.t-header__menu .t-header__end .t-segmented::before {
+			content: attr(aria-label);
+			padding: 0 var(--tacit-space-3) var(--tacit-space-1);
+			color: var(--tacit-color-fg-muted);
+			font: 600 var(--tacit-text-sm)/1.4 var(--tacit-font-sans);
+		}
+
+		.t-header__menu .t-header__end .t-segmented :is(a, button) {
+			justify-content: flex-start;
+			gap: var(--tacit-space-3);
+			min-height: var(--tacit-target-min);
+			padding: 0 var(--tacit-space-3);
+			border-radius: var(--tacit-radius);
+			color: var(--tacit-color-fg);
+			font-size: var(--tacit-text-base);
+			font-weight: 400;
+			letter-spacing: normal;
+		}
+
+		.t-header__menu .t-header__end .t-segmented :is(a, button):hover {
+			background: var(--tacit-color-surface-sunken);
+			color: var(--tacit-color-fg);
+		}
+
+		/* Bieżący język i motyw: tło, pogrubienie i znak ✓ (ozdoba, stan daje aria-current / aria-pressed). */
+		.t-header__menu .t-header__end .t-segmented :is([aria-pressed="true"], [aria-current="true"], [aria-current="page"]) {
+			background: var(--tacit-color-primary-soft);
+			color: var(--tacit-color-on-primary-soft);
+			font-weight: 600;
+		}
+
+		.t-header__menu .t-header__end .t-segmented :is([aria-pressed="true"], [aria-current="true"], [aria-current="page"])::after {
+			content: "✓" / "";
+			margin-inline-start: auto;
+		}
 	}
 
 	/* Miniatura widoku trace (ślad wywołań jak w Aspire czy Jaegerze) przed przełącznikami: po lewej nazwy spanów
@@ -486,7 +639,7 @@
 		}
 
 		/* Wolne miejsce bierze margines miniatury, więc przełączniki stoją tuż za nią. */
-		.t-header__end {
+		.t-header__menu {
 			order: 2;
 			margin-inline-start: 0;
 		}
@@ -517,6 +670,33 @@
 			min-width: var(--tacit-target-min-compact);
 			padding-inline: var(--tacit-space-2);
 		}
+	}
+
+	/* Zalogowany: kółko z inicjałami zamiast ikony, przy lewej krawędzi przycisku. */
+	.t-header .t-header__action:has(> .t-avatar) {
+		padding-inline-start: var(--tacit-space-1);
+	}
+
+	/* ── Kółko z inicjałami (<TacitAvatar>): bursztyn z granatowym tekstem w obu motywach, jak aktywna pozycja
+	   przełącznika w belce. Ozdoba z aria-hidden: nazwa stoi obok albo w etykiecie przycisku. ── */
+	.t-avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: var(--tacit-target-min-compact);
+		height: var(--tacit-target-min-compact);
+		border-radius: var(--tacit-radius-pill);
+		background: var(--tacit-color-accent);
+		color: var(--tacit-brand-navy);
+		font: 600 var(--tacit-text-sm)/1 var(--tacit-font-sans);
+		letter-spacing: 0.02em;
+	}
+
+	.t-avatar--sm {
+		width: 1.75rem;
+		height: 1.75rem;
+		font-size: 0.75rem;
 	}
 
 	.t-brand {
@@ -2021,9 +2201,9 @@
    ════════════════════════════════════════════════════════════════════════════ */
 @layer tacit.utilities {
 	/* Ukryte wizualnie, dostępne dla czytników ekranu. Do tej samej reguły należą etykiety, które komponenty
-	   chowają same: przełącznika motywu w nagłówku (zawsze) oraz motywu i konta na wąskim ekranie. */
-	.t-visually-hidden:not(:focus):not(:active),
-	.t-header .t-theme-switch__label {
+	   chowają same: przełącznika motywu w belce nagłówka oraz motywu i konta na wąskim ekranie. W panelu menu
+	   nagłówka na telefonie (ADR-C-0047) obie etykiety są widoczne. */
+	.t-visually-hidden:not(:focus):not(:active) {
 		position: absolute !important;
 		width: 1px !important;
 		height: 1px !important;
@@ -2032,9 +2212,20 @@
 		white-space: nowrap !important;
 	}
 
+	@media (min-width: 36em) {
+		.t-header .t-theme-switch__label {
+			position: absolute !important;
+			width: 1px !important;
+			height: 1px !important;
+			overflow: hidden !important;
+			clip-path: inset(50%) !important;
+			white-space: nowrap !important;
+		}
+	}
+
 	@media (max-width: 35.99em) {
-		.t-theme-switch__label,
-		.t-header__action-label {
+		.t-theme-switch__label:not(.t-header__menu .t-theme-switch__label),
+		.t-header__action-label:not(.t-header__menu .t-header__action-label) {
 			position: absolute !important;
 			width: 1px !important;
 			height: 1px !important;

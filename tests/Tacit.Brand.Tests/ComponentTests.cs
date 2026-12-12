@@ -184,6 +184,99 @@ public sealed class HeaderTests : BunitContext
 	}
 
 	[Fact]
+	public void End_content_is_rendered_once_inside_the_phone_menu()
+	{
+		var cut = Render<TacitHeader>(p => p.AddChildContent("<span id=\"end\">koniec</span>"));
+
+		var menu = cut.Find("header > .t-header__inner > details.t-header__menu");
+		var button = menu.QuerySelector(":scope > summary.t-header__menu-button")!;
+		Assert.Equal("Menu", button.QuerySelector(".t-visually-hidden")!.TextContent);
+		Assert.Equal("true", button.QuerySelector("svg")!.GetAttribute("aria-hidden"));
+		Assert.Empty(button.QuerySelectorAll(".t-avatar"));
+		Assert.NotNull(menu.QuerySelector(":scope > .t-header__end > [data-tacit-theme-switch] ~ #end"));
+		Assert.Single(cut.FindAll("#end"));
+		Assert.False(menu.HasAttribute("open"));
+	}
+
+	[Fact]
+	public void Signed_in_menu_button_shows_initials_and_keeps_its_name()
+	{
+		var cut = Render<TacitHeader>(p => p.Add(h => h.AccountName, "Anna Nowak").Add(h => h.MenuLabel, "Menu konta"));
+
+		var button = cut.Find("summary.t-header__menu-button");
+		var avatar = button.QuerySelector(".t-avatar")!;
+		Assert.Equal("AN", avatar.TextContent);
+		Assert.Equal("true", avatar.GetAttribute("aria-hidden"));
+		Assert.Empty(button.QuerySelectorAll("svg"));
+		Assert.Equal("Menu konta", button.QuerySelector(".t-visually-hidden")!.TextContent);
+	}
+
+	[Theory]
+	[InlineData("", "/")]
+	[InlineData("katalog", "/katalog")]
+	[InlineData("/pl/", "/pl/")]
+	[InlineData("https://tacit.dev/", "https://tacit.dev/")]
+	public void Brand_link_and_logo_do_not_depend_on_base_href(string brandHref, string expected)
+	{
+		var cut = Render<TacitHeader>(p => p.Add(h => h.BrandHref, brandHref));
+
+		var brand = cut.Find("a.t-brand");
+		Assert.Equal(expected, brand.GetAttribute("href"));
+		Assert.Equal("/_content/Tacit.Brand/icons/icon-rounded.svg", brand.QuerySelector("img")!.GetAttribute("src"));
+	}
+
+	[Theory]
+	[InlineData("Anna Nowak", "AN")]
+	[InlineData("Jan Maria Rokita", "JR")]
+	[InlineData("łukasz żak", "ŁŻ")]
+	[InlineData("anna.nowak@example.com", "AN")]
+	[InlineData("operator", "O")]
+	public void Avatar_takes_initials_of_the_first_and_last_word(string name, string initials)
+	{
+		var cut = Render<TacitAvatar>(p => p.Add(a => a.Name, name));
+
+		var avatar = cut.Find("span.t-avatar");
+		Assert.Equal(initials, avatar.TextContent);
+		Assert.Equal("true", avatar.GetAttribute("aria-hidden"));
+	}
+
+	[Theory]
+	[InlineData(null)]
+	[InlineData("  ")]
+	public void Avatar_without_a_name_renders_nothing(string? name)
+	{
+		var cut = Render<TacitAvatar>(p => p.Add(a => a.Name, name));
+
+		Assert.Empty(cut.Markup.Trim());
+	}
+
+	[Fact]
+	public void Account_link_with_avatar_shows_initials_instead_of_the_icon()
+	{
+		var cut = Render<TacitAccountLink>(p => p.Add(a => a.Href, "konto").Add(a => a.Text, "Anna Nowak").Add(a => a.ShowAvatar, true));
+
+		var link = cut.Find("a.t-header__action");
+		Assert.Equal("AN", link.QuerySelector(".t-avatar.t-avatar--sm")!.TextContent);
+		Assert.Empty(link.QuerySelectorAll("svg"));
+		Assert.Equal("Anna Nowak", link.QuerySelector(".t-header__action-label")!.TextContent);
+	}
+
+	[Fact]
+	public void Logout_button_posts_a_form_and_looks_like_the_account_link()
+	{
+		var cut = Render<TacitLogoutButton>(p => p.Add(l => l.Action, "/konto/wyloguj"));
+
+		var form = cut.Find("form.t-header__logout");
+		Assert.Equal("post", form.GetAttribute("method"));
+		Assert.Equal("/konto/wyloguj", form.GetAttribute("action"));
+		Assert.False(form.HasAttribute("data-enhance"));
+		var button = form.QuerySelector("button")!;
+		Assert.Equal("submit", button.GetAttribute("type"));
+		Assert.Equal("t-btn t-btn--sm t-header__action", button.ClassName);
+		Assert.Equal("Wyloguj się", button.QuerySelector(".t-header__action-label")!.TextContent);
+	}
+
+	[Fact]
 	public void Without_links_and_theme_switch_renders_only_brand_and_end()
 	{
 		var cut = Render<TacitHeader>(p => p.Add(h => h.ShowThemeSwitch, false));
