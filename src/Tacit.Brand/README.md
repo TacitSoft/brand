@@ -48,9 +48,10 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitChips>` | `.t-chips`, `.t-chip` | Filtry listy: wybór pojedynczy, w adresie albo interaktywnie |
 | `<TacitCode>` | `.t-code` | Blok kodu z nazwą języka i przyciskiem „Kopiuj” |
 | `<TacitCommand>` | `.t-command` | Polecenie jednowierszowe z przyciskiem „Kopiuj” |
-| `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto |
+| `<TacitHeader>` | `.t-header`, `.t-brand`, `.t-nav`, `.t-header__menu` | Nagłówek serwisu: marka, nawigacja główna, przełącznik motywu, miejsce na język i konto; na telefonie jeden przycisk z menu |
 | `<TacitLanguageSwitch>` | `.t-segmented` | Przełącznik języka z `lang`, `hreflang` i `aria-current` |
-| `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” |
+| `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” i kółkiem z inicjałami dla zalogowanego |
+| `<TacitAvatar>` | `.t-avatar` | Kółko z inicjałami (ozdoba, `aria-hidden`) |
 | `<TacitSkipLink>` | `.t-skip-link` | „Przejdź do treści” z bieżącą ścieżką (działa przy `<base href="/">`) |
 | `<TacitFooter>` | `.t-footer` | Stopka: tekst i linki |
 
@@ -60,10 +61,10 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 @* MainLayout.razor *@
 <div class="t-page">
     <TacitSkipLink />
-    <TacitHeader BrandTag="backoffice" Links="links">
+    <TacitHeader BrandTag="backoffice" Links="links" AccountName="@accountName">
         <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/")])" Current="pl" />
         <AuthorizeView>
-            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar /></Authorized>
             <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
         </AuthorizeView>
     </TacitHeader>
@@ -73,7 +74,10 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 ```
 
 - `TacitHeader` wstawia `<ThemeSwitch />` sam. Z przetłumaczonymi etykietami daj `ShowThemeSwitch="false"` i własny `<ThemeSwitch …/>` jako pierwszy element treści. Pozycje `Links` to `TacitLink(Text, Href, Match)`; bieżącą oznacza `NavLink` (`aria-current="page"`), dla strony głównej użyj `NavLinkMatch.All`. `NavLabel` (domyślnie „Główna”) musi się różnić od etykiety menu obszaru.
-- `TacitAccountLink` dostaje nazwę użytkownika w `Text`. Pusta daje `FallbackText` („Konto”), bo poniżej 36em widać samą ikonę, a link nadal musi mieć nazwę. Paczka nie zależy od autoryzacji: `AuthorizeView` zostaje w aplikacji.
+- **Na telefonie (poniżej 36em) w belce zostaje marka i jeden przycisk** (ADR-C-0047). Motyw, język i konto stoją w `<details class="t-header__menu">`: od 36em `::details-content` pokazuje je w belce jak zwykle, a poniżej 36em przycisk (`summary`) otwiera panel pod belką z tą samą treścią ułożoną pionowo: konto, język, motyw. Treść renderuje się raz i działa bez JS. Przycisk pokazuje inicjały `AccountName` albo ikonę menu; jego nazwa dla czytnika to `MenuLabel` (domyślnie „Menu”, przetłumacz). Nazwy sekcji w panelu to etykiety przełączników (`Label` języka, `GroupLabel` motywu). Po nawigacji menu się zwija.
+- Logo i `BrandHref` liczą się od bazy aplikacji, nie od `<base href>`: nagłówek działa też na stronach z CSP `base-uri 'none'` (strony interakcji Fiducii) i pod podścieżką. Pusty `BrandHref` prowadzi do bazy. Adresy w `Links` i w treści podaje aplikacja.
+- `TacitAccountLink` dostaje nazwę użytkownika w `Text`. Pusta daje `FallbackText` („Konto”), bo poniżej 36em widać samą ikonę, a link nadal musi mieć nazwę. Zalogowany dostaje `ShowAvatar`: kółko z inicjałami zamiast ikony. Paczka nie zależy od autoryzacji: `AuthorizeView` zostaje w aplikacji.
+- `TacitAvatar Name` bierze pierwszą literę pierwszego i ostatniego wyrazu („Anna Nowak” → „AN”); z e-maila część przed `@`. `Small` daje mniejsze kółko. Bez nazwy nie renderuje niczego.
 - `TacitLanguageSwitch` pokazuje kod wielkimi literami („PL”), chyba że `TacitLanguage` ma `Text`. Każdy link ma `lang` i `hreflang`, bieżący `aria-current="page"`.
 - `TacitSkipLink` celuje w `<main id="main" tabindex="-1">`; inny cel podaj w `Target`.
 - Pełny wzór: `App.razor.example`.

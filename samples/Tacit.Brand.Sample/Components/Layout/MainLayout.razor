@@ -3,7 +3,11 @@
 <div class="t-page">
     <TacitSkipLink />
 
-    <TacitHeader BrandTag="sample" Links="links" />
+    @* Zalogowana użytkowniczka na pokaz: poniżej 36em przycisk z inicjałami otwiera menu z kontem, językiem i motywem. *@
+    <TacitHeader BrandTag="sample" Links="links" AccountName="Anna Nowak">
+        <TacitLanguageSwitch Items="languages" Current="pl" />
+        <TacitAccountLink Href="clients" Text="Anna Nowak" ShowAvatar />
+    </TacitHeader>
 
     <main id="main" tabindex="-1" class="t-wrap t-main">
         @Body
@@ -23,4 +27,7 @@
         new("Komponenty", "", NavLinkMatch.All),
         new("Backoffice", "clients"),
     ];
+
+    // Sample ma jeden język; linki pokazują tylko wygląd przełącznika.
+    private static readonly TacitLanguage[] languages = [new("pl", ""), new("en", "")];
 }
