@@ -1,0 +1,33 @@
+@*
+    Wylogowanie w nagłówku (.t-header__logout): formularz POST z tokenem antiforgery i przyciskiem jak link konta
+    (.t-header__action). POST, nie link, bo wylogowanie zmienia stan: obca strona nie wyloguje użytkownika samym
+    adresem. Na belce stoi obok konta, a w menu na telefonie zaraz pod nim (ADR-C-0047). Endpoint daje aplikacja.
+
+    <AuthorizeView>
+        <Authorized>
+            <TacitAccountLink Href="konto" Text="@context.User.Identity?.Name" ShowAvatar />
+            <TacitLogoutButton Action="/konto/wyloguj" />
+        </Authorized>
+    </AuthorizeView>
+
+    Zwykły formularz bez data-enhance: przeglądarka wysyła go sama, także z trybu interaktywnego, a odpowiedź
+    (zwykle przekierowanie, np. do end session dostawcy tożsamości) przeładowuje stronę.
+*@
+
+<form @attributes="AdditionalAttributes" class="@Css.Join("t-header__logout", Css.From(AdditionalAttributes))" method="post" action="@Action">
+    <AntiforgeryToken />
+    <button type="submit" class="t-btn t-btn--sm t-header__action">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></svg>
+        <span class="t-header__action-label">@Text</span>
+    </button>
+</form>
+
+@code {
+    /// <summary>Adres endpointu wylogowania aplikacji (POST).</summary>
+    [Parameter, EditorRequired] public string Action { get; set; } = "";
+
+    /// <summary>Etykieta przycisku. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string Text { get; set; } = "Wyloguj się";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

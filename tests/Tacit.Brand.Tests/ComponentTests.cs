@@ -262,6 +262,21 @@ public sealed class HeaderTests : BunitContext
 	}
 
 	[Fact]
+	public void Logout_button_posts_a_form_and_looks_like_the_account_link()
+	{
+		var cut = Render<TacitLogoutButton>(p => p.Add(l => l.Action, "/konto/wyloguj"));
+
+		var form = cut.Find("form.t-header__logout");
+		Assert.Equal("post", form.GetAttribute("method"));
+		Assert.Equal("/konto/wyloguj", form.GetAttribute("action"));
+		Assert.False(form.HasAttribute("data-enhance"));
+		var button = form.QuerySelector("button")!;
+		Assert.Equal("submit", button.GetAttribute("type"));
+		Assert.Equal("t-btn t-btn--sm t-header__action", button.ClassName);
+		Assert.Equal("Wyloguj się", button.QuerySelector(".t-header__action-label")!.TextContent);
+	}
+
+	[Fact]
 	public void Without_links_and_theme_switch_renders_only_brand_and_end()
 	{
 		var cut = Render<TacitHeader>(p => p.Add(h => h.ShowThemeSwitch, false));

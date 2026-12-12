@@ -22,9 +22,11 @@
 		box-sizing: border-box;
 	}
 
+	/* Stałe miejsce na pasek przewijania: przejście między krótką a długą stroną nie przesuwa układu w bok. */
 	html {
 		-webkit-text-size-adjust: 100%;
 		text-size-adjust: 100%;
+		scrollbar-gutter: stable;
 	}
 
 	/* Lepki nagłówek (od 64em) nie może zasłaniać elementu z fokusem ani celu kotwicy (WCAG 2.4.11).
@@ -541,12 +543,17 @@
 			color-scheme: dark;
 		}
 
-		.t-header__menu .t-header__end > .t-header__action {
+		/* Konto i wylogowanie (TacitLogoutButton) na górze panelu, w tej kolejności, na całą szerokość. */
+		.t-header__menu .t-header__end > :is(.t-header__action, .t-header__logout) {
+			order: -1;
+		}
+
+		.t-header__menu .t-header__end .t-header__action {
 			--_fg: var(--tacit-color-fg);
 			--_border: var(--tacit-color-line);
 			--_bg-hover: var(--tacit-color-surface-sunken);
-			order: -1;
 			justify-content: flex-start;
+			width: 100%;
 			min-height: var(--tacit-target-min);
 		}
 

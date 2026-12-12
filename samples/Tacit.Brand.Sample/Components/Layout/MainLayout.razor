@@ -7,6 +7,8 @@
     <TacitHeader BrandTag="sample" Links="links" AccountName="Anna Nowak">
         <TacitLanguageSwitch Items="languages" Current="pl" />
         <TacitAccountLink Href="clients" Text="Anna Nowak" ShowAvatar />
+        @* Pokazowe wylogowanie: Program.cs sprawdza token antiforgery i wraca na stronę główną. *@
+        <TacitLogoutButton Action="logout" />
     </TacitHeader>
 
     <main id="main" tabindex="-1" class="t-wrap t-main">

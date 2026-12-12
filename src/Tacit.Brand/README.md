@@ -52,6 +52,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitLanguageSwitch>` | `.t-segmented` | Przełącznik języka z `lang`, `hreflang` i `aria-current` |
 | `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku, z etykietą zastępczą „Konto” i kółkiem z inicjałami dla zalogowanego |
 | `<TacitAvatar>` | `.t-avatar` | Kółko z inicjałami (ozdoba, `aria-hidden`) |
+| `<TacitLogoutButton>` | `.t-header__logout` | Wylogowanie w nagłówku: formularz POST z antiforgery, przycisk jak link konta |
 | `<TacitSkipLink>` | `.t-skip-link` | „Przejdź do treści” z bieżącą ścieżką (działa przy `<base href="/">`) |
 | `<TacitFooter>` | `.t-footer` | Stopka: tekst i linki |
 
@@ -64,7 +65,10 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
     <TacitHeader BrandTag="backoffice" Links="links" AccountName="@accountName">
         <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/")])" Current="pl" />
         <AuthorizeView>
-            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar /></Authorized>
+            <Authorized>
+                <TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar />
+                <TacitLogoutButton Action="/konto/wyloguj" />
+            </Authorized>
             <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
         </AuthorizeView>
     </TacitHeader>
@@ -77,6 +81,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 - **Na telefonie (poniżej 36em) w belce zostaje marka i jeden przycisk** (ADR-C-0047). Motyw, język i konto stoją w `<details class="t-header__menu">`: od 36em `::details-content` pokazuje je w belce jak zwykle, a poniżej 36em przycisk (`summary`) otwiera panel pod belką z tą samą treścią ułożoną pionowo: konto, język, motyw. Treść renderuje się raz i działa bez JS. Przycisk pokazuje inicjały `AccountName` albo ikonę menu; jego nazwa dla czytnika to `MenuLabel` (domyślnie „Menu”, przetłumacz). Nazwy sekcji w panelu to etykiety przełączników (`Label` języka, `GroupLabel` motywu). Po nawigacji menu się zwija.
 - Logo i `BrandHref` liczą się od bazy aplikacji, nie od `<base href>`: nagłówek działa też na stronach z CSP `base-uri 'none'` (strony interakcji Fiducii) i pod podścieżką. Pusty `BrandHref` prowadzi do bazy. Adresy w `Links` i w treści podaje aplikacja.
 - `TacitAccountLink` dostaje nazwę użytkownika w `Text`. Pusta daje `FallbackText` („Konto”), bo poniżej 36em widać samą ikonę, a link nadal musi mieć nazwę. Zalogowany dostaje `ShowAvatar`: kółko z inicjałami zamiast ikony. Paczka nie zależy od autoryzacji: `AuthorizeView` zostaje w aplikacji.
+- `TacitLogoutButton Action` to formularz POST z `<AntiforgeryToken />` do endpointu wylogowania aplikacji, bez `data-enhance`, więc odpowiedź (zwykle przekierowanie do end session dostawcy tożsamości) przeładowuje stronę. POST, a nie link: obca strona nie wyloguje użytkownika samym adresem. Endpoint sprawdza token (`IAntiforgery.IsRequestValidAsync`, wzór w `samples/Tacit.Brand.Sample/Program.cs`). Na belce stoi obok konta, w menu na telefonie zaraz pod nim. `Text` domyślnie „Wyloguj się”.
 - `TacitAvatar Name` bierze pierwszą literę pierwszego i ostatniego wyrazu („Anna Nowak” → „AN”); z e-maila część przed `@`. `Small` daje mniejsze kółko. Bez nazwy nie renderuje niczego.
 - `TacitLanguageSwitch` pokazuje kod wielkimi literami („PL”), chyba że `TacitLanguage` ma `Text`. Każdy link ma `lang` i `hreflang`, bieżący `aria-current="page"`.
 - `TacitSkipLink` celuje w `<main id="main" tabindex="-1">`; inny cel podaj w `Target`.

@@ -51,7 +51,11 @@
            daje etykietę „Konto”.
            AuthorizeView wymaga @using Microsoft.AspNetCore.Components.Authorization i AddCascadingAuthenticationState(). *@
         <AuthorizeView>
-            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar /></Authorized>
+            <Authorized>
+                <TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar />
+                @* POST z tokenem antiforgery do endpointu wylogowania aplikacji. *@
+                <TacitLogoutButton Action="/konto/wyloguj" />
+            </Authorized>
             <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
         </AuthorizeView>
     </TacitHeader>
