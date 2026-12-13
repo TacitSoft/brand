@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tacit.Brand/Tacit.Brand.csproj" />
+    <Project Path="src/Tacit.Brand.QuickGrid/Tacit.Brand.QuickGrid.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Tacit.Brand.Sample/Tacit.Brand.Sample.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tacit.Brand.QuickGrid.Tests/Tacit.Brand.QuickGrid.Tests.csproj" />
+    <Project Path="tests/Tacit.Brand.Tests/Tacit.Brand.Tests.csproj" />
+  </Folder>
+</Solution>
