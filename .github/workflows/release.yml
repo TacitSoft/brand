@@ -88,3 +88,12 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm publish
+
+      # Mapowania komponentów Figmy na komponenty Razor (ADR-C-0048), szablony w figma/*.figma.ts.
+      # FIGMA_ACCESS_TOKEN: osobisty token z zakresami Code Connect: Write i File content: Read
+      # (na planie Professional nie ma tokenów planu).
+      - name: Publish Code Connect to Figma
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_ACCESS_TOKEN }}
+        run: npx --yes @figma/code-connect@2.2.0 connect publish --config figma.config.json --exit-on-unreadable-files
