@@ -155,6 +155,12 @@ The package adds a build step (also transitively, through a module UI package) t
 - A library with UI should make it an error: `<WarningsAsErrors>$(WarningsAsErrors);TBRAND001</WarningsAsErrors>` in `Directory.Build.props`.
 - `<TacitBrandHexCheck>false</TacitBrandHexCheck>` turns it off; only for projects that are not Tacit UI (for example a third-party theme you vendor).
 
+## Implementing a Figma design
+
+The Figma library "Tacit.Brand – Design System" has Code Connect mappings with the label `Blazor` (ADR-C-0048). For a mapped component, Dev Mode and the Figma MCP server return Razor instead of React + Tailwind: `get_design_context` wraps it in `<CodeConnectSnippet data-snippet-language="Blazor">`, for example `<TacitButton Variant="TacitButtonVariant.Primary">Zaloguj się</TacitButton>`. Use that snippet as it is and drop the wrapper. For a component without a mapping, follow the component description in Figma, which names the `.razor` file and the `.t-*` class. `docs/figma.md` in the `brand` repo lists which components are mapped.
+
+When you add or change a component in the `brand` repo, add or update its template `figma/<Component>.figma.ts` in the same PR. Map every Figma property to a component parameter, and map purely visual states such as Hover and Focus to nothing. Check the output with `npx @figma/code-connect connect preview figma/<Component>.figma.ts --all`. The release workflow publishes the templates when a version is tagged.
+
 ## Common mistakes
 
 1. **Rendering `<ModuleNavigation />` with no content** in a Tacit area layout. The menu loses `.t-sidenav` styling and grouping. Wrap `<TacitNav>` as shown above.
