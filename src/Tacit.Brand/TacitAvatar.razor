@@ -1,0 +1,45 @@
+@*
+    Kółko z inicjałami zalogowanego (.t-avatar): pierwsza litera pierwszego i ostatniego wyrazu nazwy.
+    Login albo e-mail też działa: „anna.nowak@example.com” daje „AN”. Ma aria-hidden, bo to ozdoba:
+    nazwa stoi obok w tekście albo w etykiecie przycisku. Bez nazwy nie renderuje niczego.
+
+    <TacitAvatar Name="Anna Nowak" />            → AN, 2rem
+    <TacitAvatar Name="Anna Nowak" Small />      → AN, 1.75rem (w przycisku konta na belce)
+*@
+
+@if (!string.IsNullOrEmpty(initials))
+{
+    <span @attributes="AdditionalAttributes" class="@Css.Join(Small ? "t-avatar t-avatar--sm" : "t-avatar", Css.From(AdditionalAttributes))" aria-hidden="true">@initials</span>
+}
+
+@code {
+    /// <summary>Imię i nazwisko, login albo e-mail zalogowanego.</summary>
+    [Parameter, EditorRequired] public string? Name { get; set; }
+
+    /// <summary>Mniejsze kółko, do przycisku konta na belce.</summary>
+    [Parameter] public bool Small { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string initials = "";
+
+    protected override void OnParametersSet() => initials = Initials(Name);
+
+    // Z e-maila liczy się część przed @. Litery jako elementy tekstu, żeby znak złożony albo spoza BMP nie został przecięty.
+    internal static string Initials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "";
+
+        var local = name.Split('@')[0];
+        var words = local.Split([' ', '.', '_', '-', '\t'], StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0)
+            return "";
+
+        var first = FirstLetter(words[0]);
+        return words.Length == 1 ? first : first + FirstLetter(words[^1]);
+    }
+
+    private static string FirstLetter(string word) =>
+        System.Globalization.StringInfo.GetNextTextElement(word).ToUpperInvariant();
+}

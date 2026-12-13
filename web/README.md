@@ -198,7 +198,10 @@ import './tacit-theme-sync.js';
 | `.t-sidenav`, `.t-sidenav__details`, `.t-sidenav__summary`, `.t-sidenav__body`, `.t-sidenav__title` | Menu obszaru z grupami (`<TacitNav>`, także z pozycjami z `<ModuleNavigation>`). Poniżej 64em zwinięte w `<details>` pod przyciskiem, od 64em rozwinięte obok treści. Bieżąca strona: `aria-current="page"` albo `.active` |
 | `.t-skip-link` | „Przejdź do treści” |
 | `.t-header`, `.t-header__inner`, `.t-header__end`, `.t-brand`, `.t-nav` | Granatowy nagłówek z nawigacją (`aria-current="page"` albo `.active` z `NavLink`). Od 80em przed `.t-header__end` stoi miniatura śladu wywołań (ozdoba w CSS, bez znacznika) |
-| `.t-header__action`, `.t-header__action-label` | Konto w nagłówku: logowanie albo nazwa zalogowanego, ikona + etykieta. Poniżej 36em sama ikona, etykieta zostaje dla czytnika ekranu (wzór w `App.razor.example`) |
+| `.t-header__action`, `.t-header__action-label` | Konto w nagłówku: logowanie albo nazwa zalogowanego, ikona (albo `.t-avatar`) + etykieta. Poniżej 36em sama ikona, etykieta zostaje dla czytnika ekranu (wzór w `App.razor.example`) |
+| `.t-header__menu`, `.t-header__menu-button` | `<details>` wokół `.t-header__end` (ADR-C-0047). Od 36em bez przycisku, treść w belce (`::details-content`). Poniżej 36em w belce sam przycisk (`summary`: `.t-avatar` albo ikona menu, nazwa w `.t-visually-hidden`), a `.t-header__end` jest panelem pod belką w motywie strony: konto, język, motyw pionowo, nazwy sekcji z `aria-label` przełączników |
+| `.t-header__logout` | Formularz wylogowania (`<TacitLogoutButton>`) z przyciskiem `.t-header__action`; w panelu menu na telefonie zaraz pod kontem |
+| `.t-avatar`, `.t-avatar--sm` | Kółko z inicjałami (`<TacitAvatar>`): bursztyn i granat w obu motywach, `aria-hidden` |
 | `.t-segmented` | Przełącznik segmentowy: motyw (`aria-pressed`) i język (`aria-current`). W nagłówku przełącznik motywu ma same ikony z podpowiedzią `title` |
 | `.t-btn` + `--primary`, `--ghost`, `--danger`, `--sm`, `--block` | Przyciski. Stan ładowania przez `aria-busy="true"` |
 | `.t-hero`, `.t-lead`, `.t-eyebrow` | Nagłówek strony głównej z numerami linii i kursorem, lead, etykieta z bursztynowym znacznikiem |

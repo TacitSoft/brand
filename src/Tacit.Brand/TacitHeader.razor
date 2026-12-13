@@ -3,16 +3,25 @@
     Granatowy w obu motywach. Od 64em przyklejony i w jednym wierszu, węższy łamie się na dwa wiersze i przewija.
     Od 80em przed przełącznikami pojawia się ozdobny ślad wywołań: sam CSS, bez znacznika.
 
-    <TacitHeader BrandTag="backoffice" Links="links">
+    <TacitHeader BrandTag="backoffice" Links="links" AccountName="@name">
         <TacitLanguageSwitch Items="languages" Current="pl" />
         <AuthorizeView>
-            <Authorized><TacitAccountLink Href="konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <Authorized><TacitAccountLink Href="konto" Text="@context.User.Identity?.Name" ShowAvatar /></Authorized>
             <NotAuthorized><TacitAccountLink Href="konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
         </AuthorizeView>
     </TacitHeader>
 
     ThemeSwitch jest wstawiany sam. Z przetłumaczonymi etykietami: ShowThemeSwitch="false" i własny <ThemeSwitch …/>
     jako pierwszy element treści. Bieżącą stronę w nawigacji oznacza NavLink (aria-current="page").
+
+    Przełączniki stoją w <details class="t-header__menu"> (ADR-C-0047). Od 36em ::details-content pokazuje je
+    w belce jak zwykle, bez przycisku. Poniżej 36em w belce jest tylko przycisk (summary): kółko z inicjałami
+    AccountName albo ikona menu. Otwiera panel z tą samą treścią ułożoną pionowo: konto, język, motyw. Treść
+    renderuje się raz i działa bez JS, także w statycznym SSR. Po przejściu na inną stronę menu się zwija
+    (@key z adresem, jak w TacitNav).
+
+    Logo i BrandHref nie zależą od <base href>: liczą się od bazy aplikacji, więc nagłówek działa też na stronach
+    z CSP base-uri 'none' i pod podścieżką. Adresy w Links i w treści podaje aplikacja.
 *@
 
 @implements IDisposable
@@ -20,9 +29,9 @@
 
 <header @attributes="AdditionalAttributes" class="@Css.Join("t-header", Css.From(AdditionalAttributes))">
     <div class="t-wrap t-header__inner">
-        <a class="t-brand" href="@BrandHref">
+        <a class="t-brand" href="@FromBase(BrandHref)">
             @* alt="" bo nazwa serwisu stoi obok w tekście *@
-            <img src="_content/Tacit.Brand/icons/icon-rounded.svg" alt="" width="32" height="32" />
+            <img src="@FromBase("_content/Tacit.Brand/icons/icon-rounded.svg")" alt="" width="32" height="32" />
             @BrandName
             @if (!string.IsNullOrEmpty(BrandTag))
             {
@@ -41,13 +50,26 @@
                 </ul>
             </nav>
         }
-        <div class="t-header__end">
-            @if (ShowThemeSwitch)
-            {
-                <ThemeSwitch />
-            }
-            @ChildContent
-        </div>
+        <details class="t-header__menu" @key="Navigation.Uri">
+            <summary class="t-header__menu-button">
+                @if (!string.IsNullOrWhiteSpace(AccountName))
+                {
+                    <TacitAvatar Name="@AccountName" />
+                }
+                else
+                {
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                }
+                <span class="t-visually-hidden">@MenuLabel</span>
+            </summary>
+            <div class="t-header__end">
+                @if (ShowThemeSwitch)
+                {
+                    <ThemeSwitch />
+                }
+                @ChildContent
+            </div>
+        </details>
     </div>
 </header>
 
@@ -57,7 +79,9 @@
     /// <summary>Dopisek przy nazwie (np. „backoffice”, „dokumentacja”). Pusty go ukrywa.</summary>
     [Parameter] public string? BrandTag { get; set; }
 
-    /// <summary>Adres strony głównej, względny do <c>&lt;base href&gt;</c>. Pusty prowadzi do bazy.</summary>
+    /// <summary>
+    /// Adres strony głównej. Względny liczy się od bazy aplikacji (nie od <c>&lt;base href&gt;</c>), pusty prowadzi do bazy.
+    /// </summary>
     [Parameter] public string BrandHref { get; set; } = "";
 
     /// <summary>Pozycje nawigacji głównej. Bez pozycji nawigacji nie ma.</summary>
@@ -69,7 +93,13 @@
     /// <summary>Czy wstawić przełącznik motywu z polskimi etykietami.</summary>
     [Parameter] public bool ShowThemeSwitch { get; set; } = true;
 
-    /// <summary>Przełączniki po prawej, za przełącznikiem motywu: język, konto.</summary>
+    /// <summary>Nazwa zalogowanego: poniżej 36em przycisk menu pokazuje jej inicjały. Pusta: ikona menu.</summary>
+    [Parameter] public string? AccountName { get; set; }
+
+    /// <summary>Nazwa przycisku menu dla czytnika ekranu. Przekaż przetłumaczoną (domyślnie „Menu”).</summary>
+    [Parameter] public string MenuLabel { get; set; } = "Menu";
+
+    /// <summary>Przełączniki po prawej, za przełącznikiem motywu: język, konto. Na telefonie w menu.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
@@ -79,6 +109,13 @@
     protected override void OnInitialized() => Navigation.LocationChanged += OnLocationChanged;
 
     protected override void OnParametersSet() => links = Links?.ToList() ?? [];
+
+    // Ścieżka od korzenia aplikacji (z PathBase) zamiast adresu względnego do <base href>. Adres bezwzględny
+    // albo od korzenia zostaje bez zmian.
+    private string FromBase(string href) =>
+        href.StartsWith('/') || Uri.IsWellFormedUriString(href, UriKind.Absolute)
+            ? href
+            : new Uri(Navigation.BaseUri).AbsolutePath + href;
 
     // Nagłówek w układzie zostaje między stronami: bez tego bieżąca pozycja nie przeszłaby po nawigacji.
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => InvokeAsync(StateHasChanged);

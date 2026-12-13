@@ -41,15 +41,21 @@
        bo sam „#main” przy <base href="/"> prowadziłby do strony głównej. *@
     <TacitSkipLink />
 
-    @* Marka, nawigacja główna (bieżąca strona przez NavLink), przełącznik motywu, a w treści język i konto. *@
-    <TacitHeader Links="links">
+    @* Marka, nawigacja główna (bieżąca strona przez NavLink), przełącznik motywu, a w treści język i konto.
+       Poniżej 36em w belce jest tylko przycisk menu (inicjały AccountName albo ikona), a motyw, język i konto
+       otwierają się pod nim w panelu (ADR-C-0047). MenuLabel to nazwa przycisku dla czytnika ekranu. *@
+    <TacitHeader Links="links" AccountName="@accountName" MenuLabel="Menu">
         @* Nazwa każdego języka w nim samym, z lang i hreflang (WCAG 3.1.2) *@
         <TacitLanguageSwitch Items="languages" Current="pl" />
-        @* Konto. Poniżej 36em widać samą ikonę, a etykietę czyta czytnik ekranu. Pusta nazwa użytkownika
-           (np. JWT/OIDC bez claimu Name) daje etykietę „Konto”.
+        @* Konto: zalogowany z kółkiem inicjałów (ShowAvatar). Pusta nazwa użytkownika (np. JWT/OIDC bez claimu Name)
+           daje etykietę „Konto”.
            AuthorizeView wymaga @using Microsoft.AspNetCore.Components.Authorization i AddCascadingAuthenticationState(). *@
         <AuthorizeView>
-            <Authorized><TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" /></Authorized>
+            <Authorized>
+                <TacitAccountLink Href="/konto" Text="@context.User.Identity?.Name" ShowAvatar />
+                @* POST z tokenem antiforgery do endpointu wylogowania aplikacji. *@
+                <TacitLogoutButton Action="/konto/wyloguj" />
+            </Authorized>
             <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
         </AuthorizeView>
     </TacitHeader>
@@ -71,6 +77,14 @@
     ];
 
     private static readonly TacitLanguage[] languages = [new("pl", "/pl/"), new("en", "/en/")];
+
+    // Nazwa zalogowanego do przycisku menu na telefonie; bez sesji null (ikona menu).
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    private string? accountName;
+
+    protected override async Task OnParametersSetAsync() =>
+        accountName = AuthenticationState is null ? null : (await AuthenticationState).User.Identity?.Name;
 
     private static readonly TacitLink[] footerLinks =
     [
