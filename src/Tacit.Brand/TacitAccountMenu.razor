@@ -1,0 +1,86 @@
+@*
+    Menu zalogowanego w nagłówku (.t-header__pop.t-account-menu): przycisk z inicjałami i nazwą rozwija kartę
+    z nazwą, e-mailem, linkiem do konta i wylogowaniem (ADR-C-0047). Na telefonie w belce jest samo kółko
+    z inicjałami, a karta otwiera się pod belką na całą szerokość. Działa bez JS (<details>); Escape i kliknięcie
+    obok zamykają kartę z tacit-theme.js. Wstaw w slot Account nagłówka:
+
+    <TacitHeader Links="links">
+        <ChildContent><TacitLanguageSwitch Items="languages" Current="pl" /></ChildContent>
+        <Account>
+            <AuthorizeView>
+                <Authorized>
+                    <TacitAccountMenu Name="@context.User.Identity?.Name" Email="@context.User.FindFirst("email")?.Value"
+                                      AccountHref="/konto" LogoutAction="/konto/wyloguj" />
+                </Authorized>
+                <NotAuthorized><TacitAccountLink Href="/konto/logowanie" Text="Zaloguj się" /></NotAuthorized>
+            </AuthorizeView>
+        </Account>
+    </TacitHeader>
+
+    Wylogowanie to formularz POST z tokenem antiforgery, nie link: wylogowanie zmienia stan, więc obca strona
+    nie może go wywołać samym adresem. Zwykły formularz bez data-enhance: przeglądarka wysyła go sama, także
+    z trybu interaktywnego, a odpowiedź (zwykle przekierowanie, np. do end session dostawcy tożsamości)
+    przeładowuje stronę. Endpoint daje aplikacja.
+*@
+
+<details @attributes="AdditionalAttributes" class="@Css.Join("t-header__pop t-account-menu", Css.From(AdditionalAttributes))" name="t-header">
+    <summary class="t-btn t-btn--sm t-header__action">
+        <TacitAvatar Name="@Name" Small />
+        <span class="t-header__action-label">@displayName</span>
+        <svg class="t-header__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
+    </summary>
+    <div class="t-header__pop-panel t-account-menu__panel" role="group" aria-label="@Label">
+        <div class="t-account-menu__who">
+            <TacitAvatar Name="@Name" />
+            <div>
+                <span class="t-account-menu__name">@displayName</span>
+                @if (!string.IsNullOrWhiteSpace(Email))
+                {
+                    <span class="t-account-menu__email">@Email</span>
+                }
+            </div>
+        </div>
+        <ul class="t-header__list">
+            @if (!string.IsNullOrEmpty(AccountHref))
+            {
+                <li><a href="@AccountHref">@AccountText</a></li>
+            }
+            <li>
+                <form class="t-header__logout" method="post" action="@LogoutAction">
+                    <AntiforgeryToken />
+                    <button type="submit">@LogoutText</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</details>
+
+@code {
+    /// <summary>Nazwa zalogowanego: imię i nazwisko, login albo e-mail. Daje też inicjały.</summary>
+    [Parameter, EditorRequired] public string? Name { get; set; }
+
+    /// <summary>E-mail pod nazwą w karcie. Pusty: tylko nazwa.</summary>
+    [Parameter] public string? Email { get; set; }
+
+    /// <summary>Adres strony konta. Pusty: bez pozycji „Moje konto”.</summary>
+    [Parameter] public string? AccountHref { get; set; }
+
+    /// <summary>Adres endpointu wylogowania aplikacji (POST).</summary>
+    [Parameter, EditorRequired] public string LogoutAction { get; set; } = "";
+
+    /// <summary>Nazwa karty (sekcja „Konto” na telefonie) i zastępcza nazwa, gdy <see cref="Name"/> jest pusty.</summary>
+    [Parameter] public string Label { get; set; } = "Konto";
+
+    /// <summary>Etykieta linku do konta. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string AccountText { get; set; } = "Moje konto";
+
+    /// <summary>Etykieta wylogowania. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string LogoutText { get; set; } = "Wyloguj się";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string displayName = "";
+
+    // Pusta nazwa (np. schemat JWT/OIDC nie mapuje claimu Name): etykieta zamiast pustego przycisku.
+    protected override void OnParametersSet() => displayName = string.IsNullOrWhiteSpace(Name) ? Label : Name;
+}

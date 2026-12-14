@@ -199,10 +199,13 @@ import './tacit-theme-sync.js';
 | `.t-skip-link` | „Przejdź do treści” |
 | `.t-header`, `.t-header__inner`, `.t-header__end`, `.t-brand`, `.t-nav` | Granatowy nagłówek z nawigacją (`aria-current="page"` albo `.active` z `NavLink`). Od 80em przed `.t-header__end` stoi miniatura śladu wywołań (ozdoba w CSS, bez znacznika) |
 | `.t-header__action`, `.t-header__action-label` | Konto w nagłówku: logowanie albo nazwa zalogowanego, ikona (albo `.t-avatar`) + etykieta. Poniżej 36em sama ikona, etykieta zostaje dla czytnika ekranu (wzór w `App.razor.example`) |
-| `.t-header__menu`, `.t-header__menu-button` | `<details>` wokół `.t-header__end` (ADR-C-0047). Od 36em bez przycisku, treść w belce (`::details-content`). Poniżej 36em w belce sam przycisk (`summary`: `.t-avatar` albo ikona menu, nazwa w `.t-visually-hidden`), a `.t-header__end` jest panelem pod belką w motywie strony: konto, język, motyw pionowo, nazwy sekcji z `aria-label` przełączników |
-| `.t-header__logout` | Formularz wylogowania (`<TacitLogoutButton>`) z przyciskiem `.t-header__action`; w panelu menu na telefonie zaraz pod kontem |
+| `.t-header__menu`, `.t-header__menu-button` | `<details name="t-header">` wokół `.t-header__end` z językiem i motywem (ADR-C-0047). Od 36em bez przycisku, treść w belce (`::details-content`). Poniżej 36em w belce przycisk ☰ (`summary`, nazwa w `.t-visually-hidden`), a `.t-header__end` jest panelem pod belką w motywie strony: język i motyw pionowo, sekcje oddzielone linią, nazwy z `aria-label` przełączników |
+| `.t-header__account` | Konto za menu, także na telefonie (`<TacitAccountMenu>` albo `<TacitAccountLink>`) |
+| `.t-header__pop`, `.t-header__pop-button`, `.t-header__pop-panel`, `.t-header__list`, `.t-header__chevron` | Rozwijane w belce (`<details name="t-header">`): przycisk na granacie, karta pod nim w motywie strony, lista wierszy z ✓ przy `aria-current`. Język (`.t-language-switch`) i konto (`.t-account-menu`) |
+| `.t-account-menu`, `.t-account-menu__panel`, `.t-account-menu__who`, `.t-account-menu__name`, `.t-account-menu__email`, `.t-header__logout` | Karta konta (`<TacitAccountMenu>`): kto jest zalogowany, „Moje konto”, formularz wylogowania. Na telefonie w belce samo kółko z inicjałami, karta pod belką na całą szerokość |
 | `.t-avatar`, `.t-avatar--sm` | Kółko z inicjałami (`<TacitAvatar>`): bursztyn i granat w obu motywach, `aria-hidden` |
-| `.t-segmented` | Przełącznik segmentowy: motyw (`aria-pressed`) i język (`aria-current`). W nagłówku przełącznik motywu ma same ikony z podpowiedzią `title` |
+| `.t-segmented` | Przełącznik segmentowy: motyw (`aria-pressed`) i inne krótkie wybory (`aria-current`) |
+| `.t-theme-switch`, `.t-theme-switch__cycle` | Przełącznik motywu (`<ThemeSwitch>`). W belce od 36em jedna okrągła ikona bieżącego motywu (`data-current`), która przechodzi jasny → ciemny → systemowy; poza belką i w menu na telefonie trzy przyciski `.t-segmented` |
 | `.t-btn` + `--primary`, `--ghost`, `--danger`, `--sm`, `--block` | Przyciski. Stan ładowania przez `aria-busy="true"` |
 | `.t-hero`, `.t-lead`, `.t-eyebrow` | Nagłówek strony głównej z numerami linii i kursorem, lead, etykieta z bursztynowym znacznikiem |
 | `.t-grid`, `.t-split`, `.t-stack`, `.t-cluster`, `.t-prose` | Układy: siatka kart 1→2→3, treść z boczną kolumną, odstępy, szpalta czytelnicza |

@@ -3,12 +3,13 @@
 <div class="t-page">
     <TacitSkipLink />
 
-    @* Zalogowana użytkowniczka na pokaz: poniżej 36em przycisk z inicjałami otwiera menu z kontem, językiem i motywem. *@
-    <TacitHeader BrandTag="sample" Links="links" AccountName="Anna Nowak">
-        <TacitLanguageSwitch Items="languages" Current="pl" />
-        <TacitAccountLink Href="clients" Text="Anna Nowak" ShowAvatar />
-        @* Pokazowe wylogowanie: Program.cs sprawdza token antiforgery i wraca na stronę główną. *@
-        <TacitLogoutButton Action="logout" />
+    @* Zalogowana użytkowniczka na pokaz. Kliknięcie w inicjały otwiera kartę konta z wylogowaniem (Program.cs
+       sprawdza token antiforgery i wraca na stronę główną). Poniżej 36em ☰ otwiera język i motyw. *@
+    <TacitHeader BrandTag="sample" Links="links">
+        <ChildContent><TacitLanguageSwitch Items="languages" Current="pl" /></ChildContent>
+        <Account>
+            <TacitAccountMenu Name="Anna Nowak" Email="anna.nowak@example.com" AccountHref="clients" LogoutAction="logout" />
+        </Account>
     </TacitHeader>
 
     <main id="main" tabindex="-1" class="t-wrap t-main">
@@ -30,6 +31,7 @@
         new("Backoffice", "clients"),
     ];
 
-    // Sample ma jeden język; linki pokazują tylko wygląd przełącznika.
-    private static readonly TacitLanguage[] languages = [new("pl", ""), new("en", "")];
+    // Sample ma jeden język; linki pokazują tylko wygląd listy. Nazwy daje CultureInfo („Polski”, „English”…).
+    private static readonly TacitLanguage[] languages =
+        [new("pl", ""), new("en", ""), new("de", ""), new("cs", ""), new("uk", "")];
 }

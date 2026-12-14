@@ -87,5 +87,5 @@ public sealed record TacitChip(string Text, string? Value, int? Count = null, st
 /// <summary>Język w <see cref="TacitLanguageSwitch"/>.</summary>
 /// <param name="Code">Kod języka (BCP 47, np. „pl”, „en”), trafia do lang i hreflang.</param>
 /// <param name="Href">Adres tej samej strony w tym języku.</param>
-/// <param name="Text">Widoczny tekst, domyślnie kod wielkimi literami („PL”).</param>
+/// <param name="Text">Nazwa na liście, domyślnie nazwa języka w nim samym z CultureInfo („Polski”, „English”).</param>
 public sealed record TacitLanguage(string Code, string Href, string? Text = null);

@@ -1,19 +1,36 @@
 @*
-    Przełącznik języka w nagłówku (.t-segmented z linkami). Nazwa każdego języka jest w nim samym,
-    z lang i hreflang (WCAG 3.1.2), a bieżący język ma aria-current="page".
+    Wybór języka w nagłówku (.t-header__pop): przycisk z kodem bieżącego języka („🌐 PL ▾”) rozwija listę linków
+    z pełnymi nazwami. Mieści dowolną liczbę języków, a w belce zajmuje stałe miejsce. Linki, nie <select>:
+    wybór nie zmienia strony sam, dopiero kliknięcie (WCAG 3.2.2). Nazwa każdego języka jest w nim samym,
+    z lang i hreflang (WCAG 3.1.2), a bieżący ma aria-current="page" i ✓.
 
-    <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/")])" Current="pl" />
+    W menu nagłówka na telefonie przycisku nie ma, a lista stoi w panelu jako sekcja „Język”. Działa bez JS
+    (<details>); Escape i kliknięcie obok zamykają listę z tacit-theme.js.
+
+    <TacitLanguageSwitch Items="@([new("pl", "/pl/"), new("en", "/en/"), new("de", "/de/")])" Current="pl" />
 *@
 
 @if (items.Count > 0)
 {
-    <nav @attributes="AdditionalAttributes" class="@Css.Join("t-segmented", Css.From(AdditionalAttributes))" aria-label="@Label">
-        @foreach (var language in items)
-        {
-            <a @key="language.Code" href="@language.Href" lang="@language.Code" hreflang="@language.Code"
-               aria-current="@(IsCurrent(language) ? "page" : null)">@(language.Text ?? language.Code.ToUpperInvariant())</a>
-        }
-    </nav>
+    <details @attributes="AdditionalAttributes" class="@Css.Join("t-header__pop t-language-switch", Css.From(AdditionalAttributes))" name="t-header">
+        <summary class="t-header__pop-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" /></svg>
+            @* Nazwa przycisku „Język: PL” zawiera widoczny tekst (WCAG 2.5.3). *@
+            <span class="t-visually-hidden">@Label: </span>@(current?.Code.ToUpperInvariant() ?? Label)
+            <svg class="t-header__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <nav class="t-header__pop-panel" aria-label="@Label">
+            <ul class="t-header__list">
+                @foreach (var language in items)
+                {
+                    <li @key="language.Code">
+                        <a href="@language.Href" lang="@language.Code" hreflang="@language.Code"
+                           aria-current="@(language == current ? "page" : null)">@NameOf(language)</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </details>
 }
 
 @code {
@@ -22,14 +39,39 @@
     /// <summary>Kod bieżącego języka (np. „pl”), porównywany bez wielkości liter.</summary>
     [Parameter] public string? Current { get; set; }
 
-    /// <summary>Etykieta landmarku. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    /// <summary>Etykieta landmarku i przycisku. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
     [Parameter] public string Label { get; set; } = "Język";
 
     [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
 
     private List<TacitLanguage> items = [];
+    private TacitLanguage? current;
 
-    protected override void OnParametersSet() => items = Items?.ToList() ?? [];
+    protected override void OnParametersSet()
+    {
+        items = Items?.ToList() ?? [];
+        current = items.FirstOrDefault(l => string.Equals(l.Code, Current, StringComparison.OrdinalIgnoreCase));
+    }
 
-    private bool IsCurrent(TacitLanguage language) => string.Equals(language.Code, Current, StringComparison.OrdinalIgnoreCase);
+    // Nazwa języka w nim samym z CultureInfo („polski” → „Polski”). Nieznany kod albo tryb niezmienny
+    // (InvariantGlobalization) daje sam kod wielkimi literami.
+    internal static string NameOf(TacitLanguage language)
+    {
+        if (!string.IsNullOrWhiteSpace(language.Text))
+            return language.Text;
+
+        try
+        {
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(language.Code);
+            var name = culture.NativeName;
+            if (!string.IsNullOrEmpty(name) && !string.Equals(name, language.Code, StringComparison.OrdinalIgnoreCase)
+                && !culture.Equals(System.Globalization.CultureInfo.InvariantCulture))
+                return culture.TextInfo.ToUpper(name[0]) + name[1..];
+        }
+        catch (System.Globalization.CultureNotFoundException)
+        {
+        }
+
+        return language.Code.ToUpperInvariant();
+    }
 }
