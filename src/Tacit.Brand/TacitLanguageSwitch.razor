@@ -54,7 +54,8 @@
     }
 
     // Nazwa języka w nim samym z CultureInfo („polski” → „Polski”). Nieznany kod albo tryb niezmienny
-    // (InvariantGlobalization) daje sam kod wielkimi literami.
+    // (InvariantGlobalization) daje sam kod wielkimi literami. predefinedOnly: ICU na Linuksie tworzy kulturę
+    // także z nieznanego kodu („zz (NIEZNANY)”), a Windows zgłasza wyjątek; z flagą oba zgłaszają wyjątek.
     internal static string NameOf(TacitLanguage language)
     {
         if (!string.IsNullOrWhiteSpace(language.Text))
@@ -62,7 +63,7 @@
 
         try
         {
-            var culture = System.Globalization.CultureInfo.GetCultureInfo(language.Code);
+            var culture = System.Globalization.CultureInfo.GetCultureInfo(language.Code, predefinedOnly: true);
             var name = culture.NativeName;
             if (!string.IsNullOrEmpty(name) && !string.Equals(name, language.Code, StringComparison.OrdinalIgnoreCase)
                 && !culture.Equals(System.Globalization.CultureInfo.InvariantCulture))
