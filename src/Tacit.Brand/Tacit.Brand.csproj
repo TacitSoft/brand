@@ -34,7 +34,7 @@
 	<ItemGroup>
 		<PackageReference Include="MinVer" Version="7.0.0" PrivateAssets="all" />
 		<!-- Components.Web zamiast całego ASP.NET Core: komponent działa też w projekcie .Client (WebAssembly). -->
-		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
 	</ItemGroup>
 
 	<ItemGroup>
