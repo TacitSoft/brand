@@ -11,11 +11,13 @@ const kind = instance.getEnum('Kind', { Input: 'Input', Select: 'Select', Textar
 const isPlaceholder = instance.getEnum('Content', { Placeholder: true, Value: false })
 const text = instance.getString('Text')
 const placeholder = isPlaceholder ? ` placeholder="${text}"` : ''
+// A select shows its placeholder as an empty first option and its value as the chosen option.
+const option = isPlaceholder ? `<option value="">${text}</option>` : `<option>${text}</option>`
 
 const example =
 	kind === 'Select'
 		? figma.code`<InputSelect @bind-Value="model.Value" class="t-select">
-	<option value="">${isPlaceholder ? text : ''}</option>
+	${option}
 </InputSelect>`
 		: kind === 'Textarea'
 			? figma.code`<InputTextArea @bind-Value="model.Value" class="t-textarea"${placeholder} />`
