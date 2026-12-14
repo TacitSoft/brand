@@ -812,8 +812,11 @@
 			display: none;
 		}
 
+		/* width: auto, bo .t-account-menu__panel ma width: max-content, a przy stałej szerokości przeglądarka
+		   pomija prawy inset i karta staje przy lewym marginesie zamiast na całą szerokość. */
 		.t-header__account .t-header__pop-panel {
 			inset-inline: var(--tacit-gutter);
+			width: auto;
 			max-width: none;
 		}
 
