@@ -14,12 +14,20 @@
  * ustawiał motyw raz. W drugą stronę (zmiana w dokumentacji → serwis) działa tacit-theme-sync.js.
  *
  * Znacznik przełącznika (renderuje go komponent ThemeSwitch.razor z paczki Tacit.Brand):
- *     <div class="t-segmented t-theme-switch" role="group" aria-label="Motyw" data-tacit-theme-switch hidden>
- *       <button type="button" data-tacit-theme="light" aria-pressed="false">…Jasny</button>
- *       <button type="button" data-tacit-theme="dark" aria-pressed="false">…Ciemny</button>
- *       <button type="button" data-tacit-theme="system" aria-pressed="false">…Systemowy</button>
+ *     <div class="t-theme-switch" data-tacit-theme-switch hidden>
+ *       <button type="button" class="t-theme-switch__cycle" data-tacit-theme-cycle aria-label="Motyw">…</button>
+ *       <div class="t-segmented" role="group" aria-label="Motyw">
+ *         <button type="button" data-tacit-theme="light" aria-pressed="false">…Jasny</button>
+ *         <button type="button" data-tacit-theme="dark" aria-pressed="false">…Ciemny</button>
+ *         <button type="button" data-tacit-theme="system" aria-pressed="false">…Systemowy</button>
+ *       </div>
  *     </div>
  * Przełącznik ma atrybut hidden i pokazuje go dopiero ten skrypt, żeby bez JS nie było martwych przycisków.
+ * Przycisk data-tacit-theme-cycle (w belce nagłówka) przechodzi po kolei jasny → ciemny → systemowy. Nazwę
+ * „Motyw: Jasny” i ikonę (data-current) ustawia mu ten skrypt, a etykiety bierze z przycisków grupy.
+ *
+ * Przy okazji rozwijane w nagłówku (<details> w .t-header): Escape zamyka otwarte i oddaje fokus jego
+ * przyciskowi, a kliknięcie obok zamyka. Otwarte jest najwyżej jedno dzięki wspólnemu name="t-header".
  */
 (() => {
 	const KEYS = {
@@ -72,6 +80,14 @@
 			for (const btn of sw.querySelectorAll('[data-tacit-theme]')) {
 				btn.setAttribute('aria-pressed', String(btn.dataset.tacitTheme === pref));
 			}
+			const cycle = sw.querySelector('[data-tacit-theme-cycle]');
+			if (cycle) {
+				const group = sw.querySelector('[role="group"]')?.getAttribute('aria-label') ?? '';
+				const label = sw.querySelector(`[data-tacit-theme="${pref}"]`)?.textContent.trim() ?? pref;
+				cycle.dataset.current = pref;
+				cycle.setAttribute('aria-label', group ? `${group}: ${label}` : label);
+				cycle.title = cycle.getAttribute('aria-label');
+			}
 		}
 	}
 
@@ -80,10 +96,31 @@
 
 	// Delegacja na document: działa też dla przełącznika dorenderowanego później (enhanced navigation).
 	document.addEventListener('click', (event) => {
+		const cycle = event.target.closest?.('[data-tacit-theme-cycle]');
 		const btn = event.target.closest?.('[data-tacit-theme]');
-		if (!btn || !VALID.includes(btn.dataset.tacitTheme)) return;
-		write(btn.dataset.tacitTheme);
-		apply(btn.dataset.tacitTheme);
+		const pref = cycle ? VALID[(VALID.indexOf(read()) + 1) % VALID.length] : btn?.dataset.tacitTheme;
+		if (!VALID.includes(pref)) return;
+		write(pref);
+		apply(pref);
+	});
+
+	// Rozwijane w nagłówku: kliknięcie poza otwartym je zamyka.
+	document.addEventListener('click', (event) => {
+		for (const details of document.querySelectorAll('.t-header details[open]')) {
+			if (!details.contains(event.target)) details.open = false;
+		}
+	});
+
+	// Escape zamyka najgłębsze otwarte rozwijane i wraca fokusem na jego przycisk, jeśli ten jest widoczny
+	// (menu nagłówka od 36em nie ma przycisku).
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape') return;
+		const open = [...document.querySelectorAll('.t-header details[open]')];
+		const details = open.findLast((d) => d.contains(document.activeElement)) ?? open.at(-1);
+		if (!details) return;
+		details.open = false;
+		const summary = details.querySelector(':scope > summary');
+		if (summary?.checkVisibility?.() ?? true) summary?.focus();
 	});
 
 	// Zmiana w innej karcie tej samej domeny (np. w otwartej dokumentacji).

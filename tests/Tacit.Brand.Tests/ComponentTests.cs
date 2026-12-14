@@ -180,7 +180,7 @@ public sealed class HeaderTests : BunitContext
 		Assert.Equal("Tacit backoffice", System.Text.RegularExpressions.Regex.Replace(brand.TextContent, @"\s+", " ").Trim());
 		Assert.Equal("Główna", cut.Find("nav.t-nav").GetAttribute("aria-label"));
 		Assert.Equal("Katalog", cut.Find(".t-nav a[aria-current=page]").TextContent);
-		Assert.NotNull(cut.Find(".t-header__end > [data-tacit-theme-switch] ~ #end"));
+		Assert.NotNull(cut.Find(".t-header__end > #end ~ [data-tacit-theme-switch]"));
 	}
 
 	[Fact]
@@ -189,26 +189,26 @@ public sealed class HeaderTests : BunitContext
 		var cut = Render<TacitHeader>(p => p.AddChildContent("<span id=\"end\">koniec</span>"));
 
 		var menu = cut.Find("header > .t-header__inner > details.t-header__menu");
+		Assert.Equal("t-header", menu.GetAttribute("name"));
 		var button = menu.QuerySelector(":scope > summary.t-header__menu-button")!;
 		Assert.Equal("Menu", button.QuerySelector(".t-visually-hidden")!.TextContent);
 		Assert.Equal("true", button.QuerySelector("svg")!.GetAttribute("aria-hidden"));
-		Assert.Empty(button.QuerySelectorAll(".t-avatar"));
-		Assert.NotNull(menu.QuerySelector(":scope > .t-header__end > [data-tacit-theme-switch] ~ #end"));
+		Assert.NotNull(menu.QuerySelector(":scope > .t-header__end > #end ~ [data-tacit-theme-switch]"));
 		Assert.Single(cut.FindAll("#end"));
 		Assert.False(menu.HasAttribute("open"));
+		Assert.Empty(cut.FindAll(".t-header__account"));
 	}
 
 	[Fact]
-	public void Signed_in_menu_button_shows_initials_and_keeps_its_name()
+	public void Account_stays_in_the_bar_after_the_menu_so_focus_order_matches_the_screen()
 	{
-		var cut = Render<TacitHeader>(p => p.Add(h => h.AccountName, "Anna Nowak").Add(h => h.MenuLabel, "Menu konta"));
+		var cut = Render<TacitHeader>(p => p
+			.AddChildContent("<span id=\"language\"></span>")
+			.Add(h => h.Account, b => b.AddMarkupContent(0, "<span id=\"account\"></span>")));
 
-		var button = cut.Find("summary.t-header__menu-button");
-		var avatar = button.QuerySelector(".t-avatar")!;
-		Assert.Equal("AN", avatar.TextContent);
-		Assert.Equal("true", avatar.GetAttribute("aria-hidden"));
-		Assert.Empty(button.QuerySelectorAll("svg"));
-		Assert.Equal("Menu konta", button.QuerySelector(".t-visually-hidden")!.TextContent);
+		var account = cut.Find("header > .t-header__inner > details.t-header__menu + .t-header__account");
+		Assert.NotNull(account.QuerySelector(":scope > #account"));
+		Assert.Empty(cut.FindAll(".t-header__menu #account"));
 	}
 
 	[Theory]
@@ -262,18 +262,43 @@ public sealed class HeaderTests : BunitContext
 	}
 
 	[Fact]
-	public void Logout_button_posts_a_form_and_looks_like_the_account_link()
+	public void Account_menu_shows_who_is_signed_in_and_logs_out_with_a_post_form()
 	{
-		var cut = Render<TacitLogoutButton>(p => p.Add(l => l.Action, "/konto/wyloguj"));
+		var cut = Render<TacitAccountMenu>(p => p
+			.Add(a => a.Name, "Anna Nowak")
+			.Add(a => a.Email, "anna.nowak@example.com")
+			.Add(a => a.AccountHref, "konto")
+			.Add(a => a.LogoutAction, "/konto/wyloguj"));
 
-		var form = cut.Find("form.t-header__logout");
+		var menu = cut.Find("details.t-header__pop.t-account-menu");
+		Assert.Equal("t-header", menu.GetAttribute("name"));
+		var button = menu.QuerySelector(":scope > summary.t-header__action")!;
+		Assert.Equal("AN", button.QuerySelector(".t-avatar.t-avatar--sm")!.TextContent);
+		Assert.Equal("Anna Nowak", button.QuerySelector(".t-header__action-label")!.TextContent);
+
+		var panel = menu.QuerySelector(".t-header__pop-panel")!;
+		Assert.Equal("group", panel.GetAttribute("role"));
+		Assert.Equal("Konto", panel.GetAttribute("aria-label"));
+		Assert.Equal("anna.nowak@example.com", panel.QuerySelector(".t-account-menu__email")!.TextContent);
+		Assert.Equal("konto", panel.QuerySelector(".t-header__list a")!.GetAttribute("href"));
+
+		var form = panel.QuerySelector("form.t-header__logout")!;
 		Assert.Equal("post", form.GetAttribute("method"));
 		Assert.Equal("/konto/wyloguj", form.GetAttribute("action"));
 		Assert.False(form.HasAttribute("data-enhance"));
-		var button = form.QuerySelector("button")!;
-		Assert.Equal("submit", button.GetAttribute("type"));
-		Assert.Equal("t-btn t-btn--sm t-header__action", button.ClassName);
-		Assert.Equal("Wyloguj się", button.QuerySelector(".t-header__action-label")!.TextContent);
+		Assert.Equal("Wyloguj się", form.QuerySelector("button[type=submit]")!.TextContent);
+	}
+
+	[Fact]
+	public void Account_menu_without_name_email_and_account_page_keeps_a_label_and_logout()
+	{
+		var cut = Render<TacitAccountMenu>(p => p.Add(a => a.Name, " ").Add(a => a.LogoutAction, "wyloguj"));
+
+		Assert.Empty(cut.FindAll(".t-avatar"));
+		Assert.Equal("Konto", cut.Find("summary .t-header__action-label").TextContent);
+		Assert.Empty(cut.FindAll(".t-account-menu__email"));
+		Assert.Empty(cut.FindAll(".t-header__list a"));
+		Assert.Single(cut.FindAll("form.t-header__logout"));
 	}
 
 	[Fact]
@@ -287,19 +312,51 @@ public sealed class HeaderTests : BunitContext
 	}
 
 	[Fact]
+	public void Theme_switch_has_one_cycling_button_for_the_bar_and_three_named_buttons_for_the_menu()
+	{
+		var cut = Render<ThemeSwitch>(p => p.Add(t => t.GroupLabel, "Theme").Add(t => t.Dark, "Dark"));
+
+		var root = cut.Find("[data-tacit-theme-switch]");
+		Assert.True(root.HasAttribute("hidden"));
+		var cycle = root.QuerySelector(":scope > button.t-theme-switch__cycle[data-tacit-theme-cycle]")!;
+		Assert.Equal("Theme", cycle.GetAttribute("aria-label"));
+		Assert.Equal(["light", "dark", "system"], cycle.QuerySelectorAll("svg[aria-hidden=true]").Select(s => s.GetAttribute("data-for")!));
+		Assert.Null(cycle.GetAttribute("data-tacit-theme"));
+
+		var group = root.QuerySelector(":scope > .t-segmented[role=group]")!;
+		Assert.Equal("Theme", group.GetAttribute("aria-label"));
+		Assert.Equal(["light", "dark", "system"], group.QuerySelectorAll("button[aria-pressed=false]").Select(b => b.GetAttribute("data-tacit-theme")!));
+		Assert.Equal("Dark", group.QuerySelector("[data-tacit-theme=dark] .t-theme-switch__label")!.TextContent);
+	}
+
+	[Fact]
 	public void Language_switch_names_each_language_in_itself_and_marks_current()
 	{
 		var cut = Render<TacitLanguageSwitch>(p => p
 			.Add(l => l.Items, [new TacitLanguage("pl", "/pl/"), new TacitLanguage("en", "/en/", "English")])
 			.Add(l => l.Current, "PL"));
 
-		Assert.Equal("Język", cut.Find("nav.t-segmented").GetAttribute("aria-label"));
+		var details = cut.Find("details.t-header__pop.t-language-switch");
+		Assert.Equal("t-header", details.GetAttribute("name"));
+		var button = details.QuerySelector(":scope > summary.t-header__pop-button")!;
+		Assert.Equal("Język: PL", System.Text.RegularExpressions.Regex.Replace(button.TextContent, @"\s+", " ").Trim());
+
+		Assert.Equal("Język", details.QuerySelector("nav.t-header__pop-panel")!.GetAttribute("aria-label"));
 		var links = cut.FindAll("a");
-		Assert.Equal(["PL", "English"], links.Select(a => a.TextContent));
+		Assert.Equal(["Polski", "English"], links.Select(a => a.TextContent));
 		Assert.Equal(["en", "en"], [links[1].GetAttribute("lang")!, links[1].GetAttribute("hreflang")!]);
 		Assert.Equal("page", links[0].GetAttribute("aria-current"));
 		Assert.False(links[1].HasAttribute("aria-current"));
 	}
+
+	[Theory]
+	[InlineData("de", null, "Deutsch")]
+	[InlineData("uk", null, "Українська")]
+	[InlineData("cs", null, "Čeština")]
+	[InlineData("pl", "polszczyzna", "polszczyzna")]
+	[InlineData("zz-nieznany", null, "ZZ-NIEZNANY")]
+	public void Language_name_is_its_own_native_name_unless_given(string code, string? text, string expected) =>
+		Assert.Equal(expected, TacitLanguageSwitch.NameOf(new TacitLanguage(code, "/", text)));
 
 	[Theory]
 	[InlineData("Anna Nowak", "Anna Nowak")]
