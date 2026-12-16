@@ -2,7 +2,7 @@
 
 Projekt wizualny marki jest w pliku Figma [**Tacit.Brand – Design System**](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System). To repozytorium jest jego odpowiednikiem w kodzie. Ten dokument mówi, co z Figmy jest już wdrożone, gdzie leży w repo i co jest dopiero propozycją.
 
-Stan: 2026-12-15.
+Stan: 2026-12-16.
 
 ## Zasady
 
@@ -35,6 +35,7 @@ Linki prowadzą do strony w pliku Figma. Ścieżki `.razor` są względem `src/T
 | [TacitChips](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=88-2) | TacitChip (State) | `TacitChips.razor`, `.t-chips`, `.t-chip` | wdrożone | TacitChip | |
 | [TacitCard](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=96-2) | TacitCard (State), siatka `.t-grid`, TacitPanel | `TacitCard.razor`, `TacitPanel.razor`, `.t-card`, `.t-grid`, `.t-panel`, `.t-split` | wdrożone | TacitCard, TacitPanel | Treść TacitPanel to w Figmie slot `Content` (domyślnie lista `.t-facts`), w kodzie `ChildContent` |
 | [Akcent – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=107-2) | Smuga śladu: belka, stopka, hero, strona 404 (jasny/ciemny), zasady akcentu | `--tacit-header-streak` w `web/tacit-tokens.css`; `.t-header`, `.t-footer`, `.t-hero`, `.t-card` | wdrożone | — | Wdrożone w PR #24 i #26. Nazwa strony ma jeszcze dopisek „– propozycja” i warto ją zmienić, np. na „Akcent” |
+| [TacitHero](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=259-5) | TacitHero (Breakpoint: Desktop/Phone), przykłady: ciemny, krótki nagłówek, 860 px | `.t-hero`, `.t-eyebrow`, `.t-lead` w `web/tacit-site.css` | wdrożone | — | W kodzie to sama klasa CSS, bez komponentu Razor. Nagłówek to w Figmie dwie właściwości (`Title start` i `Title`), żeby kursor stał po ostatnim słowie; w kodzie jeden `<h1>` |
 | [TacitErrorPage](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=119-793) | TacitErrorPage, przykład 500 | `TacitErrorPage.razor`, `.t-hero--error` | wdrożone | TacitErrorPage | |
 | [Zakup – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=140-2) | TacitRadio, TacitChoice, TacitPrice, TacitCartLine, TacitOrderSummary, TacitSteps, TacitSteps/Item, Icon/Cart, TacitCartLink, ekrany „Koszyk” | — | propozycja | — | Brak komponentów i klas `.t-*` w repo |
 
