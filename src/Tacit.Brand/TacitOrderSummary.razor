@@ -1,0 +1,63 @@
+@*
+    Podsumowanie zamówienia: panel z wierszami (netto, VAT), kwotą do zapłaty, przyciskiem i uwagą. Kwoty
+    przychodzą policzone i sformatowane. Kwota do zapłaty jest regionem na żywo: po zmianie koszyka czytnik
+    ekranu ogłasza ją razem z etykietą. Dlatego renderuj komponent stale i zmieniaj tylko parametry.
+
+    <aside aria-label="Podsumowanie zamówienia">
+        <TacitOrderSummary Lines="@([new("Wartość netto", "2 190 zł"), new("VAT 23%", "503,70 zł")])" Total="2 693,70 zł"
+                           Note="Fakturę VAT wystawimy na dane z konta.">
+            <TacitButton Href="checkout" Variant="TacitButtonVariant.Primary" Block>Przejdź do płatności</TacitButton>
+        </TacitOrderSummary>
+    </aside>
+
+    Przycisk w treści to jedyny przycisk główny widoku.
+*@
+
+<TacitPanel @attributes="AdditionalAttributes" class="@Css.Join("t-order", Css.From(AdditionalAttributes))" Title="@Title" HeadingLevel="HeadingLevel">
+    @if (lines.Count > 0)
+    {
+        <dl class="t-order__lines">
+            @foreach (var line in lines)
+            {
+                <div><dt>@line.Text</dt><dd>@line.Amount</dd></div>
+            }
+        </dl>
+    }
+    <p class="t-order__total" aria-live="polite" aria-atomic="true">
+        <span class="t-order__label">@TotalLabel</span>@(" ")<span class="t-order__amount">@Total</span>
+    </p>
+    @ChildContent
+    @if (!string.IsNullOrEmpty(Note))
+    {
+        <p class="t-order__note">@Note</p>
+    }
+</TacitPanel>
+
+@code {
+    /// <summary>Tytuł panelu. Przekaż przetłumaczony (domyślnie po polsku).</summary>
+    [Parameter] public string Title { get; set; } = "Podsumowanie";
+
+    /// <summary>Poziom nagłówka tytułu (2–6).</summary>
+    [Parameter] public int HeadingLevel { get; set; } = 2;
+
+    /// <summary>Wiersze nad linią: wartość netto, VAT, rabat.</summary>
+    [Parameter] public IEnumerable<TacitOrderLine>? Lines { get; set; }
+
+    /// <summary>Etykieta kwoty do zapłaty. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string TotalLabel { get; set; } = "Do zapłaty";
+
+    /// <summary>Kwota do zapłaty, sformatowana w kulturze strony.</summary>
+    [Parameter, EditorRequired] public string Total { get; set; } = "";
+
+    /// <summary>Przycisk główny, zwykle <see cref="TacitButton"/> z <c>Block</c>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Uwaga pod przyciskiem: faktura, operator płatności.</summary>
+    [Parameter] public string? Note { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<TacitOrderLine> lines = [];
+
+    protected override void OnParametersSet() => lines = Lines?.ToList() ?? [];
+}

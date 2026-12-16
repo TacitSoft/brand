@@ -3,7 +3,7 @@
 Marka Tacit dla serwisu Blazor: tokeny `--tacit-*`, fonty, style komponentów `.t-*`, skrypt motywu, `<ThemeSwitch />` i wspólne komponenty stron modułów. Źródło: repo `TacitSoft/brand`, katalog `web/` (ADR-C-0026). Komponenty dla stron modułów wynikają z ADR-C-0031 pkt 9: strony z kilku bibliotek mają wyglądać jak jedna aplikacja.
 
 ```xml
-<PackageReference Include="Tacit.Brand" Version="0.5.*" />
+<PackageReference Include="Tacit.Brand" Version="0.9.*" />
 ```
 
 ```razor
@@ -52,9 +52,16 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitLanguageSwitch>` | `.t-header__pop`, `.t-language-switch` | Wybór języka: przycisk „🌐 PL ▾” z listą pełnych nazw, z `lang`, `hreflang` i `aria-current` |
 | `<TacitAccountMenu>` | `.t-header__pop`, `.t-account-menu` | Menu zalogowanego: inicjały i nazwa rozwijają kartę z e-mailem, „Moje konto” i wylogowaniem (POST z antiforgery) |
 | `<TacitAccountLink>` | `.t-header__action` | Link konta w nagłówku („Zaloguj się”), z etykietą zastępczą „Konto” |
+| `<TacitCartLink>` | `.t-header__cart`, `.t-header__count` | Koszyk w nagłówku z liczbą pozycji, w slocie `Account` przed kontem |
 | `<TacitAvatar>` | `.t-avatar` | Kółko z inicjałami (ozdoba, `aria-hidden`) |
 | `<TacitSkipLink>` | `.t-skip-link` | „Przejdź do treści” z bieżącą ścieżką (działa przy `<base href="/">`) |
 | `<TacitFooter>` | `.t-footer` | Stopka: tekst i linki |
+| `<TacitRadio>` | `.t-field--check`, `.t-check` | Przycisk opcji z opisem, w grupie `<fieldset class="t-fieldset">` |
+| `<TacitChoice>` | `.t-choice`, `.t-choices` | Kafelek wyboru wersji (Radio) albo dodatku (Check) z ceną, zawartością i powodem niedostępności |
+| `<TacitPrice>` | `.t-price` | Cena z okresem, kwotą brutto i rabatem |
+| `<TacitCartLine>` | `.t-cart`, `.t-cart__line` | Pozycja koszyka albo dodatek pod nią, z „Usuń” |
+| `<TacitOrderSummary>` | `.t-order` | Podsumowanie zamówienia: wiersze, kwota do zapłaty, przycisk, uwaga |
+| `<TacitSteps>` | `.t-steps` | Kroki zamówienia; na telefonie „Krok 2 z 4” z paskiem postępu |
 
 ### Szkielet strony
 
@@ -152,7 +159,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 Gdy tabela ma sortowanie, stronicowanie albo wirtualizację, użyj `QuickGrid` z pakietu `Microsoft.AspNetCore.Components.QuickGrid` z motywem `tacit`, a do stronicowania `TacitPaginator` z paczki `Tacit.Brand.QuickGrid` (net11.0; ciągnie za sobą `Tacit.Brand` i QuickGrid):
 
 ```xml
-<PackageReference Include="Tacit.Brand.QuickGrid" Version="0.5.*" />
+<PackageReference Include="Tacit.Brand.QuickGrid" Version="0.9.*" />
 ```
 
 ```razor
@@ -349,6 +356,47 @@ Pozycje menu modułów daje `<ModuleNavigation>` z Tacit.Modulus.Blazor (ADR-C-0
 ```
 
 Poniżej 64em lista jest zwinięta pod przyciskiem `SummaryLabel` (domyślnie „Menu”; przekaż tłumaczenie), żeby długie menu nie spychało treści strony na telefonie. Przycisk ma inny tekst niż `Label`, bo nazwę obszaru czytnik ekranu ogłasza już z landmarku. Po przejściu na inną stronę menu się zwija, także w trybie interaktywnym. Od 64em przycisku nie ma, a lista stoi obok treści rozwinięta (CSS `::details-content`). Przeglądarka bez `::details-content` pokazuje przycisk także na desktopie, więc menu nadal da się otworzyć. Działa bez JS, także w statycznym SSR.
+
+### Zakup
+
+```razor
+<TacitSteps Items="@(["Koszyk", "Logowanie", "Płatność", "Gotowe"])" Current="1" />
+
+<div class="t-split">
+    <div class="t-stack">
+        <fieldset class="t-fieldset">
+            <legend>Wersja</legend>
+            <div class="t-choices">
+                <TacitChoice Name="edition" Value="client" Title="Klient" Price="690 zł" Period="netto" @bind-Selected="edition" />
+                <TacitChoice Name="edition" Value="server" Title="Serwer" Price="1 290 zł" Period="netto" @bind-Selected="edition" />
+            </div>
+        </fieldset>
+        <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Price="390 zł" Period="netto"
+                     DisabledReason="@(edition == "client" ? "Wymaga wersji Serwer." : null)" @bind-Checked="openApi" />
+
+        <h2>Pozycje</h2>
+        <ul class="t-cart">
+            <TacitCartLine Name="Tacit.Nuntius – Serwer" Description="Licencja wieczysta · 1 stanowisko" OnRemove="Remove">
+                <TacitPrice Amount="1 290 zł" Period="netto, jednorazowo" Gross="1 586,70 zł brutto (VAT 23%)" Small />
+            </TacitCartLine>
+        </ul>
+    </div>
+    <aside aria-label="Podsumowanie zamówienia">
+        <TacitOrderSummary Lines="@([new("Wartość netto", "1 290 zł"), new("VAT 23%", "296,70 zł")])" Total="1 586,70 zł">
+            <TacitButton Href="checkout" Variant="TacitButtonVariant.Primary" Block>Przejdź do płatności</TacitButton>
+        </TacitOrderSummary>
+    </aside>
+</div>
+```
+
+- **Kwoty to gotowe teksty.** Komponenty niczego nie liczą i nie zaokrąglają: aplikacja formatuje kwotę w kulturze strony.
+- **Grupa opcji to `<fieldset class="t-fieldset">` z `<legend>`**, dla `TacitRadio` i dla `TacitChoice`. Wszystkie opcje grupy mają to samo `Name`. `.t-choices--columns` układa kafelki obok siebie, gdy jest miejsce.
+- **`TacitChoice` wyłącza się tylko przez `DisabledReason`**, bo sam wyszarzony kafelek nie mówi, co zrobić, żeby był dostępny. Wyłączona kontrolka nie trafia do formularza, ale `Checked` zostaje: odznacz dodatek razem ze zmianą wersji. Nie wstawiaj do kafelka linków, bo leżałyby pod klikalną nakładką.
+- **`TacitCartLine`** to `<li>`, więc stoi w `<ul class="t-cart">`. W trybie interaktywnym podaj `OnRemove`, a w statycznym SSR `RemoveName` i `RemoveValue` w `<form method="post">`. Bez nich przycisku nie ma. Dodatek ma `Level="TacitCartLineLevel.AddOn"`. Usunięcie wersji razem z dodatkami to zadanie strony.
+- **`TacitOrderSummary`** ogłasza nową kwotę do zapłaty (`aria-live`), więc renderuj go stale i zmieniaj parametry.
+- **`TacitSteps`** ma `Current` liczony od 1; kroki nie są linkami.
+- **`TacitCartLink`** stoi w slocie `Account` przed kontem. Nazwa linku to „Koszyk, 3 pozycje”, a pusty koszyk to „Koszyk”. Liczba mnoga zależy od języka, więc w aplikacji wielojęzycznej podaj `CountText` (i `Text`).
+- Wzór: strony `/product` (interaktywna) i `/cart` (statyczny SSR) w `samples/Tacit.Brand.Sample`.
 
 ## Hex tylko w tokenach
 

@@ -8,6 +8,7 @@
     <TacitHeader BrandTag="sample" Links="links">
         <ChildContent><TacitLanguageSwitch Items="languages" Current="pl" /></ChildContent>
         <Account>
+            <TacitCartLink Href="cart" Count="3" />
             <TacitAccountMenu Name="Anna Nowak" Email="anna.nowak@example.com" AccountHref="clients" LogoutAction="logout" />
         </Account>
     </TacitHeader>
@@ -29,6 +30,7 @@
     [
         new("Komponenty", "", NavLinkMatch.All),
         new("Backoffice", "clients"),
+        new("Zakup", "product"),
     ];
 
     // Sample ma jeden język; linki pokazują tylko wygląd listy. Nazwy daje CultureInfo („Polski”, „English”…).

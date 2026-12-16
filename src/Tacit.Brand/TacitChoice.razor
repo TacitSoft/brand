@@ -1,0 +1,137 @@
+@*
+    Kafelek opcji .t-choice: wybór jednej wersji (Type=Radio) albo dodatek (Type=Check), z opisem, zawartością
+    i ceną. Klikalny jest cały kafelek, ale nazwą kontrolki jest sam tytuł; opis, powód i cenę czytnik ekranu
+    dostaje przez aria-describedby. Zaznaczenie pokazuje CSS (:has(:checked)), więc działa też w statycznym SSR.
+
+    <fieldset class="t-fieldset">
+        <legend>Wersja</legend>
+        <div class="t-choices">
+            <TacitChoice Name="edition" Value="client" Title="Klient" Price="690 zł" Period="netto" @bind-Selected="edition" />
+            <TacitChoice Name="edition" Value="all" Title="Całość" Price="1 690 zł" Period="netto" Saving="Taniej o 290 zł"
+                         Includes="@(["Klient", "Serwer"])" @bind-Selected="edition" />
+        </div>
+    </fieldset>
+
+    <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Price="390 zł" Period="netto"
+                 DisabledReason="@(edition == "client" ? "Wymaga wersji Serwer albo Całość." : null)" @bind-Checked="openApi" />
+
+    Kafelek wyłącza się tylko przez DisabledReason: sam wyszarzony nie mówi, co zrobić, żeby był dostępny.
+    Wyłączona kontrolka nie trafia do formularza, ale Checked i Selected zostają: odznacz je razem ze zmianą wersji.
+    Nie wstawiaj do kafelka linków: leżałyby pod klikalną nakładką.
+*@
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-choice", Css.From(AdditionalAttributes))">
+    @if (Type == TacitChoiceType.Radio)
+    {
+        <input type="radio" class="t-choice__input" id="@inputId" name="@Name" value="@Value" checked="@(Selected == Value)"
+               disabled="@IsDisabled" aria-describedby="@describedBy" @onchange="() => SelectedChanged.InvokeAsync(Value)" />
+    }
+    else
+    {
+        <input type="checkbox" class="t-choice__input" id="@inputId" name="@Name" value="@(Value ?? "true")" checked="@Checked"
+               disabled="@IsDisabled" aria-describedby="@describedBy" @onchange="OnCheckedChange" />
+    }
+    <div class="t-choice__body">
+        <label class="t-choice__title" for="@inputId">@Title</label>
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <p class="t-choice__text" id="@TextId">@Description</p>
+        }
+        <TacitTags Items="Includes" Label="@IncludesLabel" />
+        @if (IsDisabled)
+        {
+            <p class="t-choice__reason" id="@ReasonId">@DisabledReason</p>
+        }
+    </div>
+    @if (HasPrice)
+    {
+        <div class="t-choice__price" id="@PriceId">
+            @if (!string.IsNullOrEmpty(Price))
+            {
+                <span class="t-choice__amount">@Price</span>
+            }
+            @if (!string.IsNullOrEmpty(Period))
+            {
+                <span class="t-choice__period">@Period</span>
+            }
+            @if (!string.IsNullOrEmpty(Saving))
+            {
+                <TacitBadge Tone="TacitBadgeTone.Success">@Saving</TacitBadge>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public TacitChoiceType Type { get; set; }
+
+    /// <summary>Nazwa pola w formularzu. Kafelki Radio jednej grupy mają tę samą.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Wartość opcji. Przy Radio wymagana, przy Check domyślnie „true”.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>Tytuł kafelka i nazwa kontrolki dla czytnika ekranu.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public string? Description { get; set; }
+
+    /// <summary>Co zawiera opcja, np. paczki NuGet wersji. Lista tagów pod opisem.</summary>
+    [Parameter] public IEnumerable<string>? Includes { get; set; }
+
+    /// <summary>Nazwa listy <see cref="Includes"/> dla czytnika ekranu. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string IncludesLabel { get; set; } = "Zawiera";
+
+    /// <summary>Kwota sformatowana w kulturze strony, np. „1 290 zł”.</summary>
+    [Parameter] public string? Price { get; set; }
+
+    /// <summary>Dopisek pod kwotą: „netto”, „netto / rok”.</summary>
+    [Parameter] public string? Period { get; set; }
+
+    /// <summary>Oszczędność względem zakupu osobno („Taniej o 290 zł”), jako odznaka pod ceną.</summary>
+    [Parameter] public string? Saving { get; set; }
+
+    /// <summary>Powód, dla którego opcji nie można wybrać („Wymaga wersji Serwer albo Całość.”). Podany wyłącza kafelek.</summary>
+    [Parameter] public string? DisabledReason { get; set; }
+
+    /// <summary>Radio: wartość wybrana w grupie. Kafelek jest zaznaczony, gdy równa się <see cref="Value"/>.</summary>
+    [Parameter] public string? Selected { get; set; }
+
+    [Parameter] public EventCallback<string?> SelectedChanged { get; set; }
+
+    /// <summary>Check: czy dodatek jest zaznaczony.</summary>
+    [Parameter] public bool Checked { get; set; }
+
+    [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+
+    /// <summary>Identyfikator kontrolki. Domyślnie z <see cref="Name"/> i <see cref="Value"/> (np. „edition-client”).</summary>
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string inputId = "";
+    private string? describedBy;
+
+    private bool IsDisabled => !string.IsNullOrWhiteSpace(DisabledReason);
+    private bool HasPrice => !string.IsNullOrEmpty(Price) || !string.IsNullOrEmpty(Period) || !string.IsNullOrEmpty(Saving);
+    private string TextId => inputId + "-text";
+    private string ReasonId => inputId + "-reason";
+    private string PriceId => inputId + "-price";
+
+    protected override void OnParametersSet()
+    {
+        if (Type == TacitChoiceType.Radio && string.IsNullOrEmpty(Value))
+        {
+            throw new InvalidOperationException($"{nameof(TacitChoice)} typu {nameof(TacitChoiceType.Radio)} wymaga parametru {nameof(Value)}.");
+        }
+
+        inputId = Id ?? Css.Id(Name, Value);
+        var ids = Css.Join(
+            string.IsNullOrEmpty(Description) ? null : TextId,
+            IsDisabled ? ReasonId : null,
+            HasPrice ? PriceId : null);
+        describedBy = ids.Length > 0 ? ids : null;
+    }
+
+    private Task OnCheckedChange(ChangeEventArgs e) => CheckedChanged.InvokeAsync(e.Value is true);
+}

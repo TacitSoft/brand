@@ -1,0 +1,72 @@
+@*
+    Kroki zamówienia .t-steps: lista <ol>, bieżący krok ma aria-current="step", a zrobiony ukryty dopisek
+    „(zrobione)”, bo ptaszek to nie tekst. Kroki nie są linkami.
+
+    <TacitSteps Items="@(["Koszyk", "Logowanie", "Płatność", "Gotowe"])" Current="2" />
+
+    Poniżej 36em widać tylko „Krok 2 z 4: Logowanie” i pasek postępu z odcinkami. Pasek to ta sama lista,
+    a tekst nad nią ma aria-hidden, więc czytnik ekranu dostaje na każdej szerokości to samo i tylko raz.
+*@
+
+@if (items.Count > 0)
+{
+    <div @attributes="AdditionalAttributes" class="@Css.Join("t-steps", Css.From(AdditionalAttributes))">
+        <p class="t-steps__compact" aria-hidden="true">@CompactText(Current, items.Count, items[Current - 1])</p>
+        <ol class="t-steps__list" aria-label="@Label">
+            @for (var i = 0; i < items.Count; i++)
+            {
+                var number = i + 1;
+                var done = number < Current;
+                <li class="@Css.Join("t-steps__item", done ? "t-steps__item--done" : null)" aria-current="@(number == Current ? "step" : null)">
+                    <span class="t-steps__number" aria-hidden="true">
+                        @if (done)
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>
+                        }
+                        else
+                        {
+                            @number
+                        }
+                    </span>
+                    <span class="t-steps__label">
+                        @items[i]
+                        @if (done)
+                        {
+                            <span class="t-visually-hidden">@(" ")@DoneText</span>
+                        }
+                    </span>
+                </li>
+            }
+        </ol>
+    </div>
+}
+
+@code {
+    /// <summary>Nazwy kroków w kolejności.</summary>
+    [Parameter, EditorRequired] public IEnumerable<string>? Items { get; set; }
+
+    /// <summary>Numer bieżącego kroku, od 1. Wcześniejsze są zrobione.</summary>
+    [Parameter, EditorRequired] public int Current { get; set; } = 1;
+
+    /// <summary>Nazwa listy dla czytnika ekranu. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string Label { get; set; } = "Kroki zamówienia";
+
+    /// <summary>Ukryty dopisek zrobionego kroku. Przekaż przetłumaczony (domyślnie po polsku).</summary>
+    [Parameter] public string DoneText { get; set; } = "(zrobione)";
+
+    /// <summary>Tekst na telefonie z numeru kroku, liczby kroków i nazwy. Domyślnie „Krok 2 z 4: Logowanie”.</summary>
+    [Parameter] public Func<int, int, string, string> CompactText { get; set; } = (current, count, name) => $"Krok {current} z {count}: {name}";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private List<string> items = [];
+
+    protected override void OnParametersSet()
+    {
+        items = Items?.ToList() ?? [];
+        if (items.Count > 0 && (Current < 1 || Current > items.Count))
+        {
+            throw new ArgumentOutOfRangeException(nameof(Current), Current, $"Bieżący krok musi być od 1 do {items.Count}.");
+        }
+    }
+}

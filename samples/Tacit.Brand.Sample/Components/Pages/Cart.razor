@@ -1,0 +1,75 @@
+@page "/cart"
+@layout MainLayout
+
+@* Ekran „Koszyk” z Figmy (strona „Zakup”) w statycznym SSR: „Usuń” wysyła formularz z polem remove.
+   Koszyk na pokaz nie ma stanu na serwerze, więc usunięte pozycje wracają po odświeżeniu strony. *@
+
+<PageTitle>Koszyk · Tacit</PageTitle>
+
+<div class="t-stack" style="--tacit-stack-gap: var(--tacit-space-8)">
+    <h1>Koszyk</h1>
+    <TacitSteps Items="@(["Koszyk", "Logowanie", "Płatność", "Gotowe"])" Current="2" />
+
+    <div class="t-split">
+        <form method="post" @formname="cart" @onsubmit="() => { }" data-enhance class="t-stack" style="--tacit-stack-gap: var(--tacit-space-6)">
+            <AntiforgeryToken />
+            <fieldset class="t-fieldset">
+                <legend>Tacit.Pretiorum – wariant</legend>
+                <div class="t-choices t-choices--columns">
+                    <TacitChoice Name="variant" Value="perpetual" Title="Licencja wieczysta" Description="Wersje 1.x na zawsze, aktualizacje przez 12 miesięcy."
+                                 Price="1 200 zł" Period="netto, jednorazowo" Selected="@(Variant ?? "yearly")" />
+                    <TacitChoice Name="variant" Value="yearly" Title="Subskrypcja roczna" Description="Każda nowa wersja przez cały okres. Odnawiana co rok, można wyłączyć."
+                                 Price="990 zł" Period="netto / rok" Selected="@(Variant ?? "yearly")" />
+                </div>
+            </fieldset>
+
+            <section aria-labelledby="cart-lines">
+                <h2 id="cart-lines">Pozycje (@lines.Count)</h2>
+                <div role="status">
+                    @if (Remove is not null)
+                    {
+                        <p class="t-small t-muted">Pozycja została usunięta z koszyka.</p>
+                    }
+                </div>
+                <ul class="t-cart">
+                    @foreach (var line in lines)
+                    {
+                        <TacitCartLine @key="line.Id" Name="@line.Name" Description="@line.Description" Level="line.Level" RemoveName="Remove" RemoveValue="@line.Id">
+                            <TacitPrice Amount="@line.Amount" Period="@line.Period" Gross="@line.Gross" Before="@line.Before" Discount="@line.Discount" Small />
+                        </TacitCartLine>
+                    }
+                </ul>
+            </section>
+        </form>
+
+        <aside aria-label="Podsumowanie zamówienia">
+            <TacitOrderSummary Lines="@([new("Wartość netto", Product.Money(Net)), new("VAT 23%", Product.Money(Net * 0.23m))])" Total="@Product.Money(Net * 1.23m)"
+                               Note="Fakturę VAT wystawimy na dane z konta. Płatność obsługuje operator płatności.">
+                <TacitButton Href="cart" Variant="TacitButtonVariant.Primary" Block>Przejdź do płatności</TacitButton>
+            </TacitOrderSummary>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private sealed record Line(string Id, string Name, string Description, decimal Net, string Amount, string Period, string Gross,
+        TacitCartLineLevel Level = TacitCartLineLevel.Item, string? Before = null, string? Discount = null);
+
+    private static readonly Line[] all =
+    [
+        new("nuntius", "Tacit.Nuntius – Serwer", "Licencja wieczysta · wersje 1.x · 1 stanowisko", 1290, "1 290 zł", "netto, jednorazowo", "1 586,70 zł brutto (VAT 23%)"),
+        new("nuntius-openapi", "Generowanie OpenAPI", "Dodatek do wersji Serwer", 390, "390 zł", "netto, jednorazowo", "479,70 zł brutto (VAT 23%)", TacitCartLineLevel.AddOn),
+        new("pretiorum", "Tacit.Pretiorum", "Subskrypcja roczna · każda nowa wersja · odnawiana co rok", 990, "990 zł", "netto / rok", "1 217,70 zł brutto (VAT 23%)", Before: "1 240 zł", Discount: "−20%"),
+    ];
+
+    [SupplyParameterFromForm(FormName = "cart")] private string? Remove { get; set; }
+    [SupplyParameterFromForm(FormName = "cart", Name = "variant")] private string? Variant { get; set; }
+
+    private List<Line> lines = [];
+
+    private decimal Net => lines.Sum(l => l.Net);
+
+    // Usunięcie wersji usuwa też jej dodatki (identyfikator dodatku zaczyna się od identyfikatora wersji).
+    protected override void OnParametersSet() =>
+        lines = all.Where(l => Remove is null || (l.Id != Remove && !l.Id.StartsWith(Remove + "-", StringComparison.Ordinal))).ToList();
+}

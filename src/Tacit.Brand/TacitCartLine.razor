@@ -1,0 +1,93 @@
+@*
+    Pozycja koszyka: <li> w liście <ul class="t-cart">. Nazwa jest nagłówkiem, a „Usuń” ma ukryty dopisek nazwy,
+    żeby przyciski różniły się na liście czytnika ekranu (WCAG 2.4.4). Level=AddOn to dodatek pod swoją wersją:
+    wcięty i z nagłówkiem o poziom niższym.
+
+    <ul class="t-cart">
+        <TacitCartLine Name="Tacit.Nuntius – Serwer" Description="Licencja wieczysta · wersje 1.x" OnRemove="() => Remove(id)">
+            <TacitPrice Amount="1 290 zł" Period="netto, jednorazowo" Small />
+        </TacitCartLine>
+    </ul>
+
+    W statycznym SSR listę otacza <form method="post">, a zamiast OnRemove podaje się RemoveName i RemoveValue:
+    „Usuń” wysyła wtedy ten formularz. Bez OnRemove i RemoveName przycisku nie ma (np. potwierdzenie zamówienia).
+
+    Usunięcie wersji usuwa też jej dodatki. Uprzedza o tym strona, zanim usunie pozycje.
+*@
+
+@using Microsoft.AspNetCore.Components.Rendering
+
+<li @attributes="AdditionalAttributes" class="@Css.Join("t-cart__line", Level == TacitCartLineLevel.AddOn ? "t-cart__line--addon" : null, Css.From(AdditionalAttributes))">
+    <div class="t-cart__item">
+        @Heading
+        @if (!string.IsNullOrEmpty(Description))
+        {
+            <p class="t-cart__text">@Description</p>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="t-cart__price">@ChildContent</div>
+    }
+    @if (OnRemove.HasDelegate)
+    {
+        <TacitButton class="t-cart__remove" Variant="TacitButtonVariant.Ghost" Small @onclick="OnRemove">@RemoveContent</TacitButton>
+    }
+    else if (RemoveName is not null)
+    {
+        <TacitButton class="t-cart__remove" Variant="TacitButtonVariant.Ghost" Small Type="submit" name="@RemoveName" value="@RemoveValue">@RemoveContent</TacitButton>
+    }
+</li>
+
+@code {
+    /// <summary>Nazwa pozycji, np. wersja biblioteki albo dodatek.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Specyfikacja pod nazwą: rodzaj licencji, wersje, liczba stanowisk.</summary>
+    [Parameter] public string? Description { get; set; }
+
+    [Parameter] public TacitCartLineLevel Level { get; set; }
+
+    /// <summary>
+    /// Poziom nagłówka nazwy (2–6). Domyślnie 3 dla wersji i 4 dla dodatku, czyli pod nagłówkiem h2 nad listą.
+    /// </summary>
+    [Parameter] public int? HeadingLevel { get; set; }
+
+    /// <summary>Cena pozycji, zwykle <see cref="TacitPrice"/> z <c>Small</c>.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Usunięcie pozycji w trybie interaktywnym.</summary>
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    /// <summary>Nazwa pola formularza, które wysyła „Usuń” w statycznym SSR. Pomijana przy <see cref="OnRemove"/>.</summary>
+    [Parameter] public string? RemoveName { get; set; }
+
+    /// <summary>Wartość pola <see cref="RemoveName"/>, zwykle identyfikator pozycji.</summary>
+    [Parameter] public string? RemoveValue { get; set; }
+
+    /// <summary>Tekst przycisku. Przekaż przetłumaczony (domyślnie po polsku).</summary>
+    [Parameter] public string RemoveText { get; set; } = "Usuń";
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private int headingLevel;
+
+    private RenderFragment RemoveContent => @<text>@RemoveText<span class="t-visually-hidden">@(" ")@Name</span></text>;
+
+    protected override void OnParametersSet()
+    {
+        headingLevel = HeadingLevel ?? (Level == TacitCartLineLevel.AddOn ? 4 : 3);
+        if (headingLevel is < 2 or > 6)
+        {
+            throw new ArgumentOutOfRangeException(nameof(HeadingLevel), HeadingLevel, "Poziom nagłówka pozycji koszyka musi być od 2 do 6.");
+        }
+    }
+
+    private void Heading(RenderTreeBuilder builder)
+    {
+        builder.OpenElement(0, "h" + headingLevel);
+        builder.AddAttribute(1, "class", "t-cart__name");
+        builder.AddContent(2, Name);
+        builder.CloseElement();
+    }
+}

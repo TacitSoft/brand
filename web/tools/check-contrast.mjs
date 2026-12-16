@@ -33,6 +33,9 @@ const pairs = [
 	['on-primary', 'primary', TEXT, 'przycisk główny'],
 	['on-primary', 'primary-hover', TEXT, 'przycisk główny po najechaniu'],
 	['on-primary-soft', 'primary-soft', TEXT, 'tag, odznaka, zaznaczony filtr'],
+	['fg', 'primary-soft', TEXT, 'tytuł i cena zaznaczonego kafelka'],
+	['fg-muted', 'primary-soft', TEXT, 'opis zaznaczonego kafelka'],
+	['on-primary-soft', 'surface', TEXT, 'tag w zaznaczonym kafelku'],
 	['accent-text', 'surface', TEXT, 'tekst akcentu na karcie'],
 	['accent-text', 'accent-soft', TEXT, 'odznaka „Nowość”'],
 	['success', 'surface', TEXT, 'tekst sukcesu'],
@@ -59,6 +62,8 @@ const pairs = [
 	['focus', 'bg', UI, 'pierścień fokusu na tle strony'],
 	['focus', 'surface', UI, 'pierścień fokusu na karcie'],
 	['primary', 'bg', UI, 'krawędź przycisku głównego'],
+	['primary', 'surface', UI, 'ramka zaznaczonego kafelka'],
+	['primary', 'primary-soft', UI, 'kontrolka w zaznaczonym kafelku'],
 	['danger', 'surface', UI, 'czerwona ramka błędnego pola'],
 ];
 
@@ -67,6 +72,7 @@ const headerPairs = [
 	['header-fg', 'header-bg', TEXT, 'nazwa i aktywny link w nagłówku'],
 	['header-muted', 'header-bg', TEXT, 'linki w nagłówku'],
 	['header-accent', 'header-bg', UI, 'znacznik aktywnej sekcji'],
+	['header-bg', 'header-accent', TEXT, 'liczba pozycji w koszyku'],
 	['focus', 'header-bg', UI, 'fokus w nagłówku'],
 	['on-primary', 'primary', TEXT, 'wybrany przycisk przełącznika w nagłówku'],
 	['primary', 'header-bg', UI, 'tło wybranego przycisku przełącznika na granacie'],
