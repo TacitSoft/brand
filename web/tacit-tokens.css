@@ -135,8 +135,8 @@
 	--tacit-color-selection: light-dark(var(--tacit-amber-100), var(--tacit-navy-600));
 
 	/* ── Typografia ── */
-	--tacit-font-display: "Tacit Display", "Iowan Old Style", Georgia, serif;
-	--tacit-font-sans: "Tacit Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+	--tacit-font-display: "Tacit Display", "Tacit Display Fallback", "Iowan Old Style", Georgia, serif;
+	--tacit-font-sans: "Tacit Sans", "Tacit Sans Fallback", "Segoe UI", system-ui, -apple-system, sans-serif;
 	--tacit-font-mono: "Tacit Mono", "Cascadia Code", ui-monospace, Consolas, monospace;
 
 	/* Skala w rem, żeby szanowała ustawienie rozmiaru tekstu w przeglądarce (WCAG 1.4.4). */
