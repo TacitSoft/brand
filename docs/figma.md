@@ -37,7 +37,7 @@ Linki prowadzą do strony w pliku Figma. Ścieżki `.razor` są względem `src/T
 | [Akcent – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=107-2) | Smuga śladu: belka, stopka, hero, strona 404 (jasny/ciemny), zasady akcentu | `--tacit-header-streak` w `web/tacit-tokens.css`; `.t-header`, `.t-footer`, `.t-hero`, `.t-card` | wdrożone | — | Wdrożone w PR #24 i #26. Nazwa strony ma jeszcze dopisek „– propozycja” i warto ją zmienić, np. na „Akcent” |
 | [TacitHero](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=259-5) | TacitHero (Breakpoint: Desktop/Phone), przykłady: ciemny, krótki nagłówek, 860 px | `.t-hero`, `.t-eyebrow`, `.t-lead` w `web/tacit-site.css` | wdrożone | — | W kodzie to sama klasa CSS, bez komponentu Razor. Nagłówek to w Figmie dwie właściwości (`Title start` i `Title`), żeby kursor stał po ostatnim słowie; w kodzie jeden `<h1>` |
 | [TacitErrorPage](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=119-793) | TacitErrorPage, przykład 500 | `TacitErrorPage.razor`, `.t-hero--error` | wdrożone | TacitErrorPage | |
-| [Zakup – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=140-2) | TacitRadio, TacitChoice, TacitPrice, TacitCartLine, TacitOrderSummary, TacitSteps, TacitSteps/Item, Icon/Cart, TacitCartLink, ekrany „Koszyk” | — | propozycja | — | Brak komponentów i klas `.t-*` w repo |
+| [Zakup – propozycja](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=140-2) | TacitRadio, TacitChoice, TacitPrice, TacitCartLine, TacitOrderSummary, TacitSteps, TacitSteps/Item, TacitSteps/Telefon, Icon/Cart, TacitCartLink, ekrany „Koszyk” i „Produkt” (komputer/telefon) | `TacitRadio.razor`, `TacitChoice.razor`, `TacitPrice.razor`, `TacitCartLine.razor`, `TacitOrderSummary.razor`, `TacitSteps.razor`, `TacitCartLink.razor`, `.t-fieldset`, `.t-choices`, `.t-choice`, `.t-price`, `.t-cart`, `.t-order`, `.t-steps`, `.t-header__cart`; ekrany: `/product` i `/cart` w `samples/Tacit.Brand.Sample` | wdrożone | TacitRadio, TacitChoice, TacitPrice, TacitCartLine, TacitOrderSummary, TacitSteps, TacitCartLink | Wdrożone w KAN-508. Odstępstwa: przycisk opcji i pole wyboru to kontrolki przeglądarki w kolorze `accent-color`, a nie rysunek z Figmy; „Usuń” w pozycji koszyka ma ukryty dopisek nazwy. Nazwa strony ma jeszcze dopisek „– propozycja” i warto ją zmienić na „Zakup” |
 
 ## Bez mapowania Code Connect
 
@@ -51,7 +51,8 @@ Te komponenty Figmy w kodzie renderuje inny komponent, więc osobny kod tylko by
 | TacitThemeButton, TacitHeaderMenuButton | `TacitHeader` |
 | TacitLanguageMenu | `TacitLanguageSwitch` (mapowanie ma TacitLanguageButton) |
 | TacitMenuItem | `TacitLanguageSwitch` i `TacitAccountMenu` |
-| Icon/* | Ikony statusu: komponent, który ich używa. Ikony bibliotek: pliki SVG |
+| TacitSteps/Item, TacitSteps/Telefon | `TacitSteps` z `Items` i `Current`; poniżej 36em ten sam znacznik wygląda jak TacitSteps/Telefon |
+| Icon/* | Ikony statusu i koszyk: komponent, który ich używa. Ikony bibliotek: pliki SVG |
 
 ## W kodzie, bez odpowiednika w Figmie
 

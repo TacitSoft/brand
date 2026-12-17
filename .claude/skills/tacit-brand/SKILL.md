@@ -1,6 +1,6 @@
 ---
 name: tacit-brand
-description: How to build and review Blazor layouts, module pages and forms with Tacit.Brand — loading the brand assets in App.razor, the --tacit-* tokens and .t-* classes, the area layout (.t-area) with TacitNav fed by Tacit.Modulus.Blazor ModuleNavigation, the components TacitTable, TacitField, TacitValidationSummary, TacitButton, TacitCallout, TacitBreadcrumbs and TacitEmpty, QuickGrid with Theme="tacit" and the translatable TacitPaginator from Tacit.Brand.QuickGrid, field labels from [Display], the hex-only-in-tokens rule and the TBRAND001 warning, and the WCAG 2.2 AA duties of the markup. Use it when a page needs a table or a sortable/paged QuickGrid, form field, validation summary, button, notice, breadcrumbs, empty state or area menu, when styling a component, when building the header (theme, language, account link), when Bootstrap or a hard-coded colour appears, and when someone asks why TBRAND001 fires, why the module menu looks different, or why the skip link jumps to the home page.
+description: How to build and review Blazor layouts, module pages and forms with Tacit.Brand — loading the brand assets in App.razor, the --tacit-* tokens and .t-* classes, the area layout (.t-area) with TacitNav fed by Tacit.Modulus.Blazor ModuleNavigation, the components TacitTable, TacitField, TacitValidationSummary, TacitButton, TacitCallout, TacitBreadcrumbs and TacitEmpty, the purchase components (TacitRadio, TacitChoice, TacitPrice, TacitCartLine, TacitOrderSummary, TacitSteps, TacitCartLink), QuickGrid with Theme="tacit" and the translatable TacitPaginator from Tacit.Brand.QuickGrid, field labels from [Display], the hex-only-in-tokens rule and the TBRAND001 warning, and the WCAG 2.2 AA duties of the markup. Use it when a page needs a table or a sortable/paged QuickGrid, form field, validation summary, button, notice, breadcrumbs, empty state, area menu, cart, price or checkout, when styling a component, when building the header (theme, language, account link), when Bootstrap or a hard-coded colour appears, and when someone asks why TBRAND001 fires, why the module menu looks different, or why the skip link jumps to the home page.
 ---
 # Using Tacit.Brand
 
@@ -22,7 +22,7 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 ## Setting up a host
 
 ```xml
-<PackageReference Include="Tacit.Brand" Version="0.5.*" />
+<PackageReference Include="Tacit.Brand" Version="0.9.*" />
 ```
 
 ```razor
@@ -72,6 +72,13 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 | Tags (categories, technologies) | `<TacitTags Items Label>` | Not interactive; a clickable filter is `.t-chip` with `aria-pressed`. |
 | Filters above a list | `<TacitChips Label Items QueryParameter Selected>` with `TacitChip(Text, Value, Count)` | Single choice, first item "Wszystko" with `Value: null`. With `QueryParameter` the chips are links that swap the query parameter (works in static SSR, read it with `[SupplyParameterFromQuery]`); without it they are `aria-pressed` buttons with `@bind-Selected`, interactive modes only. Announce the new result count in a `role="status"` region. |
 | A card in a grid (product, module, service) | `<TacitCard Title Href Kicker Description Tags Footer HeadingLevel>` with an optional `<Badge>` inside `<div class="t-grid">` | The title is the only link and the whole card is clickable; never wrap the card in `<a>`. `HeadingLevel` (2–6, default 3) is one below the heading above the grid. No links or buttons in `Footer` or `ChildContent` when `Href` is set: the title's overlay covers them. |
+| One option out of a few, without a price | `<TacitRadio Name Value Label Hint @bind-Selected>` | Always inside `<fieldset class="t-fieldset">` with a `<legend>`; the options share `Name`. |
+| Choosing an edition or an add-on | `<TacitChoice Name Value Title Description Includes Price Period Saving @bind-Selected>` in `<div class="t-choices">`; add-on: `Type="TacitChoiceType.Check"` with `@bind-Checked` | Radio tiles go in a `<fieldset>` too. Disable only through `DisabledReason`, and clear the add-on yourself when its edition changes. No links inside. |
+| A price | `<TacitPrice Amount Period Gross Before Discount Small>` | Amounts are preformatted texts; the component calculates nothing. |
+| A cart | `<TacitCartLine Name Description Level OnRemove>` in `<ul class="t-cart">`, with `<TacitPrice Small>` inside | Static SSR: `RemoveName`/`RemoveValue` in a `<form method="post">` instead of `OnRemove`. Removing an edition must also remove its add-ons (the page does it). |
+| The amount to pay | `<TacitOrderSummary Lines Total Note>` with the one primary button inside, in the `<aside>` of `.t-split` | `Total` is a live region: render it always and change the parameters. |
+| Checkout progress | `<TacitSteps Items Current>` | `Current` is 1-based. Steps are not links. |
+| The cart in the header | `<TacitCartLink Href Count>` in `<Account>`, before the account | Pass `Text` and `CountText` in a multilingual app (plural forms). |
 | Anything else (facts, links, badges) | Plain markup with the `.t-*` classes from `web/README.md` | Do not invent a parallel class or component. |
 
 ## A sortable, paged grid (QuickGrid)
@@ -79,7 +86,7 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 The host references `Tacit.Brand.QuickGrid` (net11.0), which brings `Tacit.Brand` and `Microsoft.AspNetCore.Components.QuickGrid` 11.x (sorting and paging in static SSR). The grid's styles come from `tacit-site.css` in Tacit.Brand; the package adds `TacitPaginator`.
 
 ```xml
-<PackageReference Include="Tacit.Brand.QuickGrid" Version="0.5.*" />
+<PackageReference Include="Tacit.Brand.QuickGrid" Version="0.9.*" />
 ```
 
 ```razor

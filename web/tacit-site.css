@@ -350,6 +350,11 @@
 			align-items: start;
 		}
 
+		/* Kwota do zapłaty w jednym wierszu z etykietą. */
+		.t-split:has(> aside > .t-order) {
+			grid-template-columns: minmax(0, 1fr) 22.5rem;
+		}
+
 		.t-split > aside {
 			position: sticky;
 			top: calc(var(--tacit-header-height) + var(--tacit-header-border) + var(--tacit-space-5));
@@ -1779,7 +1784,8 @@
 		flex: none;
 		width: 1.25rem;
 		height: 1.25rem;
-		margin-top: 0.15em;
+		/* Bez bocznych marginesów przeglądarki, żeby podpowiedź i błąd stały równo z etykietą. */
+		margin: 0.15em 0 0;
 		accent-color: var(--tacit-color-primary);
 	}
 
@@ -1814,6 +1820,462 @@
 		stroke: var(--tacit-color-fg-muted);
 		fill: none;
 		pointer-events: none;
+	}
+
+	/* ── Zakup ── */
+	/* Grupa opcji (<TacitRadio>, <TacitChoice>): <fieldset class="t-fieldset"> z <legend> i opcjonalnym .t-hint.
+	   min-width: 0, bo fieldset ma domyślnie min-content i rozpychał stronę przy 320 px (WCAG 1.4.10). */
+	.t-fieldset {
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+	}
+
+	.t-fieldset > legend {
+		margin-bottom: var(--tacit-space-3);
+		padding: 0;
+		font-size: var(--tacit-text-lg);
+		font-weight: 600;
+		line-height: var(--tacit-leading-snug);
+	}
+
+	.t-fieldset > .t-hint {
+		display: block;
+		margin-bottom: var(--tacit-space-3);
+	}
+
+	/* Kafelki jeden pod drugim, a z --columns obok siebie, gdy się mieszczą. */
+	.t-choices {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--tacit-space-3);
+	}
+
+	.t-choices--columns {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+		gap: var(--tacit-space-4);
+	}
+
+	/* Kafelek opcji (<TacitChoice>). Etykietą jest sam tytuł, a jego ::after przykrywa cały kafelek, jak w .t-card.
+	   Zaznaczenie widać po kontrolce i grubszej ramce, nie tylko po kolorze; druga część ramki to cień wewnętrzny,
+	   żeby zaznaczenie nie przesuwało treści. */
+	.t-choice {
+		position: relative;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: var(--tacit-space-2) var(--tacit-space-4);
+		padding: var(--tacit-space-5);
+		border: var(--tacit-border-width) solid var(--tacit-color-line);
+		border-radius: var(--tacit-radius-lg);
+		background: var(--tacit-color-surface);
+	}
+
+	.t-choice:hover {
+		border-color: var(--tacit-color-line-strong);
+	}
+
+	.t-choice:has(> .t-choice__input:checked) {
+		border-color: var(--tacit-color-primary);
+		background: var(--tacit-color-primary-soft);
+		box-shadow: inset 0 0 0 1px var(--tacit-color-primary);
+	}
+
+	.t-choice:has(> .t-choice__input:focus-visible) {
+		outline: var(--tacit-focus-width) solid var(--tacit-color-focus);
+		outline-offset: var(--tacit-focus-offset);
+	}
+
+	.t-choice__input {
+		width: 1.25rem;
+		height: 1.25rem;
+		margin: 0.15em 0 0;
+		accent-color: var(--tacit-color-primary);
+	}
+
+	.t-choice__input:focus-visible {
+		outline: none;
+	}
+
+	.t-choice__body {
+		display: grid;
+		gap: var(--tacit-space-1);
+		align-content: start;
+		min-width: 0;
+	}
+
+	.t-choice__title {
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.t-choice__title::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+	}
+
+	.t-choice__text,
+	.t-choice__period {
+		color: var(--tacit-color-fg-muted);
+		font-size: var(--tacit-text-sm);
+	}
+
+	.t-choice__reason {
+		font-size: var(--tacit-text-sm);
+	}
+
+	.t-choice .t-tags {
+		padding-top: var(--tacit-space-1);
+	}
+
+	/* Tag ma to samo tło co zaznaczony kafelek, więc tu dostaje tło karty. */
+	.t-choice:has(> .t-choice__input:checked) .t-tags > li {
+		background: var(--tacit-color-surface);
+	}
+
+	.t-choice__price {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--tacit-space-1);
+		text-align: end;
+	}
+
+	.t-choice__amount {
+		font-size: var(--tacit-text-lg);
+		font-weight: 600;
+		line-height: var(--tacit-leading-snug);
+		white-space: nowrap;
+	}
+
+	/* Niedostępny: powód (.t-choice__reason) zostaje w kolorze tekstu, bo mówi, co zrobić. */
+	.t-choice:has(> .t-choice__input:disabled) {
+		border-color: var(--tacit-color-line);
+		background: var(--tacit-color-surface-sunken);
+		box-shadow: none;
+	}
+
+	.t-choice__input:disabled ~ .t-choice__body > .t-choice__title,
+	.t-choice__input:disabled ~ .t-choice__price {
+		color: var(--tacit-color-fg-muted);
+		cursor: not-allowed;
+	}
+
+	/* Telefon: cena pod treścią, w jednym wierszu, żeby nie zabierała szerokości opisowi. */
+	@media (max-width: 35.99em) {
+		.t-choice {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+
+		.t-choice__price {
+			grid-column: 2;
+			flex-flow: row wrap;
+			align-items: baseline;
+			gap: var(--tacit-space-1) var(--tacit-space-2);
+			text-align: start;
+		}
+	}
+
+	/* Cena (<TacitPrice>) */
+	.t-price {
+		display: grid;
+		gap: var(--tacit-space-1);
+		justify-items: start;
+	}
+
+	.t-price__discount {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--tacit-space-2);
+		color: var(--tacit-color-fg-muted);
+		font-size: var(--tacit-text-sm);
+	}
+
+	.t-price__main {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 var(--tacit-space-2);
+	}
+
+	.t-price__amount,
+	.t-order__amount {
+		font-size: var(--tacit-text-2xl);
+		font-weight: 600;
+		line-height: var(--tacit-leading-tight);
+		letter-spacing: var(--tacit-tracking-display);
+		white-space: nowrap;
+	}
+
+	.t-price__period {
+		color: var(--tacit-color-fg-muted);
+	}
+
+	.t-price__gross {
+		color: var(--tacit-color-fg-muted);
+		font-size: var(--tacit-text-sm);
+	}
+
+	.t-price--sm .t-price__amount {
+		font-size: var(--tacit-text-lg);
+		line-height: var(--tacit-leading-snug);
+		letter-spacing: 0;
+	}
+
+	.t-price--sm .t-price__period {
+		font-size: var(--tacit-text-sm);
+	}
+
+	/* Koszyk: <ul class="t-cart"> z pozycjami <TacitCartLine> */
+	.t-cart {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.t-cart__line {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		align-items: start;
+		gap: var(--tacit-space-2) var(--tacit-space-4);
+		padding: var(--tacit-space-4) var(--tacit-space-1);
+		border-bottom: var(--tacit-border-width) solid var(--tacit-color-line);
+	}
+
+	.t-cart__line--addon {
+		padding-inline-start: var(--tacit-space-8);
+	}
+
+	.t-cart__item {
+		display: grid;
+		gap: var(--tacit-space-1);
+	}
+
+	.t-cart__name {
+		font-family: var(--tacit-font-sans);
+		font-size: var(--tacit-text-base);
+		font-weight: 500;
+		line-height: var(--tacit-leading-body);
+		letter-spacing: 0;
+	}
+
+	.t-cart__line--addon .t-cart__name {
+		font-weight: 400;
+	}
+
+	.t-cart__text {
+		color: var(--tacit-color-fg-muted);
+		font-size: var(--tacit-text-sm);
+	}
+
+	/* Telefon: cena i „Usuń” schodzą pod nazwę. */
+	@media (max-width: 35.99em) {
+		.t-cart__line {
+			grid-template-columns: minmax(0, 1fr) auto;
+		}
+
+		.t-cart__item {
+			grid-column: 1 / -1;
+		}
+
+		.t-cart__remove {
+			grid-column: 2;
+		}
+	}
+
+	/* Podsumowanie zamówienia (<TacitOrderSummary>), na .t-panel */
+	.t-order {
+		padding: var(--tacit-space-6);
+	}
+
+	.t-order__lines {
+		display: grid;
+		gap: var(--tacit-space-3);
+	}
+
+	.t-order__lines > div,
+	.t-order__total {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 var(--tacit-space-3);
+	}
+
+	.t-order__lines dt {
+		color: var(--tacit-color-fg-muted);
+	}
+
+	.t-order__lines dd,
+	.t-order__amount {
+		margin-inline-start: auto;
+	}
+
+	.t-order__lines dd {
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.t-order__lines + .t-order__total {
+		padding-top: var(--tacit-space-3);
+		border-top: var(--tacit-border-width) solid var(--tacit-color-line);
+	}
+
+	.t-order__label {
+		font-weight: 600;
+	}
+
+	.t-order__note {
+		color: var(--tacit-color-fg-muted);
+		font-size: var(--tacit-text-sm);
+	}
+
+	/* Kroki zamówienia (<TacitSteps>). Łącznik to ramka, nie tło, więc zostaje w trybie wymuszonych kolorów.
+	   Kolor łącznika i odcinka paska na telefonie daje --_bar. */
+	.t-steps__compact {
+		display: none;
+		font-weight: 600;
+	}
+
+	.t-steps__list {
+		display: flex;
+		align-items: center;
+		gap: var(--tacit-space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.t-steps__item {
+		--_bar: var(--tacit-color-line);
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		gap: var(--tacit-space-3);
+		color: var(--tacit-color-fg-muted);
+		font-weight: 500;
+	}
+
+	.t-steps__item--done,
+	.t-steps__item[aria-current] {
+		color: var(--tacit-color-fg);
+	}
+
+	.t-steps__item--done {
+		--_bar: var(--tacit-color-primary);
+	}
+
+	.t-steps__item[aria-current] {
+		font-weight: 600;
+	}
+
+	.t-steps__item::after {
+		content: "";
+		flex: 1;
+		min-width: var(--tacit-space-3);
+		border-top: 1px solid var(--_bar);
+	}
+
+	@media (min-width: 36em) {
+		.t-steps__item:last-child {
+			flex-grow: 0;
+		}
+
+		.t-steps__item:last-child::after {
+			content: none;
+		}
+	}
+
+	.t-steps__number {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+		margin-inline-end: calc(-1 * var(--tacit-space-1));
+		border: 1px solid var(--tacit-color-line-strong);
+		border-radius: var(--tacit-radius-pill);
+		font-size: var(--tacit-text-sm);
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	.t-steps__number svg {
+		width: 0.875rem;
+		height: 0.875rem;
+	}
+
+	.t-steps__item--done .t-steps__number {
+		border-color: transparent;
+		background: var(--tacit-color-primary-soft);
+		color: var(--tacit-color-on-primary-soft);
+	}
+
+	.t-steps__item[aria-current] .t-steps__number {
+		border-color: var(--tacit-color-primary);
+		background: var(--tacit-color-primary);
+		color: var(--tacit-color-on-primary);
+	}
+
+	/* Telefon: „Krok 2 z 4: Logowanie” i pasek z odcinkiem na każdy krok. Nazwy kroków chowa warstwa
+	   tacit.utilities, więc czytnik ekranu nadal czyta listę. */
+	@media (max-width: 35.99em) {
+		.t-steps {
+			display: grid;
+			gap: var(--tacit-space-2);
+		}
+
+		.t-steps__compact {
+			display: block;
+		}
+
+		.t-steps__list {
+			gap: var(--tacit-space-1);
+		}
+
+		.t-steps__item {
+			position: relative;
+			flex: 1;
+		}
+
+		.t-steps__item[aria-current] {
+			--_bar: var(--tacit-color-primary);
+		}
+
+		.t-steps__number {
+			display: none;
+		}
+
+		.t-steps__item::after {
+			border-top-width: 4px;
+			border-radius: var(--tacit-radius-pill);
+		}
+	}
+
+	/* Koszyk na belce (<TacitCartLink>). Na telefonie ciaśniej, żeby marka, menu, koszyk i konto zmieściły się
+	   w jednym wierszu. */
+	@media (max-width: 35.99em) {
+		.t-header__inner:has(.t-header__cart) {
+			column-gap: var(--tacit-space-2);
+		}
+	}
+
+	.t-header__count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 1.25rem;
+		height: 1.25rem;
+		padding-inline: 0.375rem;
+		border-radius: var(--tacit-radius-pill);
+		background: var(--tacit-color-header-accent);
+		color: var(--tacit-color-header-bg);
+		font-size: var(--tacit-text-xs);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
 	}
 
 	/* ── Komunikaty (callout). Typ komunikatu wynika z tytułu i ikony, nie tylko z koloru.
@@ -2464,7 +2926,7 @@
    ════════════════════════════════════════════════════════════════════════════ */
 @layer tacit.utilities {
 	/* Ukryte wizualnie, dostępne dla czytników ekranu. Do tej samej reguły należą etykiety, które komponenty
-	   chowają same: motywu i konta na wąskim ekranie. W panelu menu nagłówka na telefonie (ADR-C-0047)
+	   chowają same: motywu, konta, koszyka i kroków na wąskim ekranie. W panelu menu nagłówka na telefonie (ADR-C-0047)
 	   etykiety motywu są widoczne. */
 	.t-visually-hidden:not(:focus):not(:active) {
 		position: absolute !important;
@@ -2477,7 +2939,8 @@
 
 	@media (max-width: 35.99em) {
 		.t-theme-switch__label:not(.t-header__menu .t-theme-switch__label),
-		.t-header__action-label:not(.t-header__menu .t-header__action-label) {
+		.t-header__action-label:not(.t-header__menu .t-header__action-label),
+		.t-steps__label {
 			position: absolute !important;
 			width: 1px !important;
 			height: 1px !important;
@@ -2524,6 +2987,21 @@
 
 		.t-header {
 			border-bottom-color: CanvasText;
+		}
+
+		.t-header__count,
+		.t-steps__number {
+			border: 1px solid CanvasText;
+		}
+
+		/* Zaznaczony kafelek i odcinki paska kroków różnią się od reszty kolorem ramki. */
+		.t-choice:has(> .t-choice__input:checked) {
+			border-color: Highlight;
+		}
+
+		.t-steps__item--done::after,
+		.t-steps__item[aria-current]::after {
+			border-top-color: Highlight;
 		}
 
 		.t-nav a[aria-current="page"],

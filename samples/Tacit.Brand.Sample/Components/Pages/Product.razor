@@ -1,0 +1,84 @@
+@page "/product"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@* Ekran „Produkt Tacit.Nuntius” z Figmy (strona „Zakup”): TacitRadio, TacitChoice i TacitOrderSummary. *@
+
+<PageTitle>Tacit.Nuntius · Tacit</PageTitle>
+
+<div class="t-stack" style="--tacit-stack-gap: var(--tacit-space-8)">
+    <header class="t-stack" style="--tacit-stack-gap: var(--tacit-space-2)">
+        <span class="t-kicker">Biblioteka</span>
+        <h1>Tacit.Nuntius</h1>
+        <p class="t-lead">Usługa opisana jednym interfejsem C#: klient HTTP, endpointy serwera i narzędzia MCP generowane podczas kompilacji. Kup tę część, której używasz.</p>
+    </header>
+
+    <div class="t-split">
+        <div class="t-stack" style="--tacit-stack-gap: var(--tacit-space-8)">
+            <fieldset class="t-fieldset">
+                <legend>Rodzaj zakupu</legend>
+                <div class="t-cluster" style="--tacit-cluster-gap: var(--tacit-space-4) var(--tacit-space-8)">
+                    <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" Hint="Wersje 1.x na zawsze, aktualizacje przez 12 miesięcy." @bind-Selected="kind" />
+                    <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" Hint="Każda nowa wersja, dopóki trwa subskrypcja." @bind-Selected="kind" />
+                </div>
+            </fieldset>
+
+            <fieldset class="t-fieldset" aria-describedby="edition-hint">
+                <legend>Wersja</legend>
+                <span class="t-hint" id="edition-hint">Każda wersja zawiera Tacit.Nuntius (kontrakty i generator).</span>
+                <div class="t-choices">
+                    <TacitChoice Name="edition" Value="client" Title="Klient" Description="Wywołujesz usługi opisane kontraktem: typowany klient HTTP z ponawianiem."
+                                 Includes="@(["Client", "Client.Resilience"])" Price="@Money(690)" Period="@Period" Selected="@edition" SelectedChanged="SelectEdition" />
+                    <TacitChoice Name="edition" Value="server" Title="Serwer" Description="Wystawiasz usługi: endpointy ASP.NET Core, autoryzacja i walidacja z atrybutów kontraktu."
+                                 Includes="@(["Server", "Server.AspNetCore"])" Price="@Money(1290)" Period="@Period" Selected="@edition" SelectedChanged="SelectEdition" />
+                    <TacitChoice Name="edition" Value="all" Title="Całość" Description="Klient i serwer razem, gdy masz obie strony komunikacji."
+                                 Includes="@(["Klient", "Serwer"])" Price="@Money(1690)" Period="@Period" Saving="@($"Taniej o {Money(290)}")" Selected="@edition" SelectedChanged="SelectEdition" />
+                </div>
+            </fieldset>
+
+            <fieldset class="t-fieldset" aria-describedby="addons-hint">
+                <legend>Dodatki do serwera</legend>
+                <span class="t-hint" id="addons-hint">Dostępne z wersją Serwer albo Całość.</span>
+                <div class="t-choices">
+                    <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Description="Dokument OpenAPI z kontraktu, bez ręcznych adnotacji."
+                                 Includes="@(["Server.OpenApi"])" Price="@Money(390)" Period="@Period" DisabledReason="@AddOnReason" @bind-Checked="openApi" />
+                    <TacitChoice Type="TacitChoiceType.Check" Name="idempotency" Title="Kontrola idempotencji w SQL Server" Description="Powtórzone żądanie z tym samym Idempotency-Key zwraca zapisaną odpowiedź."
+                                 Includes="@(["Server.SqlServer"])" Price="@Money(490)" Period="@Period" DisabledReason="@AddOnReason" @bind-Checked="idempotency" />
+                </div>
+            </fieldset>
+        </div>
+
+        <aside aria-label="Twój wybór">
+            <TacitOrderSummary Title="Twój wybór" Lines="@([new("Wartość netto", Money(Net)), new("VAT 23%", Money(Net * 0.23m))])" Total="@Money(Net * 1.23m)"
+                               Note="Licencja obejmuje zależności Tacit tej biblioteki (Tacit.Results, Tacit.Diagnostics).">
+                <TacitButton Href="cart" Variant="TacitButtonVariant.Primary" Block>Dodaj do koszyka</TacitButton>
+            </TacitOrderSummary>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private string? kind = "perpetual";
+    private string? edition = "server";
+    private bool openApi = true;
+    private bool idempotency;
+
+    private string Period => kind == "yearly" ? "netto / rok" : "netto";
+
+    private string? AddOnReason => edition == "client" ? "Wymaga wersji Serwer albo Całość." : null;
+
+    private decimal Net => edition switch { "client" => 690, "server" => 1290, _ => 1690 } + (openApi ? 390 : 0) + (idempotency ? 490 : 0);
+
+    // Dodatki bez wymaganej wersji są niedostępne, więc odznaczają się razem ze zmianą wersji.
+    private void SelectEdition(string? value)
+    {
+        edition = value;
+        if (edition == "client")
+        {
+            openApi = idempotency = false;
+        }
+    }
+
+    internal static string Money(decimal amount) =>
+        amount.ToString(amount == decimal.Truncate(amount) ? "C0" : "C2", System.Globalization.CultureInfo.GetCultureInfo("pl-PL"));
+}

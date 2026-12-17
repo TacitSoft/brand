@@ -1,0 +1,61 @@
+@*
+    Cena .t-price: kwota z okresem, pod nią kwota brutto. Kwoty przychodzą jako gotowy tekst, sformatowany
+    w kulturze strony (np. Money z Tacit.Quantitas), więc komponent niczego nie liczy ani nie zaokrągla.
+
+    <TacitPrice Amount="1 200 zł" Period="netto / rok" Gross="1 476 zł brutto (VAT 23%)" />
+    <TacitPrice Amount="1 200 zł" Period="netto / rok" Before="1 500 zł" Discount="−20%" Small />
+
+    Przekreślenia czytnik ekranu zwykle nie ogłasza, więc cena przed rabatem ma ukryty opis BeforeLabel.
+*@
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-price", Small ? "t-price--sm" : null, Css.From(AdditionalAttributes))">
+    @if (!string.IsNullOrEmpty(Before) || !string.IsNullOrEmpty(Discount))
+    {
+        <div class="t-price__discount">
+            @if (!string.IsNullOrEmpty(Before))
+            {
+                <span><span class="t-visually-hidden">@BeforeLabel@(" ")</span><del>@Before</del></span>
+            }
+            @if (!string.IsNullOrEmpty(Discount))
+            {
+                <TacitBadge Tone="TacitBadgeTone.Success">@Discount</TacitBadge>
+            }
+        </div>
+    }
+    <div class="t-price__main">
+        <span class="t-price__amount">@Amount</span>
+        @if (!string.IsNullOrEmpty(Period))
+        {
+            <span class="t-price__period">@Period</span>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(Gross))
+    {
+        <div class="t-price__gross">@Gross</div>
+    }
+</div>
+
+@code {
+    /// <summary>Kwota sformatowana w kulturze strony, np. „1 200 zł”.</summary>
+    [Parameter, EditorRequired] public string Amount { get; set; } = "";
+
+    /// <summary>Dopisek za kwotą: „netto / rok”, „netto, jednorazowo”.</summary>
+    [Parameter] public string? Period { get; set; }
+
+    /// <summary>Kwota brutto ze stawką VAT, np. „1 476 zł brutto (VAT 23%)”.</summary>
+    [Parameter] public string? Gross { get; set; }
+
+    /// <summary>Cena przed rabatem, pokazana jako przekreślona.</summary>
+    [Parameter] public string? Before { get; set; }
+
+    /// <summary>Opis ceny przed rabatem dla czytnika ekranu. Przekaż przetłumaczony (domyślnie po polsku).</summary>
+    [Parameter] public string BeforeLabel { get; set; } = "Cena przed rabatem:";
+
+    /// <summary>Wysokość rabatu w odznace, np. „−20%”.</summary>
+    [Parameter] public string? Discount { get; set; }
+
+    /// <summary>Mniejsza kwota, np. w pozycji koszyka.</summary>
+    [Parameter] public bool Small { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+}

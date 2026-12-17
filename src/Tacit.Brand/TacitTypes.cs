@@ -89,3 +89,28 @@ public sealed record TacitChip(string Text, string? Value, int? Count = null, st
 /// <param name="Href">Adres tej samej strony w tym języku.</param>
 /// <param name="Text">Nazwa na liście, domyślnie nazwa języka w nim samym z CultureInfo („Polski”, „English”).</param>
 public sealed record TacitLanguage(string Code, string Href, string? Text = null);
+
+/// <summary>Rodzaj kafelka <see cref="TacitChoice"/>.</summary>
+public enum TacitChoiceType
+{
+	/// <summary>Jedna opcja z grupy, np. wersja biblioteki.</summary>
+	Radio,
+
+	/// <summary>Niezależny dodatek, zaznaczany osobno.</summary>
+	Check,
+}
+
+/// <summary>Poziom pozycji koszyka <see cref="TacitCartLine"/>.</summary>
+public enum TacitCartLineLevel
+{
+	/// <summary>Samodzielna pozycja, np. wersja biblioteki.</summary>
+	Item,
+
+	/// <summary>Dodatek do pozycji nad nim, z wcięciem.</summary>
+	AddOn,
+}
+
+/// <summary>Wiersz podsumowania <see cref="TacitOrderSummary"/>.</summary>
+/// <param name="Text">Etykieta („Wartość netto”, „VAT 23%”).</param>
+/// <param name="Amount">Kwota sformatowana w kulturze strony.</param>
+public sealed record TacitOrderLine(string Text, string Amount);

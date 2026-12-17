@@ -1,0 +1,58 @@
+@*
+    Przycisk opcji: <input type="radio"> w etykiecie .t-check, z opisem połączonym przez aria-describedby. Wygląda
+    i układa się jak TacitCheck. Opcja z ceną, zawartością albo powodem niedostępności to TacitChoice.
+
+    Grupa opcji to zawsze <fieldset> z <legend>: bez niej czytnik ekranu nie powie, na jakie pytanie odpowiadają.
+
+    <fieldset class="t-fieldset">
+        <legend>Rodzaj zakupu</legend>
+        <div class="t-cluster">
+            <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" Hint="Wersje 1.x na zawsze." @bind-Selected="kind" />
+            <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" @bind-Selected="kind" />
+        </div>
+    </fieldset>
+
+    Opcje jednej grupy mają to samo Name i to samo Selected. W statycznym SSR zamiast @bind-Selected podaj
+    Selected="@Kind", a wybór odczytaj z formularza pod nazwą Name.
+*@
+
+<div @attributes="AdditionalAttributes" class="@Css.Join("t-field t-field--check", Css.From(AdditionalAttributes))">
+    <label class="t-check" for="@inputId">
+        <input type="radio" id="@inputId" name="@Name" value="@Value" checked="@(Selected == Value)"
+               aria-describedby="@(string.IsNullOrEmpty(Hint) ? null : HintId)" @onchange="() => SelectedChanged.InvokeAsync(Value)" />
+        <span class="t-check__text">@Label</span>
+    </label>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <span class="t-hint" id="@HintId">@Hint</span>
+    }
+</div>
+
+@code {
+    /// <summary>Nazwa grupy, wspólna dla wszystkich jej opcji. Pod tą nazwą wybór trafia do formularza.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>Wartość tej opcji, inna niż pozostałych opcji w grupie.</summary>
+    [Parameter, EditorRequired] public string Value { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    /// <summary>Opis pod etykietą: co oznacza ten wybór.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Wartość wybrana w grupie. Opcja jest zaznaczona, gdy równa się <see cref="Value"/>.</summary>
+    [Parameter] public string? Selected { get; set; }
+
+    [Parameter] public EventCallback<string?> SelectedChanged { get; set; }
+
+    /// <summary>Identyfikator kontrolki. Domyślnie z <see cref="Name"/> i <see cref="Value"/> (np. „kind-yearly”).</summary>
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string inputId = "";
+
+    private string HintId => inputId + "-hint";
+
+    protected override void OnParametersSet() => inputId = Id ?? Css.Id(Name, Value);
+}

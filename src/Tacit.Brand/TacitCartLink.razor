@@ -1,0 +1,43 @@
+@*
+    Koszyk w belce (.t-header__action): ikona, etykieta i liczba pozycji. Stoi w slocie Account nagłówka, przed
+    kontem. Poniżej 36em zostaje ikona z liczbą. Czytnik ekranu czyta „Koszyk, 2 pozycje”, a pusty koszyk
+    to sam „Koszyk”, bez liczby.
+
+    <TacitHeader Links="links">
+        <Account>
+            <TacitCartLink Href="cart" Count="2" />
+            <TacitAccountLink Href="konto/logowanie" Text="Zaloguj się" />
+        </Account>
+    </TacitHeader>
+*@
+
+<a @attributes="AdditionalAttributes" class="@Css.Join("t-btn t-btn--sm t-header__action t-header__cart", Css.From(AdditionalAttributes))" href="@Href" aria-label="@(Count > 0 ? $"{Text}, {CountText(Count)}" : null)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="21" r="1" /><circle cx="19" cy="21" r="1" /><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" /></svg>
+    <span class="t-header__action-label">@Text</span>
+    @if (Count > 0)
+    {
+        <span class="t-header__count">@Count</span>
+    }
+</a>
+
+@code {
+    [Parameter, EditorRequired] public string Href { get; set; } = "";
+
+    /// <summary>Liczba pozycji w koszyku. Przy 0 liczby nie ma.</summary>
+    [Parameter] public int Count { get; set; }
+
+    /// <summary>Etykieta. Przekaż przetłumaczoną (domyślnie po polsku).</summary>
+    [Parameter] public string Text { get; set; } = "Koszyk";
+
+    /// <summary>Liczba pozycji słownie, do nazwy linku. Funkcja, bo liczba mnoga zależy od języka.</summary>
+    [Parameter] public Func<int, string> CountText { get; set; } = PolishCount;
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    internal static string PolishCount(int count) => count switch
+    {
+        1 => "1 pozycja",
+        _ when count % 10 is >= 2 and <= 4 && count % 100 is < 12 or > 14 => $"{count} pozycje",
+        _ => $"{count} pozycji",
+    };
+}

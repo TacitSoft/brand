@@ -20,7 +20,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
 | `icons/libraries/*.svg` | Symbole bibliotek Tacit do odróżniania ich w serwisie, np. `results.svg` (Tacit.Results). Siatka 16×16, kontur 1,5 px, `stroke="currentColor"`, kolor nadaje otoczenie. Źródło: Figma *Tacit.Brand – Design System*, strona *Icons*, komponenty `Icon/Library/*`. W Blazorze pod `_content/Tacit.Brand/icons/libraries/` | Blazor, Starlight |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
-| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
+| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
 | `../samples/Tacit.Brand.Sample/` | Aplikacja Blazor do oglądania komponentów: obszar z menu, tabela, formularz interaktywny i statyczny (SSR). `dotnet run --project samples/Tacit.Brand.Sample`, potem http://localhost:5273 | rozwój |
 | `../tests/Tacit.Brand.Tests/` | Testy znacznika komponentów (bUnit): powiązania etykiet, `aria-*`, stan pusty, menu | CI |
 | `tools/check-contrast.mjs` | Sprawdza kontrast WCAG wszystkich par tokenów w obu motywach | CI |
@@ -128,7 +128,7 @@ Hasło do źródła dodaj poza repo: `dotnet nuget update source tacitsoft --use
 ### Blazor
 
 ```xml
-<PackageReference Include="Tacit.Brand" Version="0.5.*" />
+<PackageReference Include="Tacit.Brand" Version="0.9.*" />
 ```
 
 W `_Imports.razor` dodaj `@using Tacit.Brand`. Komponenty stron modułów i ich użycie opisuje [README paczki](../src/Tacit.Brand/README.md). Pliki są pod `_content/Tacit.Brand/…`, a ikony pod `_content/Tacit.Brand/icons/`. `MapStaticAssets` i `@Assets[...]` dają im kompresję i fingerprinting, więc bundler nie jest potrzebny. Wzór `App.razor` i layoutu jest w `src/Tacit.Brand/App.razor.example`.
@@ -201,6 +201,7 @@ import './tacit-theme-sync.js';
 | `.t-header__action`, `.t-header__action-label` | Konto w nagłówku: logowanie albo nazwa zalogowanego, ikona (albo `.t-avatar`) + etykieta. Poniżej 36em sama ikona, etykieta zostaje dla czytnika ekranu (wzór w `App.razor.example`) |
 | `.t-header__menu`, `.t-header__menu-button` | `<details name="t-header">` wokół `.t-header__end` z językiem i motywem (ADR-C-0047). Od 36em bez przycisku, treść w belce (`::details-content`). Poniżej 36em w belce przycisk ☰ (`summary`, nazwa w `.t-visually-hidden`), a `.t-header__end` jest panelem pod belką w motywie strony: język i motyw pionowo, sekcje oddzielone linią, nazwy z `aria-label` przełączników |
 | `.t-header__account` | Konto za menu, także na telefonie (`<TacitAccountMenu>` albo `<TacitAccountLink>`) |
+| `.t-header__cart`, `.t-header__count` | Koszyk w belce (`<TacitCartLink>`): `.t-header__action` z liczbą pozycji, przed kontem |
 | `.t-header__pop`, `.t-header__pop-button`, `.t-header__pop-panel`, `.t-header__list`, `.t-header__chevron` | Rozwijane w belce (`<details name="t-header">`): przycisk na granacie, karta pod nim w motywie strony, lista wierszy z ✓ przy `aria-current`. Język (`.t-language-switch`) i konto (`.t-account-menu`) |
 | `.t-account-menu`, `.t-account-menu__panel`, `.t-account-menu__who`, `.t-account-menu__name`, `.t-account-menu__email`, `.t-header__logout` | Karta konta (`<TacitAccountMenu>`): kto jest zalogowany, „Moje konto”, formularz wylogowania. Na telefonie w belce samo kółko z inicjałami, karta pod belką na całą szerokość |
 | `.t-avatar`, `.t-avatar--sm` | Kółko z inicjałami (`<TacitAvatar>`): bursztyn i granat w obu motywach, `aria-hidden` |
@@ -214,6 +215,12 @@ import './tacit-theme-sync.js';
 | `.t-badge` + `--accent`, `--success`, `--danger`, `.t-tags` | Odznaki i tagi (`<TacitBadge Tone>`, `<TacitTags Items>`) |
 | `.t-chips`, `.t-chip`, `.t-chip__count` | Filtry (`<TacitChips>`): przycisk z `aria-pressed` albo link z `aria-current="true"` |
 | `.t-field`, `.t-label`, `.t-hint`, `.t-error`, `.t-input`, `.t-select`, `.t-textarea`, `.t-check`, `.t-search` | Formularze. Obsługują też klasy z `EditForm` (`.invalid`, `.validation-message`, `.validation-errors`). Podsumowanie błędów `<TacitValidationSummary>` to `.t-callout.t-callout--danger.validation-errors` z ikoną; `<ul class="validation-errors">` z Blazora wygląda tak samo, bez ikony |
+| `.t-fieldset` | Grupa opcji: `<fieldset>` bez ramki, `<legend>` jak mały nagłówek |
+| `.t-choices` + `--columns`, `.t-choice` | Kafelki wyboru (`<TacitChoice>`), cały klikalny, zaznaczenie przez `:has(:checked)` |
+| `.t-price` + `--sm` | Cena z okresem, brutto i rabatem (`<TacitPrice>`) |
+| `.t-cart`, `.t-cart__line` + `--addon` | Lista pozycji koszyka (`<TacitCartLine>`) |
+| `.t-order` | Podsumowanie zamówienia (`<TacitOrderSummary>`), na bazie `.t-panel`. W `.t-split` poszerza boczną kolumnę do 22,5rem |
+| `.t-steps` | Kroki zamówienia (`<TacitSteps>`). Poniżej 36em tekst „Krok 2 z 4: …” i pasek z odcinków |
 | `.t-callout` + `--success`, `--warning`, `--danger`, `__icon`, `__body`, `__title` | Komunikaty (`<TacitCallout>`). Ikona tonu w osobnej kolumnie, gdy w środku jest `svg.t-callout__icon` (ozdobna, `aria-hidden`); znacznik w `web/preview.html`. Bez ikony jedna kolumna jak dotąd |
 | `.t-table` | Tabela w ramce, przewijana na wąskich ekranach (`<TacitTable>`), z cieniem przy krawędzi, za którą jest jeszcze treść. Identyfikatory `.t-mono` się nie łamią (`.t-mono.t-small` tak); mały przycisk w komórce stoi w linii z tekstem wiersza |
 | `.t-datagrid` | Ramka QuickGrid z `Theme="tacit"`: `.t-table` z siatką i `<TacitPaginator>` (paczka `Tacit.Brand.QuickGrid`) pod nią (`src/Tacit.Brand/README.md`, „QuickGrid”) |
