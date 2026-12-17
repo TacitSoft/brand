@@ -29,9 +29,13 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 @* _Imports.razor *@
 @using Tacit.Brand
 
-@* App.razor, <head>: the theme script first and blocking (no flash), then fonts → tokens → site *@
+@* App.razor, <head>: the theme script first and blocking (no flash), then the font preloads, then fonts → tokens → site *@
 <script src="_content/Tacit.Brand/tacit-theme.js"></script>
 <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
+<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
@@ -213,7 +217,7 @@ Out of scope of the package: WebAssembly/Auto render modes are not tested; there
 
 ## Review checklist
 
-- [ ] The host loads `tacit-theme.js` (blocking, first), `tacit-copy.js` (defer) and then fonts → tokens → site, through `@Assets[...]`; no Bootstrap or second design system.
+- [ ] The host loads `tacit-theme.js` (blocking, first), `tacit-copy.js` (defer), preloads the four Latin fonts (`newsreader-latin`, `newsreader-latin-ext`, `public-sans-latin`, `public-sans-latin-ext`) and then fonts → tokens → site, through `@Assets[...]`; no Bootstrap or second design system.
 - [ ] Module libraries ship only scoped `*.razor.css` and link no global stylesheet.
 - [ ] No hex, `rgb()`, `hsl()` or named colour in scoped CSS; only semantic `var(--tacit-color-…)` tokens. TBRAND001 is an error in libraries with UI.
 - [ ] The header has the theme switch, a language switch with `lang`/`hreflang` and an account link whose label is never empty.
