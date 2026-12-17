@@ -9,7 +9,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | Plik | Co to jest | Kto używa |
 |---|---|---|
 | `tacit-tokens.css` | **Jedyne źródło wartości**: kolory (jasne i ciemne przez `light-dark()`), fonty, skala tekstu, odstępy, promienie, wysokość nagłówka, rozmiary celów | wszyscy |
-| `tacit-fonts.css` + `fonts/` | `@font-face` dla rodzin „Tacit Display”, „Tacit Sans” i „Tacit Mono”, hostowanych lokalnie | wszyscy |
+| `tacit-fonts.css` + `fonts/` | `@font-face` dla rodzin „Tacit Display”, „Tacit Sans” i „Tacit Mono”, hostowanych lokalnie, i ich fontów zastępczych z dopasowanymi metrykami | wszyscy |
 | `tacit-site.css` | Reset, typografia, układ i komponenty `.t-*` | Blazor |
 | `tacit-theme.js` | Przełącznik jasny/ciemny/systemowy, bez mignięcia przy ładowaniu, ze wspólnym zapisem dla serwisu i dokumentacji | Blazor |
 | `tacit-copy.js` | Przycisk „Kopiuj” w bloku kodu (`<TacitCode>`, `.t-code`) i w poleceniu (`.t-command`), z komunikatem dla czytnika ekranu | Blazor |
@@ -53,6 +53,8 @@ Kolejność dołączania jest wszędzie ta sama: **fonty → tokeny → style lu
 | Tacit Mono (kod) | JetBrains Mono | tak |
 
 Każdy krój ma jedną rolę: szeryfowy Newsreader tylko w nagłówkach h1–h3 (także tytuły kart i paneli), Public Sans w tekście i całym interfejsie (przyciski, pola, etykiety, tabele, menu, h4), JetBrains Mono tylko w kodzie. Wersje i liczby w metadanych mają cyfry tabelaryczne Public Sans, nie monospace. Etykiety piszemy zdaniowo, bez wersalików. „Tacit Display” jest osobną rodziną, żeby krój nagłówków dało się zmienić w jednym miejscu. Odstęp liter zależy od rozmiaru: `--tacit-tracking-display` (−0,015em) dla hero i h1, `--tacit-tracking-heading` (−0,005em) dla h2 i h3, h4 i mniejsze bez zmiany.
+
+Fonty ładują się z `font-display: swap`, więc zanim plik dojdzie, tekst rysuje font systemowy. Żeby przy podmianie nic nie skakało (np. znak „Tacit” w nagłówku przy każdym przejściu między stronami), stos w tokenach ma zaraz za fontem Tacit rodziny „Tacit Display Fallback” (Georgia) i „Tacit Sans Fallback” (Arial) z `tacit-fonts.css`. Mają `size-adjust` i nadpisane metryki pionowe, dzięki którym tekst zajmuje tyle samo miejsca co Newsreader i Public Sans. Wartości są policzone z plików woff2 osobno dla grubości zwykłej i pogrubionej; sposób liczenia opisuje komentarz w `tacit-fonts.css`. Po wymianie lub aktualizacji fontu policz je ponownie. Tacit Mono nie ma takiego fontu, bo kod rzadko stoi w pierwszym widoku strony.
 
 ## Motyw edytora
 
