@@ -113,11 +113,14 @@
  * znak „Tacit” w nagłówku i tytuły rosną i maleją przy każdym wejściu na stronę, na której font nie jest jeszcze gotowy
  * (pliki fonts/ nie mają odcisku w adresie, więc przeglądarka sprawdza je przy każdej nawigacji). Fonty zastępcze mają
  * size-adjust i nadpisane metryki pionowe, żeby tekst zajmował tyle samo miejsca przed podmianą i po niej.
- * Wartości policzono fontTools z plików woff2 obok (oś opsz na 24) i fontów Windows: size-adjust to stosunek szerokości
- * przykładowego tekstu polskiego i angielskiego, ascent/descent-override to metryki hhea fontu Tacit podzielone przez
- * size-adjust. Osobna para dla grubości zwykłej (Newsreader 500 i Public Sans 400) i pogrubionej (600), bo Georgia Bold
- * i Arial Bold mają inne proporcje. Na systemie bez Georgii lub Ariala local() nie znajdzie pliku i zadziała dalsza
- * część stosu z tokenów, jak dotąd. Po zmianie fontów policz wartości ponownie.
+ * size-adjust zmierzono w przeglądarce (Edge), a nie z plików: Newsreader ma oś rozmiaru optycznego i przeglądarka
+ * wybiera jej wartość sama, więc proporcje z pliku się nie zgadzają. Miarą jest stosunek szerokości tego samego tekstu
+ * we właściwym foncie i w zastępczym: dla pogrubionego Display znak „Tacit” 600 w 24px (nagłówek strony, zgodny
+ * co do piksela), dla zwykłego tytuł 500 w 32px (h1 w 24–48px różni się o −2 do +4%, bo proporcje zmieniają się
+ * z rozmiarem), dla Sans tekst 400 i 600 w 16px. ascent- i descent-override to metryki hhea fontu Tacit podzielone
+ * przez size-adjust. Osobna para dla grubości zwykłej i pogrubionej, bo Georgia Bold i Arial Bold mają inne
+ * proporcje. Na systemie bez Georgii lub Ariala local() nie znajdzie pliku i zadziała dalsza część stosu z tokenów,
+ * jak dotąd. Po zmianie fontów zmierz wartości ponownie.
  */
 
 /* Tacit Display Fallback */
@@ -126,9 +129,9 @@
 	src: local("Georgia");
 	font-style: normal;
 	font-weight: 400 500;
-	size-adjust: 90.69%;
-	ascent-override: 81.05%;
-	descent-override: 29.22%;
+	size-adjust: 96.13%;
+	ascent-override: 76.46%;
+	descent-override: 27.57%;
 	line-gap-override: 0%;
 }
 
@@ -137,9 +140,9 @@
 	src: local("Georgia Bold"), local("Georgia-Bold");
 	font-style: normal;
 	font-weight: 600 800;
-	size-adjust: 79.97%;
-	ascent-override: 91.90%;
-	descent-override: 33.14%;
+	size-adjust: 84.34%;
+	ascent-override: 87.13%;
+	descent-override: 31.42%;
 	line-gap-override: 0%;
 }
 
@@ -149,9 +152,9 @@
 	src: local("Arial"), local("ArialMT");
 	font-style: normal;
 	font-weight: 400 500;
-	size-adjust: 98.18%;
-	ascent-override: 96.76%;
-	descent-override: 22.92%;
+	size-adjust: 103.66%;
+	ascent-override: 91.65%;
+	descent-override: 21.71%;
 	line-gap-override: 0%;
 }
 
@@ -160,8 +163,8 @@
 	src: local("Arial Bold"), local("Arial-BoldMT");
 	font-style: normal;
 	font-weight: 600 700;
-	size-adjust: 92.77%;
-	ascent-override: 102.41%;
-	descent-override: 24.25%;
+	size-adjust: 97.11%;
+	ascent-override: 97.83%;
+	descent-override: 23.17%;
 	line-gap-override: 0%;
 }
