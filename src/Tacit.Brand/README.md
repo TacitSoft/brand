@@ -15,6 +15,10 @@ Marka Tacit dla serwisu Blazor: tokeny `--tacit-*`, fonty, style komponentów `.
 @* App.razor, <head>: najpierw skrypt motywu (blokująco), skrypt kopiowania (defer), potem style *@
 <script src="_content/Tacit.Brand/tacit-theme.js"></script>
 <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
+<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
 <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />

@@ -14,7 +14,12 @@
     @* Najpierw motyw (blokująco, bez defer), potem style: inaczej strona mignie w złym motywie. *@
     <script src="_content/Tacit.Brand/tacit-theme.js"></script>
     <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>  @* przycisk „Kopiuj” w TacitCode *@
+    @* Fonty przed stylami: bez preload strona przy każdym wejściu rysuje się fontem zastępczym i po chwili
+       podmienia krój. latin-ext ma polskie litery. *@
+    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
     <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
