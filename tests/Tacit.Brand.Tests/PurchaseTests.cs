@@ -131,7 +131,20 @@ public sealed class ChoiceTests : BunitContext
 
 	[Fact]
 	public void Id_has_no_spaces_or_dots() =>
-		Assert.Equal("order-edition-tacit-nuntius-server", Css.Id("Order.Edition", "Tacit.Nuntius Server"));
+		Assert.Equal("Order_002eEdition-Tacit_002eNuntius_0020Server", Css.Id("Order.Edition", "Tacit.Nuntius Server"));
+
+	[Fact]
+	public void Id_keeps_plain_names_readable() =>
+		Assert.Equal("cart-nuntius-openapi", Css.Id("cart", "nuntius-openapi"));
+
+	[Theory]
+	[InlineData("edition", "a.b", "edition", "a-b")]
+	[InlineData("edition", "A", "edition", "a")]
+	[InlineData("edition", "a_b", "edition", "a-b")]
+	[InlineData("x-a", "b", "x", "a-b")]
+	[InlineData("x-y", null, "x", "y")]
+	public void Different_pairs_give_different_ids(string name1, string? value1, string name2, string? value2) =>
+		Assert.NotEqual(Css.Id(name1, value1), Css.Id(name2, value2));
 }
 
 public sealed class PriceTests : BunitContext

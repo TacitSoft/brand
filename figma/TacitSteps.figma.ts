@@ -13,7 +13,8 @@ const steps = instance
 			? [{ label: node.getString('Etykieta'), current: node.getEnum('State', { Done: false, Current: true, Upcoming: false }) }]
 			: [],
 	)
-const items = steps.map((step) => `"${step.label}"`).join(', ')
+// A C# string literal: JSON.stringify escapes quotes, backslashes and line breaks the same way C# reads them.
+const items = steps.map((step) => JSON.stringify(step.label)).join(', ')
 const current = Math.max(1, steps.findIndex((step) => step.current) + 1)
 
 const example = figma.code`<TacitSteps Items="@([${items}])" Current="${String(current)}" />`

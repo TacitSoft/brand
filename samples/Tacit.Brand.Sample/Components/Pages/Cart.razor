@@ -62,6 +62,10 @@
         new("pretiorum", "Tacit.Pretiorum", "Subskrypcja roczna · każda nowa wersja · odnawiana co rok", 990, "990 zł", "netto / rok", "1 217,70 zł brutto (VAT 23%)", Before: "1 240 zł", Discount: "−20%"),
     ];
 
+    // Wariant Pretiorum z kafelków nad listą: wybrany kafelek i pozycja koszyka mówią to samo.
+    private static readonly Line perpetual =
+        new("pretiorum", "Tacit.Pretiorum", "Licencja wieczysta · wersje 1.x · aktualizacje przez 12 miesięcy", 1200, "1 200 zł", "netto, jednorazowo", "1 476 zł brutto (VAT 23%)");
+
     [SupplyParameterFromForm(FormName = "cart")] private string? Remove { get; set; }
     [SupplyParameterFromForm(FormName = "cart", Name = "variant")] private string? Variant { get; set; }
 
@@ -71,5 +75,8 @@
 
     // Usunięcie wersji usuwa też jej dodatki (identyfikator dodatku zaczyna się od identyfikatora wersji).
     protected override void OnParametersSet() =>
-        lines = all.Where(l => Remove is null || (l.Id != Remove && !l.Id.StartsWith(Remove + "-", StringComparison.Ordinal))).ToList();
+        lines = all
+            .Select(l => l.Id == "pretiorum" && Variant == "perpetual" ? perpetual : l)
+            .Where(l => Remove is null || (l.Id != Remove && !l.Id.StartsWith(Remove + "-", StringComparison.Ordinal)))
+            .ToList();
 }

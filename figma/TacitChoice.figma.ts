@@ -18,7 +18,8 @@ const price = instance.getBoolean('Pokaż cenę')
 const tagLabels = instance.getBoolean('Pokaż zawartość')
 	? instance
 			.findLayers((node) => node.type === 'INSTANCE' && node.name === 'TacitTag')
-			.flatMap((node) => (node.type === 'INSTANCE' ? [`"${node.getString('Label')}"`] : []))
+			// A C# string literal: JSON.stringify escapes quotes, backslashes and line breaks the same way C# reads them.
+			.flatMap((node) => (node.type === 'INSTANCE' ? [JSON.stringify(node.getString('Label'))] : []))
 			.join(', ')
 	: ''
 const includes = tagLabels ? ` Includes="@([${tagLabels}])"` : ''
