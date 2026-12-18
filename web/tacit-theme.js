@@ -27,7 +27,8 @@
  * „Motyw: Jasny” i ikonę (data-current) ustawia mu ten skrypt, a etykiety bierze z przycisków grupy.
  *
  * Przy okazji rozwijane w nagłówku (<details> w .t-header): Escape zamyka otwarte i oddaje fokus jego
- * przyciskowi, a kliknięcie obok zamyka. Otwarte jest najwyżej jedno dzięki wspólnemu name="t-header".
+ * przyciskowi, a kliknięcie obok zamyka. Język i konto mają wspólne name="t-header",
+ * więc otwarte jest najwyżej jedno z nich; menu ☰ nie ma name, bo język siedzi w nim.
  */
 (() => {
 	const KEYS = {
