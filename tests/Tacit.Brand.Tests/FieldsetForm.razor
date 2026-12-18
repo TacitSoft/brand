@@ -1,0 +1,27 @@
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@using Tacit.Brand
+
+@* Formularz testowy: wymagana grupa opcji z legendą z [Display] i podpowiedzią. *@
+<EditForm Model="Model" OnValidSubmit="() => Submitted = true">
+    <DataAnnotationsValidator />
+    <TacitValidationSummary />
+    <TacitFieldset For="() => Model.Kind" Hint="Można zmienić przy odnowieniu." Required>
+        <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" @bind-Selected="Model.Kind" />
+        <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" @bind-Selected="Model.Kind" />
+    </TacitFieldset>
+    <TacitButton Type="submit" Variant="TacitButtonVariant.Primary">Dalej</TacitButton>
+</EditForm>
+
+@code {
+    public KindModel Model { get; } = new();
+
+    public bool Submitted { get; private set; }
+
+    public sealed class KindModel
+    {
+        [Display(Name = "Rodzaj zakupu")]
+        [Required(ErrorMessage = "Wybierz rodzaj zakupu.")]
+        public string? Kind { get; set; }
+    }
+}

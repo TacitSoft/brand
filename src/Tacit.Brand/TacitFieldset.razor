@@ -1,0 +1,171 @@
+@using System.ComponentModel
+@using System.ComponentModel.DataAnnotations
+@implements IDisposable
+@*
+    Grupa opcji .t-fieldset: <fieldset> z <legend>, podpowiedzią i błędem grupy połączonymi przez aria-describedby,
+    więc czytnik ekranu czyta je razem z pytaniem (WCAG 1.3.1, 3.3.1, 3.3.2). Opcje (TacitRadio, TacitChoice,
+    TacitCheck) idą w treść. Działa z EditForm (błędy z EditContext dla pola z For) i bez niego (parametr Error).
+
+    <TacitFieldset Legend="Rodzaj zakupu" Hint="Można zmienić przy odnowieniu." Required>
+        <div class="t-cluster">
+            <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" @bind-Selected="kind" />
+            <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" @bind-Selected="kind" />
+        </div>
+    </TacitFieldset>
+
+    W EditForm:  <TacitFieldset For="() => model.Kind">…</TacitFieldset>  (legenda z [Display(Name = …)], błąd z walidacji,
+    a TacitValidationSummary linkuje błąd do grupy).
+
+    Small: legenda w rozmiarze etykiety pola (.t-label) zamiast nagłówka sekcji, gdy grupa jest jednym z pól
+    formularza, np. zakresy na ekranie zgody. Required daje tylko gwiazdkę: <fieldset> nie przyjmuje aria-required,
+    więc regułę daje model albo required na kontrolkach.
+*@
+
+<fieldset @attributes="AdditionalAttributes" class="@Css.Join("t-fieldset", Small ? "t-fieldset--small" : null, Css.From(AdditionalAttributes))"
+          id="@fieldsetId" aria-describedby="@describedBy" aria-invalid="@(messages.Count > 0 ? "true" : null)"
+          tabindex="@(messages.Count > 0 && fieldsetId is not null ? "-1" : null)">
+    <legend data-required="@Required">@legendText</legend>
+    @if (!string.IsNullOrEmpty(Hint))
+    {
+        <span class="t-hint" id="@HintId">@Hint</span>
+    }
+    @if (messages.Count > 0)
+    {
+        <span class="t-error" id="@ErrorId">@string.Join(" ", messages)</span>
+    }
+    @ChildContent
+</fieldset>
+
+@code {
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
+    /// <summary>
+    /// Pytanie grupy w <c>&lt;legend&gt;</c>. Domyślnie z <see cref="DisplayAttribute"/>, a potem z
+    /// <see cref="DisplayNameAttribute"/> pola z <see cref="For"/>.
+    /// </summary>
+    [Parameter] public string? Legend { get; set; }
+
+    /// <summary>Podpowiedź pod legendą: co wybrać i co z tego wynika.</summary>
+    [Parameter] public string? Hint { get; set; }
+
+    /// <summary>Błąd podany ręcznie, np. bez EditForm albo z odpowiedzi serwera. Dokleja się do błędów walidacji.</summary>
+    [Parameter] public string? Error { get; set; }
+
+    /// <summary>Grupa wymagana: gwiazdka przy legendzie.</summary>
+    [Parameter] public bool Required { get; set; }
+
+    /// <summary>Legenda w rozmiarze etykiety pola zamiast nagłówka sekcji.</summary>
+    [Parameter] public bool Small { get; set; }
+
+    /// <summary>Pole modelu, z którego biorą się błędy walidacji, legenda i domyślny identyfikator.</summary>
+    [Parameter] public Expression<Func<object?>>? For { get; set; }
+
+    /// <summary>
+    /// Identyfikator grupy. Domyślnie z typu modelu i nazwy pola z <see cref="For"/>. Bez obu podpowiedź i błąd
+    /// dostają identyfikatory z legendy.
+    /// </summary>
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter, EditorRequired] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private EditContext? subscribedContext;
+    private FieldIdentifier? fieldId;
+    private List<string> messages = [];
+    private string legendText = "";
+    private string? fieldsetId;
+    private string? describedBy;
+
+    // Bez Id i For identyfikatory podpowiedzi i błędu biorą się z legendy, bo aria-describedby musi w coś wskazać.
+    private string BaseId => fieldsetId ?? Css.Id("fieldset", legendText);
+    private string HintId => BaseId + "-hint";
+    private string ErrorId => BaseId + "-error";
+
+    protected override void OnParametersSet()
+    {
+        var previous = fieldId;
+        fieldId = For is null ? null : FieldIdentifier.Create(For);
+
+        if (!ReferenceEquals(EditContext, subscribedContext))
+        {
+            Detach(previous);
+            subscribedContext = EditContext;
+            if (subscribedContext is not null)
+            {
+                subscribedContext.OnValidationStateChanged += OnValidationStateChanged;
+            }
+        }
+        else if (previous is { } p && subscribedContext is not null && !p.Equals(fieldId))
+        {
+            TacitFieldRegistry.Find(subscribedContext)?.Remove(p);
+        }
+
+        fieldsetId = Id ?? (fieldId is { } f ? TacitField.DefaultId(f) : null);
+
+        if (subscribedContext is not null && fieldId is { } field)
+        {
+            TacitFieldRegistry.For(subscribedContext).Set(field, fieldsetId!);
+        }
+
+        legendText = ResolveLegend();
+        Refresh();
+    }
+
+    private string ResolveLegend()
+    {
+        if (!string.IsNullOrWhiteSpace(Legend))
+        {
+            return Legend;
+        }
+        if (fieldId is { } f && TacitField.DisplayNameOf(f) is { } name)
+        {
+            return name;
+        }
+        throw new InvalidOperationException(For is null
+            ? $"{nameof(TacitFieldset)} wymaga parametru {nameof(Legend)}: bez legendy czytnik ekranu nie powie, na jakie pytanie odpowiadają opcje."
+            : $"{nameof(TacitFieldset)} dla pola '{fieldId!.Value.FieldName}' wymaga parametru {nameof(Legend)} albo atrybutu [Display(Name = …)] lub [DisplayName] na polu modelu.");
+    }
+
+    private void Refresh()
+    {
+        messages = CollectMessages();
+        var ids = Css.Join(string.IsNullOrEmpty(Hint) ? null : HintId, messages.Count > 0 ? ErrorId : null);
+        describedBy = ids.Length > 0 ? ids : null;
+    }
+
+    private void OnValidationStateChanged(object? sender, ValidationStateChangedEventArgs e)
+    {
+        Refresh();
+        StateHasChanged();
+    }
+
+    private List<string> CollectMessages()
+    {
+        var result = new List<string>();
+        if (EditContext is not null && fieldId is { } f)
+        {
+            result.AddRange(EditContext.GetValidationMessages(f));
+        }
+        if (!string.IsNullOrWhiteSpace(Error))
+        {
+            result.Add(Error);
+        }
+        return result;
+    }
+
+    private void Detach(FieldIdentifier? registered)
+    {
+        if (subscribedContext is null)
+        {
+            return;
+        }
+        subscribedContext.OnValidationStateChanged -= OnValidationStateChanged;
+        if (registered is { } r)
+        {
+            TacitFieldRegistry.Find(subscribedContext)?.Remove(r);
+        }
+    }
+
+    public void Dispose() => Detach(fieldId);
+}

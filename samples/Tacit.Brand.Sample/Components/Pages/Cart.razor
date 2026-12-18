@@ -13,15 +13,14 @@
     <div class="t-split">
         <form method="post" @formname="cart" @onsubmit="() => { }" data-enhance class="t-stack" style="--tacit-stack-gap: var(--tacit-space-6)">
             <AntiforgeryToken />
-            <fieldset class="t-fieldset">
-                <legend>Tacit.Pretiorum – wariant</legend>
+            <TacitFieldset Legend="Tacit.Pretiorum – wariant">
                 <div class="t-choices t-choices--columns">
                     <TacitChoice Name="variant" Value="perpetual" Title="Licencja wieczysta" Description="Wersje 1.x na zawsze, aktualizacje przez 12 miesięcy."
                                  Price="1 200 zł" Period="netto, jednorazowo" Selected="@(Variant ?? "yearly")" />
                     <TacitChoice Name="variant" Value="yearly" Title="Subskrypcja roczna" Description="Każda nowa wersja przez cały okres. Odnawiana co rok, można wyłączyć."
                                  Price="990 zł" Period="netto / rok" Selected="@(Variant ?? "yearly")" />
                 </div>
-            </fieldset>
+            </TacitFieldset>
 
             <section aria-labelledby="cart-lines">
                 <h2 id="cart-lines">Pozycje (@lines.Count)</h2>

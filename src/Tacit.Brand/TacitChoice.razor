@@ -3,14 +3,13 @@
     i ceną. Klikalny jest cały kafelek, ale nazwą kontrolki jest sam tytuł; opis, powód i cenę czytnik ekranu
     dostaje przez aria-describedby. Zaznaczenie pokazuje CSS (:has(:checked)), więc działa też w statycznym SSR.
 
-    <fieldset class="t-fieldset">
-        <legend>Wersja</legend>
+    <TacitFieldset Legend="Wersja">
         <div class="t-choices">
             <TacitChoice Name="edition" Value="client" Title="Klient" Price="690 zł" Period="netto" @bind-Selected="edition" />
             <TacitChoice Name="edition" Value="all" Title="Całość" Price="1 690 zł" Period="netto" Saving="Taniej o 290 zł"
                          Includes="@(["Klient", "Serwer"])" @bind-Selected="edition" />
         </div>
-    </fieldset>
+    </TacitFieldset>
 
     <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Price="390 zł" Period="netto"
                  DisabledReason="@(edition == "client" ? "Wymaga wersji Serwer albo Całość." : null)" @bind-Checked="openApi" />
