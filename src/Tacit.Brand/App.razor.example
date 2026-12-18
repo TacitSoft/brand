@@ -11,24 +11,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <base href="/" />
 
-    @* Najpierw motyw (blokująco, bez defer), potem style: inaczej strona mignie w złym motywie. *@
-    <script src="_content/Tacit.Brand/tacit-theme.js"></script>
-    <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>  @* przycisk „Kopiuj” w TacitCode *@
-    @* Fonty przed stylami: bez preload strona przy każdym wejściu rysuje się fontem zastępczym i po chwili
-       podmienia krój. latin-ext ma polskie litery. *@
-    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
-    <link rel="stylesheet" href="@Assets["Tacit.Web.styles.css"]" />  @* izolowane style komponentów *@
-
-    <meta name="theme-color" content="#1F3A5F" />  @* kolor paska przeglądarki = granat nagłówka *@
-    <link rel="icon" href="_content/Tacit.Brand/icons/favicon.ico" sizes="32x32" />
-    <link rel="icon" href="_content/Tacit.Brand/icons/icon-rounded.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="_content/Tacit.Brand/icons/icon-rounded-180.png" />
+    @* Zasoby marki we właściwej kolejności: skrypt motywu (blokująco), skrypt kopiowania, preload fontów, style,
+       kolor paska i ikony. Adresy od korzenia aplikacji, więc działa też bez <base href>. *@
+    <TacitHead />
+    <link rel="stylesheet" href="@Assets["Tacit.Web.styles.css"]" />  @* izolowane style komponentów, po stylach marki *@
     <ImportMap />
     <HeadOutlet />
 </head>

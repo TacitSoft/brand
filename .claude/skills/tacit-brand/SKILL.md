@@ -29,20 +29,13 @@ This skill covers **consuming** `Tacit.Brand`: hosts and libraries that render T
 @* _Imports.razor *@
 @using Tacit.Brand
 
-@* App.razor, <head>: the theme script first and blocking (no flash), then the font preloads, then fonts → tokens → site *@
-<script src="_content/Tacit.Brand/tacit-theme.js"></script>
-<script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
-<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
+@* App.razor, <head>: the brand assets in their order, then the app's own styles, then <HeadOutlet /> *@
+<TacitHead />
 ```
 
 - Remove Bootstrap and `app.css` styling from the Blazor template. Two design systems mean two sources of truth.
-- Icons are under `_content/Tacit.Brand/icons/`. `MapStaticAssets` and `@Assets[...]` fingerprint and compress the files; no bundler is needed.
+- `<TacitHead />` renders, in this order: `tacit-theme.js` blocking (without it the page flashes in the wrong theme), `tacit-copy.js` deferred, a preload of the four Latin fonts (`newsreader-latin`, `newsreader-latin-ext`, `public-sans-latin`, `public-sans-latin-ext`; without it every page load paints with the fallback font and swaps a moment later), the stylesheets fonts → tokens → site through `Assets[...]`, the theme colour and the icons. URLs start at the app root (with `PathBase`), not at `<base href>`, so it also works on pages with CSP `base-uri 'none'`. `CopyScript`, `PreloadFonts` and `Icons` (all `true`) turn off parts the app supplies itself. Put the app's own styles after it and `<HeadOutlet />` last.
+- Icons are under `_content/Tacit.Brand/icons/` (`TacitHead` links `favicon.ico`, `icon-rounded.svg` and `icon-rounded-180.png`). `MapStaticAssets` and `@Assets[...]` fingerprint and compress the files; no bundler is needed.
 - `MainLayout` follows `App.razor.example`: `.t-page` with `<TacitSkipLink />` first, `<TacitHeader Links>` (brand, main nav, `ThemeSwitch`) holding `<TacitLanguageSwitch Items Current>` in `<ChildContent>` and the account in `<Account>`, then `<main id="main" tabindex="-1" class="t-wrap t-main">` and `<TacitFooter Links>`. Do not hand-write `.t-header` or `.t-footer` markup. For translated theme labels pass `ShowThemeSwitch="false"` and put your own `<ThemeSwitch …/>` last in the header content (after the language); `NavLabel` must differ from the area menu's `Label`.
 - The header is sticky and one row from 64em; below that it wraps into two rows and scrolls away. From 36em the bar reads language, theme, account: the language is one "🌐 PL ▾" button with a list of native names, the theme is one round icon that cycles light → dark → system (`tacit-theme.js` names it "Motyw: Jasny"), the account opens a card. From 80em a decorative trace miniature appears before `.t-header__end`; it is CSS only, needs no markup and yields space first when the header is crowded.
 - The account goes in the header's `<Account>` slot inside `<AuthorizeView>` (the package has no authorization dependency). Signed in: `<TacitAccountMenu Name Email AccountHref LogoutAction />` — the initials and name open a card with the e-mail, "Moje konto" and logout (a POST form with an antiforgery token; the app's endpoint validates it — never a logout link, never a separate logout button in the bar). Guest: `<TacitAccountLink Href Text="Zaloguj się" />`. An empty name (`Identity.Name` null with JWT/OIDC) falls back to `Label`/`FallbackText` ("Konto"); translate the texts in multilingual apps.
@@ -217,7 +210,7 @@ Out of scope of the package: WebAssembly/Auto render modes are not tested; there
 
 ## Review checklist
 
-- [ ] The host loads `tacit-theme.js` (blocking, first), `tacit-copy.js` (defer), preloads the four Latin fonts (`newsreader-latin`, `newsreader-latin-ext`, `public-sans-latin`, `public-sans-latin-ext`) and then fonts → tokens → site, through `@Assets[...]`; no Bootstrap or second design system.
+- [ ] `App.razor` has `<TacitHead />` in `<head>` before the app's own styles, not a hand-written list of Tacit.Brand scripts, preloads and styles; no Bootstrap or second design system.
 - [ ] Module libraries ship only scoped `*.razor.css` and link no global stylesheet.
 - [ ] No hex, `rgb()`, `hsl()` or named colour in scoped CSS; only semantic `var(--tacit-color-…)` tokens. TBRAND001 is an error in libraries with UI.
 - [ ] The header has the theme switch, a language switch with `lang`/`hreflang` and an account link whose label is never empty.

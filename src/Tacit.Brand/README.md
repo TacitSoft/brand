@@ -12,17 +12,12 @@ Marka Tacit dla serwisu Blazor: tokeny `--tacit-*`, fonty, style komponentów `.
 ```
 
 ```razor
-@* App.razor, <head>: najpierw skrypt motywu (blokująco), skrypt kopiowania (defer), potem style *@
-<script src="_content/Tacit.Brand/tacit-theme.js"></script>
-<script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
-<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
-<link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
+@* App.razor, <head> *@
+<TacitHead />
+@* style aplikacji (np. Tacit.Web.styles.css) po TacitHead, potem <HeadOutlet /> *@
 ```
+
+`<TacitHead />` wstawia zasoby marki w kolejności, od której zależy wygląd: `tacit-theme.js` blokująco (inaczej strona mignie w złym motywie), `tacit-copy.js` z `defer`, preload czterech fontów łacińskich (bez niego strona przy każdym wejściu rysuje się fontem zastępczym i po chwili podmienia krój), style fonty → tokeny → `tacit-site.css` przez `@Assets[...]`, kolor paska przeglądarki i ikony. Adresy są od korzenia aplikacji (z `PathBase`), a nie względne do `<base href>`, więc komponent działa też na stronach z CSP `base-uri 'none'`. Parametry `CopyScript`, `PreloadFonts` i `Icons` (domyślnie `true`) wyłączają części, które aplikacja dostarcza sama.
 
 Ikony są pod `_content/Tacit.Brand/icons/` (`favicon.ico`, `icon-rounded.svg`, `icon-rounded-180.png`, `-192`, `-512`).
 
