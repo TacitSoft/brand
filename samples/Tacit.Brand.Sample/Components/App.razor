@@ -4,18 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <base href="/" />
-    <script src="_content/Tacit.Brand/tacit-theme.js"></script>
-    <script src="_content/Tacit.Brand/tacit-copy.js" defer></script>
-    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="_content/Tacit.Brand/fonts/public-sans-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-fonts.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-tokens.css"]" />
-    <link rel="stylesheet" href="@Assets["_content/Tacit.Brand/tacit-site.css"]" />
+    <TacitHead />
     @* Style izolowane, w tym QuickGrid. Po tacit-site.css, tak jak w szablonie Blazora. *@
     <link rel="stylesheet" href="@Assets["Tacit.Brand.Sample.styles.css"]" />
-    <link rel="icon" href="_content/Tacit.Brand/icons/icon-rounded.svg" type="image/svg+xml" />
     <ImportMap />
     <HeadOutlet />
 </head>
