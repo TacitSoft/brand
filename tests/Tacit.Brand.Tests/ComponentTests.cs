@@ -189,7 +189,7 @@ public sealed class HeaderTests : BunitContext
 		var cut = Render<TacitHeader>(p => p.AddChildContent("<span id=\"end\">koniec</span>"));
 
 		var menu = cut.Find("header > .t-header__inner > details.t-header__menu");
-		Assert.Equal("t-header", menu.GetAttribute("name"));
+		Assert.False(menu.HasAttribute("name"));
 		var button = menu.QuerySelector(":scope > summary.t-header__menu-button")!;
 		Assert.Equal("Menu", button.QuerySelector(".t-visually-hidden")!.TextContent);
 		Assert.Equal("true", button.QuerySelector("svg")!.GetAttribute("aria-hidden"));
@@ -209,6 +209,38 @@ public sealed class HeaderTests : BunitContext
 		var account = cut.Find("header > .t-header__inner > details.t-header__menu + .t-header__account");
 		Assert.NotNull(account.QuerySelector(":scope > #account"));
 		Assert.Empty(cut.FindAll(".t-header__menu #account"));
+	}
+
+	[Fact]
+	public void Language_and_account_open_inside_the_open_phone_menu()
+	{
+		// KAN-603: <details> o tej samej nazwie zamykają się nawzajem. Gdyby menu ☰ było w grupie języka,
+		// otwarcie języka na telefonie zamknęłoby menu, a z nim listę języków.
+		var cut = Render<TacitHeader>(p => p
+			.AddChildContent<TacitLanguageSwitch>(l => l
+				.Add(x => x.Items, [new TacitLanguage("pl", "/pl/"), new TacitLanguage("en", "/en/")])
+				.Add(x => x.Current, "pl"))
+			.Add(h => h.Account, b =>
+			{
+				b.OpenComponent<TacitAccountMenu>(0);
+				b.AddAttribute(1, nameof(TacitAccountMenu.Name), "Anna Nowak");
+				b.AddAttribute(2, nameof(TacitAccountMenu.LogoutAction), "/konto/wyloguj");
+				b.CloseComponent();
+			}));
+
+		var language = cut.Find(".t-header__menu details.t-language-switch");
+		var account = cut.Find(".t-header__account > details.t-account-menu");
+		Assert.Equal("t-header", language.GetAttribute("name"));
+		Assert.Equal(language.GetAttribute("name"), account.GetAttribute("name"));
+		foreach (var details in cut.FindAll("header details"))
+		{
+			var name = details.GetAttribute("name");
+			for (var parent = details.ParentElement; parent is not null; parent = parent.ParentElement)
+			{
+				if (parent.LocalName == "details" && name is not null)
+					Assert.NotEqual(name, parent.GetAttribute("name"));
+			}
+		}
 	}
 
 	[Theory]

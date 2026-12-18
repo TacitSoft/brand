@@ -455,12 +455,13 @@
 	}
 
 	/* Przełączniki po prawej (ADR-C-0047), w kolejności: język, motyw, konto. Znacznik:
-	   <details class="t-header__menu" name="t-header"><summary class="t-header__menu-button"><svg>☰</svg>
+	   <details class="t-header__menu"><summary class="t-header__menu-button"><svg>☰</svg>
 	     <span class="t-visually-hidden">Menu</span></summary><div class="t-header__end">[język][motyw]</div></details>
 	   <div class="t-header__account">[konto]</div>
 	   Od 36em ::details-content pokazuje treść zamkniętego menu w belce, bez przycisku. Poniżej 36em w belce są
-	   tylko przyciski menu i konta, a menu otwiera się pod belką jako panel. Rozwijane w belce (menu, język, konto)
-	   mają wspólne name="t-header", więc otwarte jest najwyżej jedno. Przeglądarka bez ::details-content zostawia
+	   tylko przyciski menu i konta, a menu otwiera się pod belką jako panel. Język i konto mają wspólne
+	   name="t-header", więc otwarte jest najwyżej jedno z nich. Menu nie ma name, bo język siedzi w nim: w jednej
+	   grupie otwarcie języka zamykałoby menu razem z językiem (KAN-603). Przeglądarka bez ::details-content zostawia
 	   przycisk menu także na szerokim ekranie, więc przełączniki nadal są osiągalne. Bez JS; Escape i kliknięcie
 	   obok dokłada tacit-theme.js. */
 	.t-header__menu {
