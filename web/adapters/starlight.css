@@ -358,9 +358,11 @@ mobile-starlight-toc nav {
 	background: var(--tacit-color-surface);
 }
 
+/* Starlight daje summary stałą wysokość --sl-mobile-toc-height (48 px, border-box), więc bez pionowego paddingu:
+   ramka 36 px mieści się w pasku, a align-items: center ją wyśrodkowuje. */
 mobile-starlight-toc summary {
 	gap: var(--tacit-space-3);
-	padding: var(--tacit-space-2) var(--tacit-space-4);
+	padding: 0 var(--tacit-space-4);
 	border-bottom: var(--tacit-border-width) solid var(--tacit-color-line);
 	font-size: var(--tacit-text-sm);
 }
@@ -371,16 +373,16 @@ mobile-starlight-toc .toggle {
 	color: var(--tacit-color-fg);
 }
 
+/* Blok, a nie flex: tylko w bloku działa wielokropek Starlight (text-overflow: ellipsis) dla długiego tytułu.
+   Wysokość 36 px daje line-height, prawy padding zostawia miejsce na szewron. */
 mobile-starlight-toc .display-current {
 	order: 1;
 	flex: 1;
-	display: flex;
-	align-items: center;
 	min-width: 0;
-	min-height: var(--tacit-target-min-compact);
 	padding-inline: var(--tacit-space-3) calc(var(--tacit-space-3) + 1rem + var(--tacit-space-2));
 	border: var(--tacit-border-width) solid var(--tacit-color-line-strong);
 	border-radius: var(--tacit-radius);
+	line-height: calc(var(--tacit-target-min-compact) - 2 * var(--tacit-border-width));
 	font-weight: 400;
 	color: var(--tacit-color-fg-muted);
 }
