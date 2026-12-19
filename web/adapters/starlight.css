@@ -305,15 +305,18 @@ nav.sidebar ul.top-level summary .caret {
 }
 
 /* Pozycje grupy: linia line po lewej przy krawędzi grupy, wcięcie space/3, odstęp space/1. */
-nav.sidebar ul.top-level ul li {
-	margin-inline-start: 0;
+nav.sidebar ul.top-level ul {
+	display: grid;
+	gap: var(--tacit-space-1);
 	padding-inline-start: var(--tacit-space-3);
 	border-inline-start: var(--tacit-border-width) solid var(--tacit-color-line);
 }
 
-nav.sidebar ul.top-level ul {
-	display: grid;
-	gap: var(--tacit-space-1);
+/* Starlight rysuje linię na każdej pozycji osobno, więc odstęp między pozycjami by ją przerywał. */
+nav.sidebar ul.top-level ul li {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: 0;
 }
 
 /* TacitDocsToc (od 72em): nagłówek SemiBold 14 fg, lista z linią po lewej. */
