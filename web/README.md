@@ -219,7 +219,7 @@ import './tacit-theme-sync.js';
 | `.t-badge` + `--accent`, `--success`, `--danger`, `.t-tags` | Odznaki i tagi (`<TacitBadge Tone>`, `<TacitTags Items>`) |
 | `.t-chips`, `.t-chip`, `.t-chip__count` | Filtry (`<TacitChips>`): przycisk z `aria-pressed` albo link z `aria-current="true"` |
 | `.t-field`, `.t-label`, `.t-hint`, `.t-error`, `.t-input`, `.t-select`, `.t-textarea`, `.t-check`, `.t-search` | Formularze. Obsługują też klasy z `EditForm` (`.invalid`, `.validation-message`, `.validation-errors`). Podsumowanie błędów `<TacitValidationSummary>` to `.t-callout.t-callout--danger.validation-errors` z ikoną; `<ul class="validation-errors">` z Blazora wygląda tak samo, bez ikony |
-| `.t-fieldset` | Grupa opcji: `<fieldset>` bez ramki, `<legend>` jak mały nagłówek |
+| `.t-fieldset` + `--small` | Grupa opcji (`<TacitFieldset>`): `<fieldset>` bez ramki, `<legend>` jak mały nagłówek, a z `--small` jak etykieta pola; `.t-hint` i `.t-error` grupy pod legendą |
 | `.t-choices` + `--columns`, `.t-choice` | Kafelki wyboru (`<TacitChoice>`), cały klikalny, zaznaczenie przez `:has(:checked)` |
 | `.t-price` + `--sm` | Cena z okresem, brutto i rabatem (`<TacitPrice>`) |
 | `.t-cart`, `.t-cart__line` + `--addon` | Lista pozycji koszyka (`<TacitCartLine>`) |

@@ -15,17 +15,14 @@
 
     <div class="t-split">
         <div class="t-stack" style="--tacit-stack-gap: var(--tacit-space-8)">
-            <fieldset class="t-fieldset">
-                <legend>Rodzaj zakupu</legend>
+            <TacitFieldset Legend="Rodzaj zakupu">
                 <div class="t-cluster" style="--tacit-cluster-gap: var(--tacit-space-4) var(--tacit-space-8)">
                     <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" Hint="Wersje 1.x na zawsze, aktualizacje przez 12 miesięcy." @bind-Selected="kind" />
                     <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" Hint="Każda nowa wersja, dopóki trwa subskrypcja." @bind-Selected="kind" />
                 </div>
-            </fieldset>
+            </TacitFieldset>
 
-            <fieldset class="t-fieldset" aria-describedby="edition-hint">
-                <legend>Wersja</legend>
-                <span class="t-hint" id="edition-hint">Każda wersja zawiera Tacit.Nuntius (kontrakty i generator).</span>
+            <TacitFieldset Id="edition" Legend="Wersja" Hint="Każda wersja zawiera Tacit.Nuntius (kontrakty i generator).">
                 <div class="t-choices">
                     <TacitChoice Name="edition" Value="client" Title="Klient" Description="Wywołujesz usługi opisane kontraktem: typowany klient HTTP z ponawianiem."
                                  Includes="@(["Client", "Client.Resilience"])" Price="@Money(690)" Period="@Period" Selected="@edition" SelectedChanged="SelectEdition" />
@@ -34,18 +31,16 @@
                     <TacitChoice Name="edition" Value="all" Title="Całość" Description="Klient i serwer razem, gdy masz obie strony komunikacji."
                                  Includes="@(["Klient", "Serwer"])" Price="@Money(1690)" Period="@Period" Saving="@($"Taniej o {Money(290)}")" Selected="@edition" SelectedChanged="SelectEdition" />
                 </div>
-            </fieldset>
+            </TacitFieldset>
 
-            <fieldset class="t-fieldset" aria-describedby="addons-hint">
-                <legend>Dodatki do serwera</legend>
-                <span class="t-hint" id="addons-hint">Dostępne z wersją Serwer albo Całość.</span>
+            <TacitFieldset Id="addons" Legend="Dodatki do serwera" Hint="Dostępne z wersją Serwer albo Całość.">
                 <div class="t-choices">
                     <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Description="Dokument OpenAPI z kontraktu, bez ręcznych adnotacji."
                                  Includes="@(["Server.OpenApi"])" Price="@Money(390)" Period="@Period" DisabledReason="@AddOnReason" @bind-Checked="openApi" />
                     <TacitChoice Type="TacitChoiceType.Check" Name="idempotency" Title="Kontrola idempotencji w SQL Server" Description="Powtórzone żądanie z tym samym Idempotency-Key zwraca zapisaną odpowiedź."
                                  Includes="@(["Server.SqlServer"])" Price="@Money(490)" Period="@Period" DisabledReason="@AddOnReason" @bind-Checked="idempotency" />
                 </div>
-            </fieldset>
+            </TacitFieldset>
         </div>
 
         <aside aria-label="Twój wybór">

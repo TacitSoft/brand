@@ -2,15 +2,14 @@
     Przycisk opcji: <input type="radio"> w etykiecie .t-check, z opisem połączonym przez aria-describedby. Wygląda
     i układa się jak TacitCheck. Opcja z ceną, zawartością albo powodem niedostępności to TacitChoice.
 
-    Grupa opcji to zawsze <fieldset> z <legend>: bez niej czytnik ekranu nie powie, na jakie pytanie odpowiadają.
+    Grupa opcji to zawsze TacitFieldset z legendą: bez niej czytnik ekranu nie powie, na jakie pytanie odpowiadają.
 
-    <fieldset class="t-fieldset">
-        <legend>Rodzaj zakupu</legend>
+    <TacitFieldset Legend="Rodzaj zakupu">
         <div class="t-cluster">
             <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" Hint="Wersje 1.x na zawsze." @bind-Selected="kind" />
             <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" @bind-Selected="kind" />
         </div>
-    </fieldset>
+    </TacitFieldset>
 
     Opcje jednej grupy mają to samo Name i to samo Selected. W statycznym SSR zamiast @bind-Selected podaj
     Selected="@Kind", a wybór odczytaj z formularza pod nazwą Name.

@@ -1651,7 +1651,8 @@
 
 	/* Pole wymagane: gwiazdka jest dodatkiem wizualnym; w znaczniku daj też required/aria-required. */
 	.t-label[data-required]::after,
-	.t-check[data-required] > .t-check__text::after {
+	.t-check[data-required] > .t-check__text::after,
+	.t-fieldset > legend[data-required]::after {
 		content: " *";
 		color: var(--tacit-color-danger);
 	}
@@ -1841,9 +1842,30 @@
 		line-height: var(--tacit-leading-snug);
 	}
 
+	/* Small (<TacitFieldset Small>): legenda jak etykieta pola, gdy grupa jest jednym z pól formularza. */
+	.t-fieldset--small > legend {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	/* Podpowiedź i błąd grupy stoją pod legendą, blisko niej (space-1), a opcje dopiero po space-3. */
+	.t-fieldset > legend:has(+ .t-hint, + .t-error),
+	.t-fieldset > .t-hint:has(+ .t-error) {
+		margin-bottom: var(--tacit-space-1);
+	}
+
 	.t-fieldset > .t-hint {
 		display: block;
+	}
+
+	.t-fieldset > .t-hint,
+	.t-fieldset > .t-error {
 		margin-bottom: var(--tacit-space-3);
+	}
+
+	/* Fokus z linku w TacitValidationSummary (tabindex="-1"): sama grupa nie jest celem klawiatury. */
+	.t-fieldset[tabindex="-1"]:focus {
+		outline: none;
 	}
 
 	/* Kafelki jeden pod drugim, a z --columns obok siebie, gdy się mieszczą. */

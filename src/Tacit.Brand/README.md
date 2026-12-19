@@ -32,6 +32,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitTable>` | `.t-table`, `.t-empty` | Tabela danych przewijana w poziomie i osiągalna klawiaturą, ze stanem pustym |
 | `<TacitField>` | `.t-field`, `.t-label`, `.t-hint`, `.t-error` | Pole formularza: etykieta, podpowiedź i błąd połączone z kontrolką, zgodne z `EditForm` |
 | `<TacitCheck>` | `.t-field--check`, `.t-check` | Pole wyboru w formularzu: kontrolka w etykiecie, te same parametry co `TacitField` |
+| `<TacitFieldset>` | `.t-fieldset` + `--small` | Grupa opcji: `<fieldset>` z legendą, podpowiedzią i błędem grupy połączonymi z grupą, zgodna z `EditForm` |
 | `<TacitSearch>` | `.t-search` | Pole wyszukiwania z lupą i ukrytą etykietą |
 | `<TacitValidationSummary>` | `.validation-errors` | Podsumowanie błędów z linkami do pól, z fokusem po nieudanym wysłaniu |
 | `<TacitButton>` | `.t-btn` | Przycisk (`<button>`) albo link w wyglądzie przycisku (`<a>`) |
@@ -55,7 +56,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitAvatar>` | `.t-avatar` | Kółko z inicjałami (ozdoba, `aria-hidden`) |
 | `<TacitSkipLink>` | `.t-skip-link` | „Przejdź do treści” z bieżącą ścieżką (działa przy `<base href="/">`) |
 | `<TacitFooter>` | `.t-footer` | Stopka: tekst i linki |
-| `<TacitRadio>` | `.t-field--check`, `.t-check` | Przycisk opcji z opisem, w grupie `<fieldset class="t-fieldset">` |
+| `<TacitRadio>` | `.t-field--check`, `.t-check` | Przycisk opcji z opisem, w grupie `<TacitFieldset>` |
 | `<TacitChoice>` | `.t-choice`, `.t-choices` | Kafelek wyboru wersji (Radio) albo dodatku (Check) z ceną, zawartością i powodem niedostępności |
 | `<TacitPrice>` | `.t-price` | Cena z okresem, kwotą brutto i rabatem |
 | `<TacitCartLine>` | `.t-cart`, `.t-cart__line` | Pozycja koszyka albo dodatek pod nią, z „Usuń” |
@@ -131,7 +132,17 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
   ```
 
   Pole, które trzeba zaznaczyć (zgoda na regulamin): `Required` daje gwiazdkę, a regułę model, np. `[Range(typeof(bool), "true", "true", ErrorMessage = "…")]`.
-- `<TacitValidationSummary />` linkuje błędy pól z `<TacitField For>` i `<TacitCheck For>` do kontrolek. W trybie interaktywnym po nieudanym wysłaniu dostaje fokus (WCAG 3.3.1). W statycznym SSR fokus nie przechodzi sam, ale podsumowanie stoi na górze formularza.
+- Grupa opcji (przyciski opcji, kafelki, kilka pól wyboru na jedno pytanie) to `<TacitFieldset>`. Pytanie jest w `<legend>`, a podpowiedź i błąd grupy stoją pod nim i są połączone z grupą przez `aria-describedby`, więc czytnik ekranu czyta je razem z pytaniem:
+
+  ```razor
+  <TacitFieldset For="() => model.Kind" Hint="Można zmienić przy odnowieniu." Required>
+      <TacitRadio Name="kind" Value="perpetual" Label="Licencja wieczysta" @bind-Selected="model.Kind" />
+      <TacitRadio Name="kind" Value="yearly" Label="Subskrypcja roczna" @bind-Selected="model.Kind" />
+  </TacitFieldset>
+  ```
+
+  Legenda i identyfikator biorą się z `For` tak jak w `TacitField`; bez `For` podaj `Legend` (i `Id`, gdy jest podpowiedź albo błąd, żeby identyfikatory były czytelne). `Small` zmniejsza legendę do rozmiaru etykiety pola, gdy grupa jest jednym z pól formularza (zakresy na ekranie zgody), a bez niego legenda wygląda jak mały nagłówek sekcji. `Required` daje tylko gwiazdkę, bo `<fieldset>` nie przyjmuje `aria-required`. Błąd z walidacji odświeża się po wysłaniu formularza; `TacitRadio` nie zgłasza zmiany pola do `EditContext`.
+- `<TacitValidationSummary />` linkuje błędy pól z `<TacitField For>`, `<TacitCheck For>` i `<TacitFieldset For>` do kontrolek (w grupie do `<fieldset>`, który na czas błędu dostaje `tabindex="-1"`). W trybie interaktywnym po nieudanym wysłaniu dostaje fokus (WCAG 3.3.1). W statycznym SSR fokus nie przechodzi sam, ale podsumowanie stoi na górze formularza.
 
 ### Tabela
 
@@ -363,13 +374,12 @@ Poniżej 64em lista jest zwinięta pod przyciskiem `SummaryLabel` (domyślnie �
 
 <div class="t-split">
     <div class="t-stack">
-        <fieldset class="t-fieldset">
-            <legend>Wersja</legend>
+        <TacitFieldset Legend="Wersja">
             <div class="t-choices">
                 <TacitChoice Name="edition" Value="client" Title="Klient" Price="690 zł" Period="netto" @bind-Selected="edition" />
                 <TacitChoice Name="edition" Value="server" Title="Serwer" Price="1 290 zł" Period="netto" @bind-Selected="edition" />
             </div>
-        </fieldset>
+        </TacitFieldset>
         <TacitChoice Type="TacitChoiceType.Check" Name="openapi" Title="Generowanie OpenAPI" Price="390 zł" Period="netto"
                      DisabledReason="@(edition == "client" ? "Wymaga wersji Serwer." : null)" @bind-Checked="openApi" />
 
@@ -389,7 +399,7 @@ Poniżej 64em lista jest zwinięta pod przyciskiem `SummaryLabel` (domyślnie �
 ```
 
 - **Kwoty to gotowe teksty.** Komponenty niczego nie liczą i nie zaokrąglają: aplikacja formatuje kwotę w kulturze strony.
-- **Grupa opcji to `<fieldset class="t-fieldset">` z `<legend>`**, dla `TacitRadio` i dla `TacitChoice`. Wszystkie opcje grupy mają to samo `Name`. `.t-choices--columns` układa kafelki obok siebie, gdy jest miejsce.
+- **Grupa opcji to `<TacitFieldset Legend>`**, dla `TacitRadio` i dla `TacitChoice`. Wszystkie opcje grupy mają to samo `Name`. `.t-choices--columns` układa kafelki obok siebie, gdy jest miejsce.
 - **`TacitChoice` wyłącza się tylko przez `DisabledReason`**, bo sam wyszarzony kafelek nie mówi, co zrobić, żeby był dostępny. Wyłączona kontrolka nie trafia do formularza, ale `Checked` zostaje: odznacz dodatek razem ze zmianą wersji. Nie wstawiaj do kafelka linków, bo leżałyby pod klikalną nakładką.
 - **`TacitCartLine`** to `<li>`, więc stoi w `<ul class="t-cart">`. W trybie interaktywnym podaj `OnRemove`, a w statycznym SSR `RemoveName` i `RemoveValue` w `<form method="post">`. Bez nich przycisku nie ma. Dodatek ma `Level="TacitCartLineLevel.AddOn"`. Usunięcie wersji razem z dodatkami to zadanie strony.
 - **`TacitOrderSummary`** ogłasza nową kwotę do zapłaty (`aria-live`), więc renderuj go stale i zmieniaj parametry.
