@@ -57,6 +57,17 @@ public sealed class ClientModel
 	[Display(Name = "Rodzaj klienta")]
 	public ClientKind Kind { get; set; }
 
+	[Display(Name = "Sekret klienta")]
+	[StringLength(128, MinimumLength = 32, ErrorMessage = "Sekret musi mieć od 32 do 128 znaków.")]
+	// Wyczyszczone pole InputText daje "", a StringLength pomija tylko null: puste pole ma znaczyć „wygeneruj”.
+	public string? Secret
+	{
+		get => secret;
+		set => secret = string.IsNullOrWhiteSpace(value) ? null : value;
+	}
+
+	private string? secret;
+
 	[Display(Name = "Adres przekierowania")]
 	[Required(ErrorMessage = "Podaj adres przekierowania.")]
 	[Url(ErrorMessage = "Podaj pełny adres, np. https://app.example.com/callback.")]

@@ -17,7 +17,7 @@ Marka Tacit dla serwisu Blazor: tokeny `--tacit-*`, fonty, style komponentów `.
 @* style aplikacji (np. Tacit.Web.styles.css) po TacitHead, potem <HeadOutlet /> *@
 ```
 
-`<TacitHead />` wstawia zasoby marki w kolejności, od której zależy wygląd: `tacit-theme.js` blokująco (inaczej strona mignie w złym motywie), `tacit-copy.js` z `defer`, preload czterech fontów łacińskich (bez niego strona przy każdym wejściu rysuje się fontem zastępczym i po chwili podmienia krój), style fonty → tokeny → `tacit-site.css` przez `@Assets[...]`, kolor paska przeglądarki i ikony. Adresy są od korzenia aplikacji (z `PathBase`), a nie względne do `<base href>`, więc komponent działa też na stronach z CSP `base-uri 'none'`. Parametry `CopyScript`, `PreloadFonts` i `Icons` (domyślnie `true`) wyłączają części, które aplikacja dostarcza sama.
+`<TacitHead />` wstawia zasoby marki w kolejności, od której zależy wygląd: `tacit-theme.js` blokująco (inaczej strona mignie w złym motywie), `tacit-copy.js` i `tacit-password.js` z `defer`, preload czterech fontów łacińskich (bez niego strona przy każdym wejściu rysuje się fontem zastępczym i po chwili podmienia krój), style fonty → tokeny → `tacit-site.css` przez `@Assets[...]`, kolor paska przeglądarki i ikony. Adresy są od korzenia aplikacji (z `PathBase`), a nie względne do `<base href>`, więc komponent działa też na stronach z CSP `base-uri 'none'`. Parametry `CopyScript`, `PasswordScript`, `PreloadFonts` i `Icons` (domyślnie `true`) wyłączają części, które aplikacja dostarcza sama.
 
 Ikony są pod `_content/Tacit.Brand/icons/` (`favicon.ico`, `icon-rounded.svg`, `icon-rounded-180.png`, `-192`, `-512`).
 
@@ -32,6 +32,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
 | `<TacitTable>` | `.t-table`, `.t-empty` | Tabela danych przewijana w poziomie i osiągalna klawiaturą, ze stanem pustym |
 | `<TacitField>` | `.t-field`, `.t-label`, `.t-hint`, `.t-error` | Pole formularza: etykieta, podpowiedź i błąd połączone z kontrolką, zgodne z `EditForm` |
 | `<TacitCheck>` | `.t-field--check`, `.t-check` | Pole wyboru w formularzu: kontrolka w etykiecie, te same parametry co `TacitField` |
+| `<TacitPassword>` | `.t-password` | Pole hasła z przyciskiem „Pokaż hasło” (`tacit-password.js`), także w statycznym SSR |
 | `<TacitFieldset>` | `.t-fieldset` + `--small` | Grupa opcji: `<fieldset>` z legendą, podpowiedzią i błędem grupy połączonymi z grupą, zgodna z `EditForm` |
 | `<TacitSearch>` | `.t-search` | Pole wyszukiwania z lupą i ukrytą etykietą |
 | `<TacitValidationSummary>` | `.validation-errors` | Podsumowanie błędów z linkami do pól, z fokusem po nieudanym wysłaniu |
@@ -132,6 +133,17 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
   ```
 
   Pole, które trzeba zaznaczyć (zgoda na regulamin): `Required` daje gwiazdkę, a regułę model, np. `[Range(typeof(bool), "true", "true", ErrorMessage = "…")]`.
+- Pole hasła owiń w `<TacitPassword>`. Przycisk „Pokaż hasło” w polu przełącza `type` między `password` i `text`, a stan niesie `aria-pressed` przy stałej nazwie. Po kliknięciu myszą fokus wraca do pola z kursorem w tym samym miejscu, a z klawiatury zostaje na przycisku, żeby czytnik ekranu ogłosił nowy stan. Obsługuje go `tacit-password.js` (dołącza go `TacitHead`), więc działa też w statycznym SSR. Bez skryptu przycisku nie widać, a pole działa jak zwykłe hasło. Przy wysyłaniu formularza pole wraca do `password`. `autocomplete` (`current-password`, `new-password`) zostaw na kontrolce: menedżery haseł i wklejanie działają. Nazwę przycisku tłumaczy `ShowPasswordLabel`:
+
+  ```razor
+  <TacitField For="() => model.Password" Context="field">
+      <TacitPassword>
+          <InputText @bind-Value="model.Password" type="password" class="t-input" autocomplete="current-password" @attributes="field.Attributes" />
+      </TacitPassword>
+  </TacitField>
+  ```
+
+  W statycznym SSR zamiast `InputText` daj `<input type="password" class="t-input" name="Input.Password" …>`. Przycisk zastępuje pole „Powtórz hasło” (NIST SP 800-63B), więc nie dodawaj obu.
 - Grupa opcji (przyciski opcji, kafelki, kilka pól wyboru na jedno pytanie) to `<TacitFieldset>`. Pytanie jest w `<legend>`, a podpowiedź i błąd grupy stoją pod nim i są połączone z grupą przez `aria-describedby`, więc czytnik ekranu czyta je razem z pytaniem:
 
   ```razor
