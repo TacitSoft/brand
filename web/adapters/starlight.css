@@ -244,3 +244,216 @@ html {
 	inset-inline-end: var(--tacit-space-3);
 	align-items: center;
 }
+
+/* ── Strona przewodnika według Figmy (strona „Dokumentacja – propozycja”, KAN-588). ──
+   Kształty komponentów TacitDocsLayout, TacitDocsSidebar(Group), TacitDocsToc(/Item), TacitDocsPagination
+   i TacitDocsPageLink nałożone na znaczniki Starlight. Wartości tylko z tokenów. */
+
+/* TacitDocsLayout: od 50em treść ma margines space/12 (48 px) jak kolumna „Treść” w Figmie. */
+@media (min-width: 50em) {
+	:root[data-theme='dark'],
+	:root[data-theme='light'] {
+		--sl-content-pad-x: var(--tacit-space-12);
+		/* Starlight bierze odstęp w belce z marginesu treści, a belka ma zostać przy space/4. */
+		--sl-nav-gap: var(--tacit-space-4);
+	}
+}
+
+/* TacitDocsSidebar: pozycje jak TacitNav/Item (.t-sidenav a). Wiersz ≥ 44 px (cel dotyku), tekst Body/Base. */
+nav.sidebar ul.top-level > li + li {
+	margin-top: var(--tacit-space-1);
+}
+
+nav.sidebar ul.top-level :is(a, summary) {
+	min-height: var(--tacit-target-min);
+	padding: var(--tacit-space-2) var(--tacit-space-3);
+	border-radius: var(--tacit-radius);
+	font-size: var(--tacit-text-base);
+	line-height: var(--tacit-leading-body);
+	color: var(--tacit-color-fg);
+}
+
+nav.sidebar ul.top-level a {
+	display: flex;
+	align-items: center;
+}
+
+nav.sidebar ul.top-level :is(a, summary):hover {
+	background: var(--tacit-color-surface-sunken);
+	color: var(--tacit-color-fg);
+}
+
+/* Bieżąca strona: tło primary-soft, waga 600 i krawędź 3 px primary po lewej, czyli nie tylko kolor. */
+nav.sidebar ul.top-level a[aria-current='page'],
+nav.sidebar ul.top-level a[aria-current='page']:hover,
+nav.sidebar ul.top-level a[aria-current='page']:focus {
+	background: var(--tacit-color-primary-soft);
+	color: var(--tacit-color-on-primary-soft);
+	box-shadow: inset 3px 0 0 var(--tacit-color-primary);
+	font-weight: 600;
+}
+
+/* TacitDocsSidebarGroup: etykieta grupy SemiBold 16 fg, szewron 16 px. */
+nav.sidebar ul.top-level summary .large {
+	font-size: var(--tacit-text-base);
+	font-weight: 600;
+	color: var(--tacit-color-fg);
+}
+
+nav.sidebar ul.top-level summary .caret {
+	font-size: 1rem;
+}
+
+/* Pozycje grupy: linia line po lewej przy krawędzi grupy, wcięcie space/3, odstęp space/1. */
+nav.sidebar ul.top-level ul {
+	display: grid;
+	gap: var(--tacit-space-1);
+	padding-inline-start: var(--tacit-space-3);
+	border-inline-start: var(--tacit-border-width) solid var(--tacit-color-line);
+}
+
+/* Starlight rysuje linię na każdej pozycji osobno, więc odstęp między pozycjami by ją przerywał. */
+nav.sidebar ul.top-level ul li {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: 0;
+}
+
+/* TacitDocsToc (od 72em): nagłówek SemiBold 14 fg, lista z linią po lewej. */
+starlight-toc h2 {
+	margin-bottom: var(--tacit-space-2);
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	line-height: var(--tacit-leading-snug);
+	letter-spacing: 0;
+	color: var(--tacit-color-fg);
+}
+
+.right-sidebar {
+	border-inline-start: 0;
+}
+
+/* TacitDocsToc/Item: h2 wcięte space/3, h3 space/6. Krawędź rysuje box-shadow, żeby bieżąca pozycja (2 px)
+   nie przesuwała tekstu. Bieżącą sekcję oznacza aria-current="true" ze skryptu Starlight. */
+starlight-toc a {
+	padding-block: var(--tacit-space-1);
+	padding-inline: calc(var(--tacit-space-3) * (var(--depth) + 1)) var(--tacit-space-3);
+	border-radius: 0;
+	box-shadow: inset var(--tacit-border-width) 0 0 var(--tacit-color-line);
+	font-size: var(--tacit-text-sm);
+	line-height: var(--tacit-leading-body);
+	color: var(--tacit-color-fg-muted);
+}
+
+starlight-toc a:hover {
+	color: var(--tacit-color-fg);
+}
+
+starlight-toc a[aria-current='true'] {
+	box-shadow: inset 2px 0 0 var(--tacit-color-primary);
+	color: var(--tacit-color-link);
+}
+
+/* TacitDocsToc, Breakpoint=Phone (poniżej 72em): pasek surface z dolną linią; nagłówek, a obok bieżąca sekcja
+   w ramce line-strong (36 px). Starlight ma nagłówek i szewron w jednym elemencie .toggle, więc .toggle znika
+   z układu (display: contents), a szewron trafia do ramki bieżącej sekcji ujemnym marginesem. */
+mobile-starlight-toc nav {
+	border-top: 0;
+	background: var(--tacit-color-surface);
+}
+
+/* Starlight daje summary stałą wysokość --sl-mobile-toc-height (48 px, border-box), więc bez pionowego paddingu:
+   ramka 36 px mieści się w pasku, a align-items: center ją wyśrodkowuje. */
+mobile-starlight-toc summary {
+	gap: var(--tacit-space-3);
+	padding: 0 var(--tacit-space-4);
+	border-bottom: var(--tacit-border-width) solid var(--tacit-color-line);
+	font-size: var(--tacit-text-sm);
+}
+
+mobile-starlight-toc .toggle {
+	display: contents;
+	font-weight: 600;
+	color: var(--tacit-color-fg);
+}
+
+/* Blok, a nie flex: tylko w bloku działa wielokropek Starlight (text-overflow: ellipsis) dla długiego tytułu.
+   Wysokość 36 px daje line-height, prawy padding zostawia miejsce na szewron. */
+mobile-starlight-toc .display-current {
+	order: 1;
+	flex: 1;
+	min-width: 0;
+	padding-inline: var(--tacit-space-3) calc(var(--tacit-space-3) + 1rem + var(--tacit-space-2));
+	border: var(--tacit-border-width) solid var(--tacit-color-line-strong);
+	border-radius: var(--tacit-radius);
+	line-height: calc(var(--tacit-target-min-compact) - 2 * var(--tacit-border-width));
+	font-weight: 400;
+	color: var(--tacit-color-fg-muted);
+}
+
+mobile-starlight-toc summary:hover .display-current,
+mobile-starlight-toc details[open] .display-current {
+	border-color: var(--tacit-color-fg);
+	color: var(--tacit-color-fg);
+}
+
+mobile-starlight-toc .caret {
+	order: 2;
+	margin-inline-start: calc(-1 * (var(--tacit-space-3) + 1rem + var(--tacit-space-3)));
+	color: var(--tacit-color-fg-muted);
+	transform: rotate(90deg);
+}
+
+mobile-starlight-toc details[open] .caret {
+	transform: rotate(-90deg);
+}
+
+mobile-starlight-toc .dropdown {
+	border-color: var(--tacit-color-line);
+	background: var(--tacit-color-surface);
+}
+
+/* TacitDocsPagination i TacitDocsPageLink: kafelki jak TacitCard, cały kafelek jest jednym linkiem. */
+.pagination-links {
+	gap: var(--tacit-space-4);
+}
+
+.pagination-links a {
+	gap: var(--tacit-space-3);
+	padding: var(--tacit-space-4);
+	border: var(--tacit-border-width) solid var(--tacit-color-line);
+	border-radius: var(--tacit-radius);
+	background: var(--tacit-color-surface);
+	box-shadow: none;
+	font-size: var(--tacit-text-sm);
+	line-height: var(--tacit-leading-body);
+	color: var(--tacit-color-fg-muted);
+}
+
+.pagination-links a:hover {
+	border-color: var(--tacit-color-line-strong);
+	background: var(--tacit-color-surface-sunken);
+}
+
+.pagination-links a > svg {
+	width: 1rem;
+	height: 1rem;
+	color: var(--tacit-color-link);
+}
+
+/* Tytuł: Heading/Panel (font display, 500, 18 px) w kolorze link; po najechaniu podkreślony. */
+.pagination-links .link-title {
+	display: inline-block;
+	margin-top: var(--tacit-space-1);
+	font-family: var(--tacit-font-display);
+	font-size: var(--tacit-text-lg);
+	font-weight: 500;
+	line-height: var(--tacit-leading-snug);
+	color: var(--tacit-color-link);
+}
+
+.pagination-links a:hover .link-title {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
