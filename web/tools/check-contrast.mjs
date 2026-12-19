@@ -46,6 +46,8 @@ const pairs = [
 	['fg', 'danger-soft', TEXT, 'tekst w ramce błędu'],
 	['surface', 'danger', TEXT, 'przycisk niebezpieczny'],
 	['warning', 'warning-soft', TEXT, 'komunikat ostrzeżenia'],
+	['fg', 'success-soft', TEXT, 'tekst w komunikacie sukcesu'],
+	['fg', 'warning-soft', TEXT, 'tekst w komunikacie ostrzeżenia'],
 	['info', 'info-soft', TEXT, 'komunikat informacyjny'],
 	['fg', 'info-soft', TEXT, 'tekst w komunikacie'],
 	['code-fg', 'code-bg', TEXT, 'blok kodu'],
