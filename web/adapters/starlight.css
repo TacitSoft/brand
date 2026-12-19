@@ -837,3 +837,490 @@ site-search button[data-close-modal] {
 	border-color: var(--tacit-color-line-strong);
 	background: var(--tacit-color-surface-sunken);
 }
+
+/* ════ Elementy treści (Figma: „Elementy treści Starlight → Tacit.Brand”) ════ */
+
+/* Ikony tonów z TacitCallout jako maski: Starlight rysuje własne SVG, a CSS nie podmieni ścieżki. */
+:root {
+	--_tacit-icon-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 7.25v4M8 4.9v.1'/%3E%3C/svg%3E");
+	--_tacit-icon-success: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M5.25 8.25l2 2 3.5-4'/%3E%3C/svg%3E");
+	--_tacit-icon-warning: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 1.75l6.5 12H1.5z'/%3E%3Cpath d='M8 6.25v3M8 11.5v.1'/%3E%3C/svg%3E");
+	--_tacit-icon-danger: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M6 6l4 4M10 6l-4 4'/%3E%3C/svg%3E");
+}
+
+/* <Aside> i :::note jak TacitCallout. */
+.starlight-aside {
+	--_tone: var(--tacit-color-info);
+	--_tone-bg: var(--tacit-color-info-soft);
+	--_icon: var(--_tacit-icon-info);
+	padding: var(--tacit-space-4) var(--tacit-space-5);
+	border-inline-start: 3px solid var(--_tone);
+	border-radius: var(--tacit-radius-sm) var(--tacit-radius) var(--tacit-radius) var(--tacit-radius-sm);
+	background-color: var(--_tone-bg);
+}
+
+.starlight-aside--tip {
+	--_tone: var(--tacit-color-success);
+	--_tone-bg: var(--tacit-color-success-soft);
+	--_icon: var(--_tacit-icon-success);
+}
+
+.starlight-aside--caution {
+	--_tone: var(--tacit-color-warning);
+	--_tone-bg: var(--tacit-color-warning-soft);
+	--_icon: var(--_tacit-icon-warning);
+}
+
+.starlight-aside--danger {
+	--_tone: var(--tacit-color-danger);
+	--_tone-bg: var(--tacit-color-danger-soft);
+	--_icon: var(--_tacit-icon-danger);
+}
+
+.starlight-aside__title {
+	align-items: flex-start;
+	gap: var(--tacit-space-3);
+	color: var(--_tone);
+	font-size: var(--tacit-text-base);
+	font-weight: 700;
+	line-height: var(--tacit-leading-body);
+}
+
+.starlight-aside__icon {
+	flex: none;
+	margin-block-start: 0.3em;
+	font-size: 1em;
+}
+
+/* Treść pod tytułem, a nie pod ikoną. */
+.starlight-aside__title + .starlight-aside__content {
+	margin-top: var(--tacit-space-1);
+	padding-inline-start: calc(1em + var(--tacit-space-3));
+}
+
+/* Komunikat o braku tłumaczenia (FallbackContentNotice) jak TacitCallout Warning bez tytułu. */
+.content-panel h1#_top + p:has(> svg) {
+	--_tone: var(--tacit-color-warning);
+	--_icon: var(--_tacit-icon-warning);
+	align-items: flex-start;
+	gap: var(--tacit-space-3);
+	width: auto;
+	margin-top: var(--tacit-space-5);
+	padding: var(--tacit-space-4) var(--tacit-space-5);
+	border: 0;
+	border-inline-start: 3px solid var(--_tone);
+	border-radius: var(--tacit-radius-sm) var(--tacit-radius) var(--tacit-radius) var(--tacit-radius-sm);
+	background-color: var(--tacit-color-warning-soft);
+	color: var(--tacit-color-fg);
+	font-size: var(--tacit-text-base);
+	line-height: var(--tacit-leading-body);
+}
+
+.content-panel h1#_top + p > svg {
+	flex: none;
+	font-size: 1em;
+	margin-block-start: 0.3em;
+	color: var(--_tone);
+}
+
+/* Maska tylko na domyślnej ikonie Starlight (rozpoznanej po początku ścieżki): ikona wybrana przez autora
+   strony zostaje. Gdy Starlight zmieni rysunek, wróci jego ikona w kolorze tonu. W trybie wymuszonych kolorów
+   tło maski znika, więc tam też zostaje ikona Starlight. */
+@media (forced-colors: none) {
+	.starlight-aside--note .starlight-aside__icon:has(> path[d^='M12 11a1 1 0 0 0-1 1v4']),
+	.starlight-aside--tip .starlight-aside__icon:has(> path[d^='M1.44 8.855']),
+	.starlight-aside--caution .starlight-aside__icon:has(> path[d^='M12 16a1 1 0 1 0 0 2']),
+	.starlight-aside--danger .starlight-aside__icon:has(> path[d^='M12 7a1 1 0 0 0-1 1v4']),
+	.content-panel h1#_top + p > svg:has(> path[d^='M12 16a1 1 0 1 0 0 2']) {
+		background: var(--_tone);
+		mask: var(--_icon) center / contain no-repeat;
+	}
+
+	.starlight-aside--note .starlight-aside__icon > path[d^='M12 11a1 1 0 0 0-1 1v4'],
+	.starlight-aside--tip .starlight-aside__icon > path[d^='M1.44 8.855'],
+	.starlight-aside--caution .starlight-aside__icon > path[d^='M12 16a1 1 0 1 0 0 2'],
+	.starlight-aside--danger .starlight-aside__icon > path[d^='M12 7a1 1 0 0 0-1 1v4'],
+	.content-panel h1#_top + p > svg > path[d^='M12 16a1 1 0 1 0 0 2'] {
+		display: none;
+	}
+}
+
+/* <Card> i <LinkCard> jak TacitCard. */
+article.card,
+.sl-link-card {
+	padding: var(--tacit-space-5);
+	border: var(--tacit-border-width) solid var(--tacit-color-line);
+	border-top: 2px solid var(--tacit-color-line);
+	border-radius: var(--tacit-radius-lg);
+	background: var(--tacit-color-surface);
+	box-shadow: none;
+	transition: border-color var(--tacit-duration) var(--tacit-easing);
+}
+
+article.card {
+	gap: var(--tacit-space-3);
+}
+
+@media (min-width: 36em) {
+	article.card,
+	.sl-link-card {
+		padding: var(--tacit-space-6);
+	}
+}
+
+article.card > .title,
+.sl-link-card .title {
+	font-family: var(--tacit-font-display);
+	font-size: var(--tacit-text-xl);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: var(--tacit-tracking-heading);
+}
+
+article.card > .title {
+	gap: var(--tacit-space-3);
+}
+
+/* Starlight koloruje ikony kart po kolei na pięć kolorów; w marce kolor ma znaczenie, więc ikona jest jedna. */
+article.card > .title > .icon {
+	border-color: transparent;
+	border-radius: var(--tacit-radius-sm);
+	background-color: var(--tacit-color-primary-soft);
+	color: var(--tacit-color-on-primary-soft);
+}
+
+article.card > .body {
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-base);
+}
+
+.sl-link-card .stack {
+	gap: var(--tacit-space-3);
+}
+
+.sl-link-card:hover {
+	border-color: var(--tacit-color-line-strong);
+	border-top-color: var(--tacit-color-accent);
+	background: var(--tacit-color-surface);
+}
+
+@media (forced-colors: none) {
+	.sl-link-card:hover {
+		border-top-color: transparent;
+		background:
+			linear-gradient(to right, var(--tacit-color-accent), transparent 75%) top / 100% 2px no-repeat border-box,
+			var(--tacit-color-surface);
+	}
+}
+
+.sl-link-card:hover a {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.2em;
+}
+
+/* Fokus obejmuje cały kafelek, bo cały jest linkiem. */
+.sl-link-card a:focus-visible {
+	outline: none;
+}
+
+.sl-link-card:has(a:focus-visible) {
+	outline: var(--tacit-focus-width) solid var(--tacit-color-focus);
+	outline-offset: var(--tacit-focus-offset);
+}
+
+/* <Badge> jak TacitBadge. Kolory przez zmienne Starlight, żeby odznaka na bieżącej stronie paska bocznego
+   zachowała swój wariant z obrysem. */
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	--sl-badge-default-bg: var(--tacit-color-primary-soft);
+	--sl-badge-default-border: transparent;
+	--sl-badge-default-text: var(--tacit-color-on-primary-soft);
+	--sl-badge-note-bg: var(--tacit-color-primary-soft);
+	--sl-badge-note-border: transparent;
+	--sl-badge-note-text: var(--tacit-color-on-primary-soft);
+	--sl-badge-tip-bg: var(--tacit-color-accent-soft);
+	--sl-badge-tip-border: transparent;
+	--sl-badge-tip-text: var(--tacit-color-accent-text);
+	--sl-badge-success-bg: var(--tacit-color-success-soft);
+	--sl-badge-success-border: transparent;
+	--sl-badge-success-text: var(--tacit-color-success);
+	--sl-badge-caution-bg: var(--tacit-color-warning-soft);
+	--sl-badge-caution-border: transparent;
+	--sl-badge-caution-text: var(--tacit-color-warning);
+	--sl-badge-danger-bg: transparent;
+	--sl-badge-danger-border: var(--tacit-color-danger);
+	--sl-badge-danger-text: var(--tacit-color-danger);
+}
+
+.sl-badge {
+	padding: 0.15em 0.55em;
+	border-radius: var(--tacit-radius-sm);
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-xs);
+	font-weight: 600;
+	line-height: 1.5;
+	letter-spacing: 0;
+}
+
+.sl-badge.large {
+	font-size: var(--tacit-text-sm);
+}
+
+/* <Tabs> jak .t-segmented (TacitDocsTabs). Dopełnienie ramki przewijania mieści obrys fokusu, który inaczej by ucięła. */
+starlight-tabs > .tablist-wrapper {
+	margin: calc(-1 * var(--tacit-focus-width));
+	padding: var(--tacit-focus-width);
+}
+
+starlight-tabs [role='tablist'] {
+	gap: 2px;
+	width: max-content;
+	padding: 3px;
+	border: var(--tacit-border-width) solid var(--tacit-color-line-strong);
+	border-radius: var(--tacit-radius-pill);
+	background: var(--tacit-color-surface);
+}
+
+starlight-tabs .tab > [role='tab'] {
+	justify-content: center;
+	gap: var(--tacit-space-1);
+	min-width: var(--tacit-target-min-compact);
+	min-height: var(--tacit-target-min-compact);
+	padding: 0 var(--tacit-space-3);
+	border-radius: var(--tacit-radius-pill);
+	box-shadow: none;
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	white-space: nowrap;
+	outline-offset: var(--tacit-focus-offset);
+	transition: background-color var(--tacit-duration) var(--tacit-easing), color var(--tacit-duration) var(--tacit-easing);
+}
+
+starlight-tabs .tab > [role='tab']:hover {
+	color: var(--tacit-color-fg);
+}
+
+starlight-tabs .tab > [role='tab'][aria-selected='true'] {
+	background: var(--tacit-color-primary);
+	color: var(--tacit-color-on-primary);
+}
+
+@media (forced-colors: active) {
+	starlight-tabs .tab > [role='tab'][aria-selected='true'] {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+}
+
+starlight-tabs > .tablist-wrapper ~ [role='tabpanel'] {
+	margin-top: var(--tacit-space-3);
+}
+
+/* <LinkButton> i akcje hero jak TacitButton: primary, secondary, minimal = Ghost. */
+.sl-link-button {
+	justify-content: center;
+	gap: var(--tacit-space-2);
+	min-height: var(--tacit-target-min);
+	padding: var(--tacit-space-2) var(--tacit-space-5);
+	border-radius: var(--tacit-radius);
+	font-size: var(--tacit-text-base);
+	font-weight: 600;
+	line-height: 1.2;
+	outline-offset: var(--tacit-focus-offset);
+	transition: background-color var(--tacit-duration) var(--tacit-easing);
+}
+
+.sl-link-button.primary {
+	border-color: var(--tacit-color-primary);
+	border-bottom-color: transparent;
+	background: linear-gradient(var(--tacit-color-primary-bar), var(--tacit-color-primary-bar)) bottom / 100% 3px no-repeat border-box var(--tacit-color-primary);
+	color: var(--tacit-color-on-primary);
+}
+
+.sl-link-button.primary:hover {
+	background-color: var(--tacit-color-primary-hover);
+	color: var(--tacit-color-on-primary);
+}
+
+.sl-link-button.secondary {
+	border-color: var(--tacit-color-line-strong);
+	background-color: var(--tacit-color-surface);
+	color: var(--tacit-color-fg);
+}
+
+.sl-link-button.secondary:hover {
+	background-color: var(--tacit-color-surface-sunken);
+}
+
+.sl-link-button.minimal {
+	padding-inline: var(--tacit-space-5);
+	color: var(--tacit-color-link);
+}
+
+.sl-link-button.minimal:hover {
+	background-color: var(--tacit-color-primary-soft);
+}
+
+/* Hero strony startowej jak .t-hero: numery linii na marginesie, kursor za nagłówkiem, od 50em smuga śladu.
+   Arkusz tacit-site.css nie jest ładowany w dokumentacji, stąd powtórzone reguły. */
+.hero {
+	--_gutter: 3.25rem;
+	container: tacit-hero / inline-size;
+	position: relative;
+	isolation: isolate;
+	padding-block: var(--tacit-space-10) var(--tacit-space-8);
+	padding-inline-start: var(--_gutter);
+	background: linear-gradient(var(--tacit-color-line), var(--tacit-color-line)) calc(var(--_gutter) - 0.75rem) 0 / 1px 100% no-repeat;
+}
+
+/* Licznik na .stack, nie na .hero: kontener zapytania odcina liczniki od swojego wnętrza. */
+.hero > .stack {
+	counter-reset: t-line;
+}
+
+/* Bez obrazka treść zajmuje całą szerokość, a miejsce po prawej wypełnia smuga. */
+.hero:not(:has(> img, > .hero-html)) {
+	grid-template-columns: 100%;
+}
+
+@media (min-width: 48em) {
+	.hero {
+		padding-block: var(--tacit-space-16) var(--tacit-space-10);
+	}
+}
+
+@media (max-width: 35.99em) {
+	.hero {
+		--_gutter: 2.5rem;
+	}
+}
+
+.hero > .stack,
+.hero .copy {
+	align-items: stretch;
+	gap: var(--tacit-space-5);
+	text-align: start;
+}
+
+.hero .actions {
+	justify-content: flex-start;
+	gap: var(--tacit-space-3);
+}
+
+.hero .copy > *,
+.hero .actions {
+	position: relative;
+	counter-increment: t-line;
+}
+
+.hero .copy > *::before,
+.hero .actions::before {
+	content: counter(t-line) / "";
+	position: absolute;
+	inset-inline-start: calc(-1 * var(--_gutter));
+	top: 0.15em;
+	width: calc(var(--_gutter) - 1.5rem);
+	color: var(--tacit-color-fg-muted);
+	font: 400 var(--tacit-text-sm)/1.4 var(--tacit-font-mono);
+	letter-spacing: 0;
+	text-align: end;
+}
+
+.hero .copy > h1::before {
+	top: 0.6em;
+	color: var(--tacit-color-accent-text);
+	font-weight: 700;
+}
+
+.hero .actions::before {
+	top: 0.85em;
+}
+
+.hero h1 {
+	max-width: 17ch;
+	font-size: var(--tacit-text-display);
+	font-weight: 450;
+	line-height: 1.02;
+}
+
+.hero h1::after {
+	content: "" / "";
+	display: inline-block;
+	width: 0.42em;
+	height: 0.075em;
+	margin-inline-start: 0.06em;
+	background: var(--tacit-color-accent);
+	animation: tacit-docs-caret 1.1s steps(2, jump-none) 3;
+}
+
+@keyframes tacit-docs-caret {
+	50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero h1::after {
+		animation: none;
+	}
+}
+
+.hero .tagline {
+	max-width: 52ch;
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-lg);
+	line-height: 1.55;
+}
+
+/* Smuga śladu i poświata: te same wiersze co .t-hero w tacit-site.css (tam opis rachunku). */
+@media (forced-colors: none) {
+	@container tacit-hero (min-width: 50em) {
+		.hero:not(:has(> img, > .hero-html))::before,
+		.hero:not(:has(> img, > .hero-html))::after {
+			content: "";
+			position: absolute;
+			pointer-events: none;
+		}
+
+		.hero::before {
+			z-index: -2;
+			inset: 0 0 0 50%;
+			background: radial-gradient(closest-side, var(--tacit-color-accent-glow), transparent) 62% 32% / 70% 90% no-repeat;
+		}
+
+		.hero::after {
+			--_span: color-mix(in srgb, var(--tacit-color-fg-muted) 26%, transparent);
+			--_axis: color-mix(in srgb, var(--tacit-color-fg-muted) 18%, transparent);
+			--_hot: linear-gradient(to right, transparent, var(--tacit-color-accent) 85%);
+			z-index: -1;
+			inset: calc(var(--tacit-space-16) + 0.5rem) 0 calc(var(--tacit-space-10) + 3rem) 56%;
+			background:
+				linear-gradient(var(--_axis), var(--_axis)) 0 0 / 1px 100% no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 0 0 / 100% 5px no-repeat,
+				var(--_hot) 6.4% 16.7% / 53% 7px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 7.3% 33.3% / 18% 5px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 31% 50% / 13% 5px no-repeat,
+				var(--_hot) 84.8% 66.7% / 34% 7px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 69.8% 83.3% / 14% 5px no-repeat,
+				linear-gradient(var(--_span), var(--_span)) 98.9% 100% / 9% 5px no-repeat;
+			mask: linear-gradient(to right, transparent, var(--tacit-color-fg) 22%);
+		}
+	}
+}
+
+/* Tryb wymuszonych kolorów: tło i pasek bieżącej pozycji znikają, więc zostaje podkreślenie jak w .t-nav,
+   a ikony belki przechodzą z bieli na kolor systemowy. */
+@media (forced-colors: active) {
+	nav.sidebar ul.top-level a[aria-current='page'],
+	starlight-toc a[aria-current='true'] {
+		text-decoration: underline;
+		text-decoration-thickness: 3px;
+	}
+
+	header.header :is(starlight-theme-select, starlight-lang-select) :is(.icon, .label-icon, .caret),
+	.sl-menu-button > svg {
+		color: ButtonText;
+	}
+}
