@@ -276,7 +276,7 @@ html {
 	flex: none;
 }
 
-/* ── Strona przewodnika według Figmy (strona „Dokumentacja – propozycja”, KAN-588). ──
+/* ── Strona przewodnika według Figmy (strona „Dokumentacja”, KAN-588). ──
    Kształty komponentów TacitDocsLayout, TacitDocsSidebar(Group), TacitDocsToc(/Item), TacitDocsPagination
    i TacitDocsPageLink nałożone na znaczniki Starlight. Wartości tylko z tokenów. */
 
@@ -536,7 +536,7 @@ site-search > button[data-open-modal] {
 site-search > button[data-open-modal]::after {
 	content: '';
 	position: absolute;
-	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2 - var(--tacit-border-width));
 }
 
 site-search > button[data-open-modal]:hover {
@@ -574,35 +574,230 @@ site-search > button[data-open-modal] > kbd {
 	}
 }
 
-/* Motyw i język: pigułki jak TacitLanguageButton. Zostają listami <select> ze Starlight. */
-header.header :is(starlight-theme-select, starlight-lang-select) select {
-	width: calc(var(--sl-select-width) + var(--tacit-space-6));
+/* Język i motyw (KAN-608): komponenty web/starlight/LanguageSelect.astro i ThemeSelect.astro zamiast list <select>.
+   W belce pigułka z kodem języka (TacitLanguageButton) i okrągły przycisk z ikoną bieżącego motywu
+   (TacitThemeButton), oba 36 px z celem dotyku 44 px. */
+tacit-language-select,
+tacit-theme-select {
+	display: block;
+}
+
+tacit-theme-select[hidden] {
+	display: none;
+}
+
+tacit-language-select summary,
+.tacit-theme__cycle {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--tacit-space-1);
 	height: var(--tacit-target-min-compact);
-	margin-inline: 0;
-	padding-block: 0;
-	padding-inline: calc(var(--tacit-space-3) + 1rem + var(--tacit-space-1)) calc(var(--tacit-space-2) + 1rem);
 	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
 	border-radius: var(--tacit-radius-pill);
+	background: none;
+	color: var(--tacit-color-header-fg);
+	font-family: var(--tacit-font-sans);
 	font-size: var(--tacit-text-sm);
 	font-weight: 600;
-	color: var(--tacit-color-header-fg);
+	line-height: 1.2;
+	white-space: nowrap;
+	cursor: pointer;
 }
 
-header.header :is(starlight-theme-select, starlight-lang-select) select:hover {
-	background-color: rgb(255 255 255 / 0.08);
+tacit-language-select summary {
+	padding-inline: var(--tacit-space-3);
+	list-style: none;
 }
 
-header.header :is(starlight-theme-select, starlight-lang-select) .icon {
-	font-size: 1rem;
-	color: var(--tacit-color-header-fg);
+tacit-language-select summary::-webkit-details-marker {
+	display: none;
 }
 
-header.header :is(starlight-theme-select, starlight-lang-select) .label-icon {
-	inset-inline-start: var(--tacit-space-3);
+.tacit-theme__cycle {
+	width: var(--tacit-target-min-compact);
+	padding: 0;
 }
 
-header.header :is(starlight-theme-select, starlight-lang-select) .caret {
-	inset-inline-end: var(--tacit-space-2);
+tacit-language-select summary::after,
+.tacit-theme__cycle::after {
+	content: '';
+	position: absolute;
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2 - var(--tacit-border-width));
+}
+
+tacit-language-select summary:hover,
+.tacit-theme__cycle:hover {
+	background: rgb(255 255 255 / 0.08);
+}
+
+/* Otwarta lista: obwódka 2 px w kolorze akcentu i strzałka w górę. */
+tacit-language-select details[open] > summary {
+	border-color: var(--tacit-color-header-accent);
+	box-shadow: inset 0 0 0 1px var(--tacit-color-header-accent);
+}
+
+tacit-language-select summary > svg {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+}
+
+tacit-language-select summary > .tacit-language__chevron {
+	width: 0.75rem;
+	height: 0.75rem;
+}
+
+tacit-language-select details[open] > summary > .tacit-language__chevron {
+	rotate: 180deg;
+}
+
+.tacit-theme__cycle > svg {
+	display: none;
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+tacit-theme-select[data-current='light'] .tacit-theme__cycle > [data-for='light'],
+tacit-theme-select[data-current='dark'] .tacit-theme__cycle > [data-for='dark'],
+tacit-theme-select[data-current='auto'] .tacit-theme__cycle > [data-for='auto'] {
+	display: block;
+}
+
+header.header .tacit-theme__list {
+	display: none;
+}
+
+/* Lista języków (TacitLanguageMenu): karta w motywie strony, 8 px pod belką. Wyrównana do prawej krawędzi
+   przycisku, bo do lewej wychodziłaby poza okno. */
+header.header tacit-language-select details {
+	position: relative;
+}
+
+header.header .tacit-language__panel {
+	position: absolute;
+	inset-inline-end: 0;
+	top: calc(100% + (var(--tacit-header-height) - var(--tacit-target-min-compact)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
+	width: 15rem;
+	padding-block: var(--tacit-space-2);
+	border: var(--tacit-border-width) solid var(--tacit-color-line);
+	border-radius: var(--tacit-radius-lg);
+	background: var(--tacit-color-surface);
+	box-shadow: var(--tacit-shadow-raised);
+	color: var(--tacit-color-fg);
+}
+
+/* Karta leży w belce, która ma color-scheme: dark, więc motyw strony trzeba jej przywrócić. */
+:root[data-theme='light'] .tacit-language__panel {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] .tacit-language__panel {
+	color-scheme: dark;
+}
+
+.tacit-language__panel ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Wiersz listy (TacitMenuItem): bieżący pogrubiony ze znakiem ✓. Znak to ozdoba, stan daje atrybut ARIA. */
+.tacit-menu-item {
+	display: flex;
+	align-items: center;
+	gap: var(--tacit-space-2);
+	width: 100%;
+	min-height: var(--tacit-target-min);
+	padding: 0 var(--tacit-space-4);
+	border: 0;
+	background: none;
+	color: var(--tacit-color-fg);
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-base);
+	line-height: var(--tacit-leading-body);
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.tacit-menu-item:hover {
+	background: var(--tacit-color-surface-sunken);
+	color: var(--tacit-color-fg);
+}
+
+.tacit-menu-item:focus-visible {
+	outline-offset: -3px;
+}
+
+.tacit-menu-item:is([aria-current='page'], [aria-pressed='true']) {
+	font-weight: 600;
+}
+
+.tacit-menu-item:is([aria-current='page'], [aria-pressed='true'])::after {
+	content: '✓';
+	content: '✓' / '';
+	margin-inline-start: auto;
+	color: var(--tacit-color-link);
+}
+
+.tacit-menu-item > svg {
+	flex: none;
+	width: 1.125rem;
+	height: 1.125rem;
+}
+
+/* Menu na telefonie (TacitHeaderMenu): pod nawigacją sekcje „Język” i „Motyw” z wierszami, bez przycisków belki. */
+.mobile-preferences {
+	flex-flow: column nowrap;
+	align-items: stretch;
+	padding: 0;
+	border-top: 0;
+}
+
+.mobile-preferences .social-icons:not(:has(a)),
+.mobile-preferences .tacit-theme__cycle {
+	display: none;
+}
+
+.mobile-preferences > :is(tacit-language-select, tacit-theme-select) {
+	padding-block: var(--tacit-space-3);
+	border-top: var(--tacit-border-width) solid var(--tacit-color-line);
+}
+
+.mobile-preferences :is(.tacit-language__panel, .tacit-theme__list)::before {
+	content: attr(aria-label);
+	content: attr(aria-label) / '';
+	display: block;
+	padding: 0 var(--tacit-space-3) var(--tacit-space-1);
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.mobile-preferences .tacit-menu-item {
+	padding-inline: var(--tacit-space-3);
+	border-radius: var(--tacit-radius);
+}
+
+/* Bez ::details-content przycisk zostaje i rozwija listę, więc języki są osiągalne w każdej przeglądarce. */
+.mobile-preferences tacit-language-select summary {
+	margin-inline-start: var(--tacit-space-3);
+	border-color: var(--tacit-color-line-strong);
+	color: var(--tacit-color-fg);
+}
+
+@supports selector(::details-content) {
+	.mobile-preferences tacit-language-select summary {
+		display: none;
+	}
+
+	.mobile-preferences tacit-language-select details::details-content {
+		content-visibility: visible;
+		block-size: auto;
+	}
 }
 
 /* Przycisk ☰ (TacitHeaderMenuButton): okrąg 36 px na granacie, po otwarciu bursztynowy pierścień.
@@ -622,7 +817,7 @@ header.header :is(starlight-theme-select, starlight-lang-select) .caret {
 :root[data-theme] .sl-menu-button::after {
 	content: '';
 	position: absolute;
-	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2 - var(--tacit-border-width));
 }
 
 :root[data-theme] .sl-menu-button:has(~ :popover-open) {
@@ -1350,8 +1545,12 @@ starlight-tabs > .tablist-wrapper ~ [role='tabpanel'] {
 		text-decoration-thickness: 3px;
 	}
 
-	header.header :is(starlight-theme-select, starlight-lang-select) :is(.icon, .label-icon, .caret),
 	.sl-menu-button > svg {
 		color: ButtonText;
+	}
+
+	/* Ikona „Kopiuj” to tło z maską, a tła w tym trybie znikają. */
+	:root .expressive-code .frame:is(.tacit-code, .tacit-command) .copy button::after {
+		background-color: ButtonText;
 	}
 }

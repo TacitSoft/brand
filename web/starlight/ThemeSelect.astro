@@ -1,0 +1,137 @@
+---
+/*
+ * Wybór motywu w dokumentacji Starlight (TacitThemeButton i TacitHeaderMenu z Figmy) zamiast listy <select>.
+ * Style są w adapters/starlight.css. Podpięcie: web/README.md, „Starlight”.
+ *
+ * Dwa widoki tej samej treści, CSS pokazuje jeden (jak ThemeSwitch.razor):
+ * - w belce jeden okrągły przycisk z ikoną bieżącego motywu, który przechodzi jasny → ciemny → systemowy,
+ * - w menu na telefonie trzy wiersze z aria-pressed.
+ *
+ * Wybór trafia pod klucz Starlight („starlight-theme”), a tacit-theme-sync.js przepisuje go do kluczy referencji
+ * API i serwisu Blazor. Motyw przed pierwszym malowaniem ustawia ThemeProvider ze Starlight.
+ */
+const texts = {
+	en: {
+		group: 'Theme', light: 'Light', dark: 'Dark', auto: 'System',
+		next: { light: 'Theme: light. Switch to dark', dark: 'Theme: dark. Switch to system', auto: 'Theme: system. Switch to light' },
+	},
+	pl: {
+		group: 'Motyw', light: 'Jasny', dark: 'Ciemny', auto: 'Systemowy',
+		next: { light: 'Motyw: jasny. Przełącz na ciemny', dark: 'Motyw: ciemny. Przełącz na systemowy', auto: 'Motyw: systemowy. Przełącz na jasny' },
+	},
+	de: {
+		group: 'Farbschema', light: 'Hell', dark: 'Dunkel', auto: 'System',
+		next: { light: 'Farbschema: hell. Zu dunkel wechseln', dark: 'Farbschema: dunkel. Zu System wechseln', auto: 'Farbschema: System. Zu hell wechseln' },
+	},
+	fr: {
+		group: 'Thème', light: 'Clair', dark: 'Sombre', auto: 'Système',
+		next: { light: 'Thème : clair. Passer au thème sombre', dark: 'Thème : sombre. Passer au thème du système', auto: 'Thème : système. Passer au thème clair' },
+	},
+};
+const t = texts[Astro.locals.starlightRoute.lang.split('-')[0] as keyof typeof texts] ?? texts.en;
+
+// Te same ikony co w ThemeSwitch.razor.
+const icons = {
+	light: '<circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />',
+	dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />',
+	auto: '<rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" />',
+};
+const themes = ['light', 'dark', 'auto'] as const;
+const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' } as const;
+---
+
+{/* hidden zdejmuje skrypt pod spodem: bez JS nie ma martwych przycisków, a motyw idzie za systemem. */}
+<tacit-theme-select data-current="auto" hidden>
+	<button type="button" class="tacit-theme__cycle" aria-label={t.next.auto} title={t.next.auto} data-light={t.next.light} data-dark={t.next.dark} data-auto={t.next.auto}>
+		{themes.map((theme) => <svg {...svg} data-for={theme} set:html={icons[theme]} />)}
+	</button>
+	<div class="tacit-theme__list" role="group" aria-label={t.group}>
+		{themes.map((theme) => (
+			<button type="button" class="tacit-menu-item" data-theme-choice={theme} aria-pressed={String(theme === 'auto')}>
+				<svg {...svg} set:html={icons[theme]} />
+				{t[theme]}
+			</button>
+		))}
+	</div>
+</tacit-theme-select>
+
+{/* Od razu po znaczniku, żeby przycisk nie mignął ikoną innego motywu, zanim załaduje się moduł. */}
+<script is:inline>
+	(() => {
+		const select = document.currentScript.previousElementSibling;
+		let theme = null;
+		try {
+			theme = localStorage.getItem('starlight-theme');
+		} catch {}
+		select.dataset.current = theme === 'light' || theme === 'dark' ? theme : 'auto';
+		select.hidden = false;
+	})();
+</script>
+
+<script>
+	type Theme = 'light' | 'dark' | 'auto';
+
+	const order: Theme[] = ['light', 'dark', 'auto'];
+	const key = 'starlight-theme';
+	const systemLight = matchMedia('(prefers-color-scheme: light)');
+	const parse = (value: unknown): Theme => (value === 'light' || value === 'dark' ? value : 'auto');
+
+	function load(): Theme {
+		try {
+			return parse(localStorage.getItem(key));
+		} catch {
+			return current; // zablokowany localStorage: wybór działa do opuszczenia strony
+		}
+	}
+
+	function store(theme: Theme) {
+		try {
+			if (theme === 'auto') localStorage.removeItem(key);
+			else localStorage.setItem(key, theme);
+		} catch {}
+	}
+
+	let current: Theme = 'auto';
+
+	/** Ustawia motyw strony i stan wszystkich przełączników (belka i menu na telefonie). */
+	function apply(theme: Theme) {
+		current = theme;
+		document.documentElement.dataset.theme = theme === 'auto' ? (systemLight.matches ? 'light' : 'dark') : theme;
+		for (const select of document.querySelectorAll<HTMLElement>('tacit-theme-select')) {
+			select.dataset.current = theme;
+			const cycle = select.querySelector<HTMLElement>('.tacit-theme__cycle');
+			if (cycle) {
+				cycle.title = cycle.dataset[theme] ?? '';
+				cycle.setAttribute('aria-label', cycle.title);
+			}
+			for (const button of select.querySelectorAll<HTMLElement>('[data-theme-choice]')) {
+				button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+			}
+		}
+	}
+
+	document.addEventListener('click', (event) => {
+		const button = (event.target as Element | null)?.closest<HTMLElement>('tacit-theme-select button');
+		if (!button) return;
+		const choice = button.dataset.themeChoice;
+		const theme = choice ? parse(choice) : order[(order.indexOf(current) + 1) % order.length]!;
+		store(theme);
+		apply(theme);
+	});
+
+	systemLight.addEventListener('change', () => {
+		if (current === 'auto') apply('auto');
+	});
+
+	// Zmiana w innej karcie tej samej domeny (przewodniki, referencja API, serwis Blazor). key === null: clear().
+	window.addEventListener('storage', (event) => {
+		if (event.key === key || event.key === null) apply(load());
+	});
+
+	// Powrót „Wstecz” na stronę z pamięci przeglądarki: motyw mógł się w międzyczasie zmienić.
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) apply(load());
+	});
+
+	apply(load());
+</script>

@@ -181,7 +181,7 @@ pre {
 	color: var(--tacit-color-code-fg);
 }
 
-/* ════ Układ referencji API (Figma: strona „Dokumentacja – propozycja”, komponenty TacitApi*) ════
+/* ════ Układ referencji API (Figma: strona „Dokumentacja”, komponenty TacitApi*) ════
    Przedrostek body[data-yaml-mime] powtarza specyficzność reguł szablonu modern, a ten plik ładuje się po nich. */
 
 /* Szarości Bootstrapa w klasach .text-secondary i .link-secondary mają !important i są spoza palety. */
