@@ -657,6 +657,13 @@ site-search button[data-close-modal] {
 	--pagefind-ui-border-radius: var(--tacit-radius);
 }
 
+/* Miejsce na „Anuluj” obok pola. Starlight rezerwuje 5rem, a najdłuższa etykieta („Abbrechen”) ma 6rem. */
+@media (max-width: 49.99em) {
+	#starlight__search {
+		--sl-search-cancel-space: 6.5rem;
+	}
+}
+
 /* Pole jak TacitSearch: 44 px, lupa 18 px, tekst od 40 px. */
 #starlight__search .pagefind-ui__form::before {
 	top: calc((var(--tacit-target-min) - 1.125rem) / 2);
@@ -759,6 +766,11 @@ site-search button[data-close-modal] {
 	padding: var(--tacit-space-1) var(--tacit-space-3) var(--tacit-space-3);
 	border-radius: 0 0 var(--tacit-radius) var(--tacit-radius);
 	background: var(--tacit-color-surface-sunken);
+}
+
+/* Wynik w trakcie wczytywania: Pagefind daje paskom krycie 10 %, więc tło kafelka byłoby niewidoczne. */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__loading:is(.pagefind-ui__result-title, .pagefind-ui__result-excerpt) {
+	background: var(--tacit-color-fg);
 }
 
 #starlight__search .pagefind-ui__result-nested {
