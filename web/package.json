@@ -21,6 +21,7 @@
     "tacit-password.js",
     "tacit-theme-sync.js",
     "adapters/",
+    "starlight/",
     "fonts/",
     "icons/",
     "README.md",
@@ -35,6 +36,7 @@
     "./tacit-password.js": "./tacit-password.js",
     "./tacit-theme-sync.js": "./tacit-theme-sync.js",
     "./adapters/*": "./adapters/*",
+    "./starlight/*": "./starlight/*",
     "./fonts/*": "./fonts/*",
     "./icons/*": "./icons/*",
     "./package.json": "./package.json"

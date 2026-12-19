@@ -19,6 +19,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
 | `adapters/expressive-code.mjs` | Konfiguracja bloków kodu Starlight (Expressive Code): kolorowanie składni z `--tacit-color-syntax-*` i ramka jak `TacitCode` | Starlight |
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
+| `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight. Odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch` | Starlight |
 | `icons/libraries/*.svg` | Symbole bibliotek Tacit do odróżniania ich w serwisie, np. `results.svg` (Tacit.Results). Siatka 16×16, kontur 1,5 px, `stroke="currentColor"`, kolor nadaje otoczenie. Źródło: Figma *Tacit.Brand – Design System*, strona *Icons*, komponenty `Icon/Library/*`. W Blazorze pod `_content/Tacit.Brand/icons/libraries/` | Blazor, Starlight |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
 | `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitPassword`, `TacitFieldset`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
@@ -157,10 +158,17 @@ starlight({
     '@tacitsoft/brand/tacit-tokens.css',
     '@tacitsoft/brand/adapters/starlight.css',
   ],
+  components: {
+    // Zamienione celowo: Starlight rysuje motyw przed językiem, a w projekcie język jest pierwszy.
+    ThemeSelect: '@tacitsoft/brand/starlight/LanguageSelect.astro',
+    LanguageSelect: '@tacitsoft/brand/starlight/ThemeSelect.astro',
+  },
   head: [{ tag: 'script', content: themeSync }],
   expressiveCode: tacitExpressiveCode(),
 })
 ```
+
+`adapters/starlight.css` styluje język i motyw tylko w komponentach `starlight/*.astro`, więc podpinaj je razem z adapterem. Mają teksty po angielsku, polsku, niemiecku i francusku; w innym języku są angielskie.
 
 `tacitExpressiveCode()` ustawia bloki kodu (Expressive Code): kolorowanie składni z tokenów `--tacit-color-syntax-*` i ramkę jak `TacitCode`. Expressive Code przelicza kolory motywu, więc dostaje je jako hex rozwiązany z `tacit-tokens.css`. Tło bloku w danym motywie podmienia `adapters/starlight.css`.
 

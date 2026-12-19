@@ -1,0 +1,84 @@
+---
+/*
+ * Wybór języka w dokumentacji Starlight (TacitLanguageButton, TacitLanguageMenu i TacitHeaderMenu z Figmy)
+ * zamiast listy <select>. Style są w adapters/starlight.css. Podpięcie: web/README.md, „Starlight”.
+ *
+ * Odpowiednik TacitLanguageSwitch.razor: w belce przycisk z kodem języka („PL”) rozwija listę linków do tej samej
+ * strony w innych językach, a w menu na telefonie lista stoi od razu, bez przycisku. Linki, nie <select>: wybór
+ * z klawiatury nie zmienia strony sam (WCAG 3.2.2). Działa bez JS (<details>).
+ */
+import config from 'virtual:starlight/user-config';
+
+const labels = { en: 'Language', pl: 'Język', de: 'Sprache', fr: 'Langue' };
+const { lang, locale } = Astro.locals.starlightRoute;
+const label = labels[lang.split('-')[0] as keyof typeof labels] ?? labels.en;
+
+// Adres tej samej strony w innym języku: /docs/pl/results/ → /docs/de/results/. Język główny Starlight
+// (klucz „root”) nie ma przedrostka. Strony bez tłumaczenia Starlight też buduje, z komunikatem.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = Astro.url.pathname.slice(base.length);
+const page = locale ? path.slice(locale.length + 1) : path;
+const href = (code: string) => `${base}${code === 'root' ? '' : `/${code}`}${page || '/'}`;
+
+const languages = Object.entries(config.locales ?? {}).map(([code, language]) => ({
+	code,
+	label: language!.label,
+	lang: language!.lang ?? code,
+	current: code === (locale ?? 'root'),
+}));
+const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' } as const;
+---
+
+{
+	config.isMultilingual && (
+		<tacit-language-select>
+			<details>
+				<summary>
+					<svg {...svg}><circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20M12 2a15.3 15.3 0 0 0 0 20" /></svg>
+					{/* Nazwa „Język: PL” zawiera widoczny tekst (WCAG 2.5.3). */}
+					<span><span class="sr-only">{label}: </span>{lang.split('-')[0]!.toUpperCase()}</span>
+					<svg {...svg} class="tacit-language__chevron"><path d="m6 9 6 6 6-6" /></svg>
+				</summary>
+				<nav class="tacit-language__panel" aria-label={label}>
+					<ul>
+						{languages.map((language) => (
+							<li>
+								<a class="tacit-menu-item" href={href(language.code)} lang={language.lang} hreflang={language.lang} aria-current={language.current ? 'page' : undefined}>{language.label}</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+			</details>
+		</tacit-language-select>
+	)
+}
+
+<script>
+	const open = () => [...document.querySelectorAll<HTMLDetailsElement>('tacit-language-select details[open]')];
+
+	// Listę zamyka kliknięcie obok, wyjście z niej klawiszem Tab i Escape, który wraca fokusem na przycisk.
+	document.addEventListener('click', (event) => {
+		for (const details of open()) if (!details.contains(event.target as Node)) details.open = false;
+	});
+
+	document.addEventListener('focusout', (event) => {
+		const next = event.relatedTarget as Node | null;
+		for (const details of open()) {
+			if (next && details.contains(event.target as Node) && !details.contains(next)) details.open = false;
+		}
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key !== 'Escape') return;
+		for (const details of open()) {
+			const focused = details.contains(document.activeElement);
+			details.open = false;
+			if (focused) details.querySelector('summary')?.focus();
+		}
+	});
+
+	// „Wstecz” po zmianie języka: strona wraca z pamięci przeglądarki z otwartą listą.
+	window.addEventListener('pageshow', (event) => {
+		if (event.persisted) for (const details of open()) details.open = false;
+	});
+</script>
