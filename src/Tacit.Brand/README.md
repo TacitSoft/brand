@@ -133,7 +133,7 @@ Komponenty renderują sam znacznik z klasami `.t-*` i nie mają własnych styló
   ```
 
   Pole, które trzeba zaznaczyć (zgoda na regulamin): `Required` daje gwiazdkę, a regułę model, np. `[Range(typeof(bool), "true", "true", ErrorMessage = "…")]`.
-- Pole hasła owiń w `<TacitPassword>`. Przycisk „Pokaż hasło” w polu przełącza `type` między `password` i `text`, a stan niesie `aria-pressed` przy stałej nazwie. Obsługuje go `tacit-password.js` (dołącza go `TacitHead`), więc działa też w statycznym SSR. Bez skryptu przycisku nie widać, a pole działa jak zwykłe hasło. Przy wysyłaniu formularza pole wraca do `password`. `autocomplete` (`current-password`, `new-password`) zostaw na kontrolce: menedżery haseł i wklejanie działają. Nazwę przycisku tłumaczy `ShowPasswordLabel`:
+- Pole hasła owiń w `<TacitPassword>`. Przycisk „Pokaż hasło” w polu przełącza `type` między `password` i `text`, a stan niesie `aria-pressed` przy stałej nazwie. Po kliknięciu myszą fokus wraca do pola z kursorem w tym samym miejscu, a z klawiatury zostaje na przycisku, żeby czytnik ekranu ogłosił nowy stan. Obsługuje go `tacit-password.js` (dołącza go `TacitHead`), więc działa też w statycznym SSR. Bez skryptu przycisku nie widać, a pole działa jak zwykłe hasło. Przy wysyłaniu formularza pole wraca do `password`. `autocomplete` (`current-password`, `new-password`) zostaw na kontrolce: menedżery haseł i wklejanie działają. Nazwę przycisku tłumaczy `ShowPasswordLabel`:
 
   ```razor
   <TacitField For="() => model.Password" Context="field">

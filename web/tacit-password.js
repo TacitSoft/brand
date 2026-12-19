@@ -13,8 +13,9 @@
  *         <span class="t-visually-hidden">Pokaż hasło</span>
  *       </button>
  *     </div>
- * Nazwa przycisku się nie zmienia, stan niesie aria-pressed. Fokus zostaje na przycisku, a wartość i zaznaczenie
- * w polu bez zmian. Przycisk ma atrybut hidden i pokazuje go dopiero ten skrypt, żeby bez JS nie było martwego
+ * Nazwa przycisku się nie zmienia, stan niesie aria-pressed. Po kliknięciu myszą albo dotyku fokus wraca do pola
+ * z kursorem tam, gdzie był, żeby można było pisać dalej. Z klawiatury (Spacja, Enter) fokus zostaje na przycisku,
+ * żeby czytnik ekranu ogłosił nowy stan („Pokaż hasło, przełącznik, wciśnięty”). Przycisk ma atrybut hidden i pokazuje go dopiero ten skrypt, żeby bez JS nie było martwego
  * przycisku. Przy wysyłaniu formularza każde odsłonięte pole wraca do type="password", żeby przeglądarka nie
  * zapamiętała hasła jako zwykłego tekstu (także w formularzu z enhanced navigation Blazora).
  */
@@ -23,11 +24,17 @@
 
 	const input = (btn) => btn.closest('.t-password')?.querySelector('input');
 
-	function set(btn, visible) {
+	function set(btn, visible, focusField = false) {
 		const field = input(btn);
 		if (!field) return;
+		// Zmiana type może wyzerować kursor, więc zapamiętujemy go przed zmianą.
+		const { selectionStart: start, selectionEnd: end, selectionDirection: direction } = field;
 		field.type = visible ? 'text' : 'password';
 		btn.setAttribute('aria-pressed', String(visible));
+		if (focusField) {
+			field.focus();
+			if (start !== null) field.setSelectionRange(start, end, direction ?? 'none');
+		}
 	}
 
 	// Odsłania przyciski i zgrywa aria-pressed z polem: tryby interaktywne Blazora mogą wyrenderować przycisk
@@ -42,7 +49,8 @@
 	// Delegacja na document: działa też dla pól dorenderowanych później (enhanced navigation, tryby interaktywne).
 	document.addEventListener('click', (event) => {
 		const btn = event.target.closest?.(BUTTON);
-		if (btn) set(btn, btn.getAttribute('aria-pressed') !== 'true');
+		// detail = 0 przy aktywacji klawiaturą; wtedy fokus zostaje na przycisku.
+		if (btn) set(btn, btn.getAttribute('aria-pressed') !== 'true', event.detail > 0);
 	});
 
 	// Faza przechwytywania: przed obsługą wysyłania przez Blazora i zanim przeglądarka zapamięta formularz.
