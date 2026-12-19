@@ -180,3 +180,425 @@ pre {
 :is(:root, :root[data-bs-theme]) :is(.hljs-title, .hljs-title.function_, .hljs-params, .hljs-variable, .hljs-attr, .hljs-property, .hljs-meta) {
 	color: var(--tacit-color-code-fg);
 }
+
+/* ════ Układ referencji API (Figma: strona „Dokumentacja – propozycja”, komponenty TacitApi*) ════
+   Przedrostek body[data-yaml-mime] powtarza specyficzność reguł szablonu modern, a ten plik ładuje się po nich. */
+
+/* Szarości Bootstrapa w klasach .text-secondary i .link-secondary mają !important i są spoza palety. */
+.text-secondary,
+.affix a.link-secondary {
+	color: var(--tacit-color-fg-muted) !important;
+}
+
+/* ── Belka (TacitApiHeader) ── */
+body > header .navbar-brand {
+	display: inline-flex;
+	align-items: center;
+	font-size: var(--tacit-text-xl);
+	font-weight: 600;
+	line-height: 1;
+}
+
+body > header .nav-link {
+	font-weight: 500;
+}
+
+/* Kolejność: linki pakietów, wyszukiwarka, motyw. Szablon stawia wyszukiwarkę na końcu. */
+.navbar #navbar {
+	align-items: center;
+	gap: 0 var(--tacit-space-2);
+}
+
+.navbar #navbar > .navbar-nav {
+	order: -1;
+}
+
+.navbar #navbar form.search {
+	order: 0;
+	/* Duży współczynnik: na wąskim ekranie najpierw zwęża się pole, dopiero potem łamią się nazwy pakietów. */
+	flex: 0 100 280px;
+	min-width: 8rem;
+	margin-inline-start: var(--tacit-space-2);
+}
+
+/* Pole jak TacitDocsSearchButton, ta sama ramka co w przewodnikach. */
+.navbar #navbar form.search > input {
+	height: var(--tacit-target-min-compact);
+	padding-block: 0;
+	padding-inline: 2.25rem var(--tacit-space-3);
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	border-radius: var(--tacit-radius);
+	background: transparent;
+	color: var(--tacit-color-header-fg);
+	font-size: var(--tacit-text-sm);
+}
+
+.navbar #navbar form.search > input::placeholder {
+	color: var(--tacit-color-header-muted);
+	opacity: 1;
+}
+
+.navbar #navbar form.search > input:hover {
+	background: rgb(255 255 255 / 0.08);
+}
+
+.navbar #navbar form.search > input:focus {
+	border-color: var(--tacit-color-focus);
+	outline: var(--tacit-focus-width) solid var(--tacit-color-focus);
+	outline-offset: 0;
+}
+
+.navbar #navbar form.search > i.bi {
+	left: var(--tacit-space-3);
+	font-size: 1rem;
+	opacity: 1;
+}
+
+/* Motyw i menu ☰: okrągłe przyciski 36 px z celem dotyku 44 px. */
+body > header form.icons .btn,
+body > header .navbar .btn[data-bs-target="#navpanel"] {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	width: var(--tacit-target-min-compact);
+	height: var(--tacit-target-min-compact);
+	padding: 0;
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35) !important;
+	border-radius: var(--tacit-radius-pill);
+	font-size: 1.125rem;
+	line-height: 1;
+}
+
+body > header form.icons .btn:hover,
+body > header .navbar .btn[data-bs-target="#navpanel"]:hover {
+	background: rgb(255 255 255 / 0.08);
+}
+
+body > header form.icons .btn::before,
+body > header .navbar .btn[data-bs-target="#navpanel"]::before {
+	content: "";
+	position: absolute;
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+}
+
+body > header form.icons .btn::after {
+	content: none;
+}
+
+/* bi-list zamiast bi-three-dots: ten sam znak menu co w serwisie i przewodnikach. */
+body > header .btn[data-bs-target="#navpanel"] > .bi-three-dots::before {
+	content: "\f479";
+}
+
+@media (min-width: 768px) {
+	body > header .navbar .btn[data-bs-target="#navpanel"] {
+		display: none;
+	}
+}
+
+/* Rozwinięte menu na telefonie: pole na całą szerokość. */
+@media (max-width: 767.98px) {
+	.navbar #navbar {
+		align-items: stretch;
+	}
+
+	.navbar #navbar form.search {
+		flex: none;
+		margin: var(--tacit-space-3) 0 0;
+	}
+}
+
+/* ── Nagłówki i członek typu (TacitApiMember) ── */
+article {
+	line-height: var(--tacit-leading-body);
+}
+
+article h1 {
+	font-size: var(--tacit-text-3xl);
+	font-weight: 500;
+	line-height: var(--tacit-leading-tight);
+}
+
+article h2 {
+	font-size: var(--tacit-text-2xl);
+	font-weight: 500;
+	line-height: var(--tacit-leading-snug);
+}
+
+body[data-yaml-mime] article h3,
+body[data-yaml-mime] article h3[data-uid] {
+	font-size: var(--tacit-text-xl);
+	font-weight: 500;
+	line-height: var(--tacit-leading-snug);
+}
+
+body[data-yaml-mime] article h4,
+body[data-yaml-mime] article h4.section {
+	margin-top: var(--tacit-space-4);
+	margin-bottom: var(--tacit-space-2);
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-lg);
+	font-weight: 600;
+	line-height: var(--tacit-leading-snug);
+}
+
+/* ── Sygnatura (TacitCode bez nazwy języka): pasek z przyciskiem kopiowania nad kodem ── */
+.codewrapper {
+	margin-block: var(--tacit-space-3);
+	overflow: hidden;
+	border-radius: var(--tacit-radius);
+	background: var(--tacit-color-code-bg);
+}
+
+/* position: static, żeby przycisk liczył położenie od .codewrapper: leży w pasku i nie przewija się z kodem. */
+.codewrapper > pre {
+	position: static;
+	margin: calc(var(--tacit-target-min-compact) + 2 * var(--tacit-space-1)) 0 0;
+	border-top: var(--tacit-border-width) solid rgb(255 255 255 / 0.12);
+	border-radius: 0;
+}
+
+/* Szablon pokazuje przycisk dopiero po najechaniu, więc na ekranie dotykowym i z klawiatury go nie było. */
+pre > .code-action {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--tacit-space-2);
+	top: var(--tacit-space-1);
+	right: var(--tacit-space-1);
+	height: var(--tacit-target-min-compact);
+	padding: 0 var(--tacit-space-3);
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35) !important;
+	border-radius: var(--tacit-radius);
+	color: var(--tacit-color-code-fg);
+	font-family: var(--tacit-font-sans);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+}
+
+pre:hover > .code-action {
+	display: inline-flex;
+}
+
+pre > .code-action:hover {
+	background: rgb(255 255 255 / 0.08);
+	color: var(--tacit-color-code-fg);
+}
+
+pre > .code-action:focus-visible {
+	outline-color: var(--tacit-color-code-fg);
+	outline-offset: calc(-1 * var(--tacit-focus-width));
+}
+
+/* Napis z atrybutu title („Copy”), żeby nie zależeć od samej ikony. */
+pre > .code-action::after {
+	content: attr(title) / "";
+}
+
+/* ── Parametry i wartość zwracana (TacitApiParam) ── */
+body[data-yaml-mime] article dl.parameters {
+	margin-bottom: 0;
+}
+
+body[data-yaml-mime] article dl.parameters > dt {
+	margin: var(--tacit-space-2) 0 0;
+}
+
+body[data-yaml-mime] article dl.parameters > dt > code {
+	margin-right: var(--tacit-space-1);
+	font-size: 0.9em;
+}
+
+body[data-yaml-mime] article dl.parameters > dd {
+	margin: var(--tacit-space-1) 0 0;
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-sm);
+}
+
+body[data-yaml-mime] article dl.parameters > dd > p {
+	margin: 0;
+}
+
+/* ── Metadane typu (TacitApiInheritance): etykieta nad wartością, typy pismem stałej szerokości ── */
+body[data-yaml-mime] article div.facts {
+	display: grid;
+	gap: var(--tacit-space-3);
+	margin: var(--tacit-space-6) 0;
+}
+
+body[data-yaml-mime] article div.facts > dl > dt,
+body[data-yaml-mime] article dl.typelist > dt {
+	display: block;
+	color: var(--tacit-color-fg-muted);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+}
+
+body[data-yaml-mime] article div.facts > dl > dt::after {
+	content: none;
+}
+
+body[data-yaml-mime] article div.facts > dl > dd,
+body[data-yaml-mime] article dl.typelist > dd {
+	display: block;
+	margin: var(--tacit-space-1) 0 0;
+	color: var(--tacit-color-fg);
+	font-family: var(--tacit-font-mono);
+	font-size: var(--tacit-text-sm);
+}
+
+body[data-yaml-mime] article dl.typelist {
+	margin-block: var(--tacit-space-3);
+}
+
+/* Każdy poziom dziedziczenia w osobnym wierszu, wcięty o kolejne 16 px, ze strzałką. */
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div {
+	display: block;
+	--_level: 0;
+	padding-inline-start: calc(var(--_level) * var(--tacit-space-4));
+}
+
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:not(:last-child)::after {
+	content: none;
+}
+
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:not(:first-child)::before {
+	content: "↳" / "";
+	margin-inline-end: var(--tacit-space-2);
+	color: var(--tacit-color-fg-muted);
+}
+
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:nth-child(2) { --_level: 1; }
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:nth-child(3) { --_level: 2; }
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:nth-child(4) { --_level: 3; }
+body[data-yaml-mime] article dl.typelist.inheritance > dd > div:nth-child(n + 5) { --_level: 4; }
+
+/* ── Lista typów przestrzeni nazw (TacitApiMemberTable) ── */
+body[data-yaml-mime] article h3:has(+ dl.jumplist) {
+	margin-block: var(--tacit-space-8) var(--tacit-space-3);
+}
+
+body[data-yaml-mime] article dl.jumplist {
+	display: grid;
+	gap: var(--tacit-space-1) var(--tacit-space-8);
+	margin: 0;
+	padding: var(--tacit-space-3) var(--tacit-space-4);
+	border-top: var(--tacit-border-width) solid var(--tacit-color-line);
+}
+
+body[data-yaml-mime] article dl.jumplist > dt {
+	min-width: 0;
+	font-family: var(--tacit-font-mono);
+	overflow-wrap: anywhere;
+}
+
+body[data-yaml-mime] article dl.jumplist > dd {
+	min-width: 0;
+	margin: 0;
+}
+
+body[data-yaml-mime] article dl.jumplist > dd > :last-child {
+	margin-bottom: 0;
+}
+
+@media (min-width: 50em) {
+	body[data-yaml-mime] article dl.jumplist {
+		grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+	}
+}
+
+/* ── „In this article” (TacitDocsToc) ── */
+.affix h5 {
+	display: block;
+	padding: 0 0 var(--tacit-space-2);
+	border: 0 !important;
+	font-family: var(--tacit-font-sans);
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.affix ul li {
+	margin: 0;
+}
+
+.affix ul li a {
+	display: block;
+	padding: var(--tacit-space-1) var(--tacit-space-3);
+	box-shadow: inset var(--tacit-border-width) 0 0 var(--tacit-color-line);
+	line-height: var(--tacit-leading-body);
+	overflow-wrap: anywhere;
+}
+
+.affix a.link-body-emphasis {
+	color: var(--tacit-color-fg) !important;
+}
+
+.affix a.link-secondary {
+	padding-inline-start: var(--tacit-space-6);
+}
+
+/* Strona bez podgrup: wszystkie pozycje na pierwszym poziomie. */
+.affix ul:not(:has(.link-body-emphasis)) a.link-secondary {
+	padding-inline-start: var(--tacit-space-3);
+}
+
+.affix a:is(.link-body-emphasis, .link-secondary):hover {
+	color: var(--tacit-color-link) !important;
+}
+
+/* ── Wyniki wyszukiwania: szablon ma tu stałą szarość i zieleń, nieczytelne w ciemnym motywie ── */
+#search-results > .search-list,
+#search-results > .sr-items .sr-item > .item-href {
+	color: var(--tacit-color-fg-muted);
+}
+
+/* ── Stopka (TacitDocsFooter): linia, a przy prawej krawędzi treści koniec śladu ── */
+body > footer {
+	height: auto;
+	margin-top: var(--tacit-space-8);
+	padding-block: var(--tacit-space-8);
+	border-color: var(--tacit-color-line) !important;
+	font-size: var(--tacit-text-sm);
+}
+
+body > footer a {
+	color: inherit;
+}
+
+@media (forced-colors: none) {
+	body > footer > div {
+		position: relative;
+	}
+
+	body > footer > div::before,
+	body > footer > div::after {
+		content: "";
+		position: absolute;
+		inset-inline-end: var(--tacit-space-3);
+		pointer-events: none;
+	}
+
+	body > footer > div::before {
+		top: calc(-1 * var(--tacit-space-8) - 2px);
+		width: 7rem;
+		height: 3px;
+		background: linear-gradient(to right, transparent, var(--tacit-color-accent) 70%);
+	}
+
+	body > footer > div::after {
+		top: calc(-1 * var(--tacit-space-8) - 6px);
+		width: 2px;
+		height: 11px;
+		background: var(--tacit-color-accent);
+	}
+}
+
+/* Tryb wymuszonych kolorów: cień bieżącej sekcji znika, zostaje podkreślenie. */
+@media (forced-colors: active) {
+	body > header .nav-link.active {
+		text-decoration: underline;
+		text-decoration-thickness: 3px;
+	}
+}
