@@ -254,6 +254,8 @@ html {
 	:root[data-theme='dark'],
 	:root[data-theme='light'] {
 		--sl-content-pad-x: var(--tacit-space-12);
+		/* Starlight bierze odstęp w belce z marginesu treści, a belka ma zostać przy space/4. */
+		--sl-nav-gap: var(--tacit-space-4);
 	}
 }
 
