@@ -457,3 +457,383 @@ mobile-starlight-toc .dropdown {
 	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
+
+/* ── Belka dokumentacji i wyszukiwarka według Figmy (KAN-588): TacitDocsHeader, TacitDocsSearchButton,
+   TacitDocsSearchDialog, TacitDocsSearchResult. ── */
+
+/* Marka jak .t-brand: znak 36 px i nazwa 24 px, 8 px od siebie. */
+header.header .site-title {
+	gap: var(--tacit-space-2);
+	font-size: var(--tacit-text-xl);
+}
+
+header.header .site-title img {
+	width: 2.25rem;
+	height: 2.25rem;
+}
+
+/* Od 50em wyszukiwarka stoi zaraz za marką, a nie nad kolumną treści. */
+@media (min-width: 50em) {
+	header.header > .header {
+		grid-template-columns: auto 1fr auto;
+	}
+}
+
+/* Dokumentacja nie ma linków społecznościowych, więc znika też ich pionowa kreska. */
+header.header .social-icons:not(:has(a)) {
+	display: none;
+}
+
+header.header .right-group {
+	gap: var(--tacit-space-2);
+}
+
+/* TacitDocsSearchButton: ramka jak .t-header__action. Na telefonie sama lupa 36 px z celem dotyku 44 px. */
+site-search > button[data-open-modal] {
+	position: relative;
+	justify-content: center;
+	width: var(--tacit-target-min-compact);
+	height: var(--tacit-target-min-compact);
+	padding: 0;
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	border-radius: var(--tacit-radius);
+	background: transparent;
+	font-size: var(--tacit-text-sm);
+	color: var(--tacit-color-header-fg);
+}
+
+site-search > button[data-open-modal]::after {
+	content: '';
+	position: absolute;
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+}
+
+site-search > button[data-open-modal]:hover {
+	border-color: rgb(255 255 255 / 0.35);
+	background: rgb(255 255 255 / 0.08);
+	color: var(--tacit-color-header-fg);
+}
+
+site-search > button[data-open-modal] > svg {
+	flex: none;
+	font-size: 1rem;
+}
+
+site-search > button[data-open-modal] > span {
+	color: var(--tacit-color-header-muted);
+}
+
+site-search > button[data-open-modal] > kbd {
+	padding-inline: var(--tacit-space-1);
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	border-radius: var(--tacit-radius-sm);
+	background: transparent;
+	font-size: var(--tacit-text-xs);
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--tacit-color-header-muted);
+}
+
+@media (min-width: 50em) {
+	site-search > button[data-open-modal] {
+		justify-content: flex-start;
+		width: 100%;
+		max-width: 17.5rem;
+		padding-inline: var(--tacit-space-3) var(--tacit-space-1);
+	}
+}
+
+/* Motyw i język: pigułki jak TacitLanguageButton. Zostają listami <select> ze Starlight. */
+header.header :is(starlight-theme-select, starlight-lang-select) select {
+	width: calc(var(--sl-select-width) + var(--tacit-space-6));
+	height: var(--tacit-target-min-compact);
+	margin-inline: 0;
+	padding-block: 0;
+	padding-inline: calc(var(--tacit-space-3) + 1rem + var(--tacit-space-1)) calc(var(--tacit-space-2) + 1rem);
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	border-radius: var(--tacit-radius-pill);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	color: var(--tacit-color-header-fg);
+}
+
+header.header :is(starlight-theme-select, starlight-lang-select) select:hover {
+	background-color: rgb(255 255 255 / 0.08);
+}
+
+header.header :is(starlight-theme-select, starlight-lang-select) .icon {
+	font-size: 1rem;
+	color: var(--tacit-color-header-fg);
+}
+
+header.header :is(starlight-theme-select, starlight-lang-select) .label-icon {
+	inset-inline-start: var(--tacit-space-3);
+}
+
+header.header :is(starlight-theme-select, starlight-lang-select) .caret {
+	inset-inline-end: var(--tacit-space-2);
+}
+
+/* Przycisk ☰ (TacitHeaderMenuButton): okrąg 36 px na granacie, po otwarciu bursztynowy pierścień.
+   Leży poza header.header, stąd własne color-scheme dla koloru fokusu. */
+:root[data-theme] .sl-menu-button {
+	--sl-menu-button-size: var(--tacit-target-min-compact);
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: var(--tacit-border-width) solid rgb(255 255 255 / 0.35);
+	background: var(--tacit-color-header-bg);
+	box-shadow: none;
+	color-scheme: dark;
+	color: var(--tacit-color-header-fg);
+}
+
+:root[data-theme] .sl-menu-button::after {
+	content: '';
+	position: absolute;
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+}
+
+:root[data-theme] .sl-menu-button:has(~ :popover-open) {
+	background: var(--tacit-color-header-bg);
+	box-shadow: 0 0 0 2px var(--tacit-color-header-bg), 0 0 0 4px var(--tacit-color-header-accent);
+}
+
+.sl-menu-button > svg {
+	font-size: 1.25rem;
+}
+
+/* TacitDocsSearchDialog. Okno leży w znacznikach w header.header, które ma color-scheme: dark, więc motyw
+   strony trzeba mu przywrócić: bez tego w jasnym motywie byłoby ciemne. */
+:root[data-theme='light'] site-search dialog {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] site-search dialog {
+	color-scheme: dark;
+}
+
+site-search dialog {
+	border: 0;
+	background: var(--tacit-color-surface);
+	box-shadow: none;
+	color: var(--tacit-color-fg);
+}
+
+site-search dialog::backdrop {
+	background: color-mix(in srgb, var(--tacit-navy-950) 66%, transparent);
+	-webkit-backdrop-filter: blur(4px);
+	backdrop-filter: blur(4px);
+}
+
+site-search .dialog-frame {
+	padding: var(--tacit-space-4);
+}
+
+@media (min-width: 50em) {
+	site-search dialog {
+		border: var(--tacit-border-width) solid var(--tacit-color-line);
+		border-radius: var(--tacit-radius-lg);
+		box-shadow: 0 8px 24px color-mix(in srgb, var(--tacit-navy-950) 16%, transparent);
+	}
+}
+
+/* „Anuluj” (telefon) jak TacitButton Ghost Small, wyrównany do pola. */
+site-search button[data-close-modal] {
+	height: var(--tacit-target-min);
+	padding: 0 var(--tacit-space-3);
+	border-radius: var(--tacit-radius);
+	font-size: var(--tacit-text-sm);
+	font-weight: 600;
+	color: var(--tacit-color-link);
+}
+
+#starlight__search {
+	--pagefind-ui-text: var(--tacit-color-fg);
+	--pagefind-ui-primary: var(--tacit-color-link);
+	--pagefind-ui-background: var(--tacit-color-surface);
+	--pagefind-ui-border: var(--tacit-color-line-strong);
+	--pagefind-ui-border-width: var(--tacit-border-width);
+	--pagefind-ui-border-radius: var(--tacit-radius);
+}
+
+/* Miejsce na „Anuluj” obok pola. Starlight rezerwuje 5rem, a najdłuższa etykieta („Abbrechen”) ma 6rem. */
+@media (max-width: 49.99em) {
+	#starlight__search {
+		--sl-search-cancel-space: 6.5rem;
+	}
+}
+
+/* Pole jak TacitSearch: 44 px, lupa 18 px, tekst od 40 px. */
+#starlight__search .pagefind-ui__form::before {
+	top: calc((var(--tacit-target-min) - 1.125rem) / 2);
+	left: var(--tacit-space-3);
+	width: 1.125rem;
+	height: 1.125rem;
+	background-color: var(--tacit-color-fg-muted);
+}
+
+#starlight__search .pagefind-ui__search-input {
+	height: var(--tacit-target-min);
+	padding-inline: var(--tacit-space-10) var(--tacit-target-min);
+	font-size: var(--tacit-text-base);
+	color: var(--tacit-color-fg);
+}
+
+#starlight__search .pagefind-ui__search-input::placeholder {
+	opacity: 1;
+	color: var(--tacit-color-fg-muted);
+}
+
+/* Fokus pola jak .t-input: ramka w kolorze focus i obrys bez odstępu. */
+#starlight__search .pagefind-ui__search-input:focus {
+	border-color: var(--tacit-color-focus);
+	outline-offset: 0;
+}
+
+#starlight__search .pagefind-ui__search-clear {
+	top: 0;
+	width: var(--tacit-target-min);
+	height: var(--tacit-target-min);
+}
+
+#starlight__search .pagefind-ui__search-clear:focus-visible {
+	outline: var(--tacit-focus-width) solid var(--tacit-color-focus);
+	outline-offset: calc(-1 * var(--tacit-focus-width));
+}
+
+#starlight__search .pagefind-ui__search-clear::before {
+	background-color: var(--tacit-color-fg-muted);
+}
+
+#starlight__search .pagefind-ui__results-area {
+	margin-top: var(--tacit-space-3);
+}
+
+/* Liczba wyników: Body/Small fg-muted. */
+#starlight__search .pagefind-ui__message {
+	height: auto;
+	margin-bottom: var(--tacit-space-3);
+	padding: 0;
+	font-size: var(--tacit-text-sm);
+	font-weight: 400;
+	line-height: var(--tacit-leading-body);
+	color: var(--tacit-color-fg-muted);
+}
+
+/* Brak wyników jak TacitEmpty. Pusta lista stoi za komunikatem tylko po zakończonym wyszukiwaniu,
+   w jego trakcie („Szukam…”) listy nie ma, więc ramka nie miga. */
+#starlight__search .pagefind-ui__message:has(+ .pagefind-ui__results:empty) {
+	justify-content: center;
+	margin-bottom: 0;
+	padding: var(--tacit-space-12) var(--tacit-space-4);
+	border: var(--tacit-border-width) dashed var(--tacit-color-line-strong);
+	border-radius: var(--tacit-radius-lg);
+	font-size: var(--tacit-text-base);
+	text-align: center;
+}
+
+/* TacitDocsSearchResult: kafelki surface-sunken co space/2. Pagefind dzieli wynik strony na tytuł i fragment,
+   więc te dwa elementy łączą się w jeden kafelek. Ikony strony i drzewka Starlight znikają. */
+#starlight__search .pagefind-ui__results > * + * {
+	margin-top: var(--tacit-space-2);
+}
+
+#starlight__search .pagefind-ui__result-inner {
+	gap: 0;
+}
+
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title::before,
+#starlight__search .pagefind-ui__result-nested::before {
+	content: none;
+}
+
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title,
+#starlight__search .pagefind-ui__result-nested {
+	padding: var(--tacit-space-3);
+	border-radius: var(--tacit-radius);
+	background: var(--tacit-color-surface-sunken);
+}
+
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title:has(+ .pagefind-ui__result-excerpt) {
+	padding-bottom: 0;
+	border-end-start-radius: 0;
+	border-end-end-radius: 0;
+}
+
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-excerpt {
+	margin-top: 0;
+	padding: var(--tacit-space-1) var(--tacit-space-3) var(--tacit-space-3);
+	border-radius: 0 0 var(--tacit-radius) var(--tacit-radius);
+	background: var(--tacit-color-surface-sunken);
+}
+
+/* Wynik w trakcie wczytywania: Pagefind daje paskom krycie 10 %, więc tło kafelka byłoby niewidoczne. */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__loading:is(.pagefind-ui__result-title, .pagefind-ui__result-excerpt) {
+	background: var(--tacit-color-fg);
+}
+
+#starlight__search .pagefind-ui__result-nested {
+	margin-top: var(--tacit-space-2);
+	padding-inline-start: var(--tacit-space-8);
+}
+
+#starlight__search .pagefind-ui__result-title {
+	font-size: var(--tacit-text-base);
+	line-height: var(--tacit-leading-body);
+}
+
+#starlight__search .pagefind-ui__result-link {
+	font-weight: 600;
+	color: var(--tacit-color-link);
+}
+
+#starlight__search .pagefind-ui__result-nested .pagefind-ui__result-link {
+	font-size: inherit;
+	font-weight: 500;
+}
+
+#starlight__search .pagefind-ui__result-link:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+#starlight__search .pagefind-ui__result-excerpt {
+	font-size: var(--tacit-text-sm);
+	line-height: var(--tacit-leading-body);
+	color: var(--tacit-color-fg-muted);
+}
+
+#starlight__search mark {
+	color: inherit;
+}
+
+/* Fokus: obwódka 3 px wewnątrz kafelka, bo lista przewija się w oknie. Link sam obrysu już nie rysuje. */
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title:is(:hover, :focus-within),
+#starlight__search .pagefind-ui__result-nested:is(:hover, :focus-within) {
+	outline: none;
+	background: var(--tacit-color-surface-sunken);
+}
+
+#starlight__search .pagefind-ui__result-inner > .pagefind-ui__result-title:has(:focus-visible),
+#starlight__search .pagefind-ui__result-nested:has(:focus-visible) {
+	outline: var(--tacit-focus-width) solid var(--tacit-color-focus);
+	outline-offset: calc(-1 * var(--tacit-focus-width));
+}
+
+#starlight__search .pagefind-ui__result-link:focus-visible {
+	outline: none;
+}
+
+/* „Wczytaj więcej wyników” jak TacitButton Secondary. */
+#starlight__search .pagefind-ui__button {
+	height: var(--tacit-target-min);
+	margin-top: var(--tacit-space-4);
+	font-size: var(--tacit-text-base);
+	font-weight: 600;
+}
+
+#starlight__search .pagefind-ui__button:hover {
+	border-color: var(--tacit-color-line-strong);
+	background: var(--tacit-color-surface-sunken);
+}
