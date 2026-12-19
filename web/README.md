@@ -13,6 +13,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `tacit-site.css` | Reset, typografia, układ i komponenty `.t-*` | Blazor |
 | `tacit-theme.js` | Przełącznik jasny/ciemny/systemowy, bez mignięcia przy ładowaniu, ze wspólnym zapisem dla serwisu i dokumentacji | Blazor |
 | `tacit-copy.js` | Przycisk „Kopiuj” w bloku kodu (`<TacitCode>`, `.t-code`) i w poleceniu (`.t-command`), z komunikatem dla czytnika ekranu | Blazor |
+| `tacit-password.js` | Przycisk „Pokaż hasło” w polu hasła (`<TacitPassword>`, `.t-password`): `aria-pressed`, powrót do `password` przy wysyłaniu formularza | Blazor |
 | `tacit-theme-sync.js` | Przenosi wybór motywu z dokumentacji do serwisu | Starlight, DocFX |
 | `adapters/starlight.css` | `--tacit-*` → `--sl-*`, granatowy nagłówek, fonty nagłówków | Starlight |
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
@@ -20,7 +21,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
 | `icons/libraries/*.svg` | Symbole bibliotek Tacit do odróżniania ich w serwisie, np. `results.svg` (Tacit.Results). Siatka 16×16, kontur 1,5 px, `stroke="currentColor"`, kolor nadaje otoczenie. Źródło: Figma *Tacit.Brand – Design System*, strona *Icons*, komponenty `Icon/Library/*`. W Blazorze pod `_content/Tacit.Brand/icons/libraries/` | Blazor, Starlight |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
-| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
+| `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitPassword`, `TacitFieldset`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
 | `../samples/Tacit.Brand.Sample/` | Aplikacja Blazor do oglądania komponentów: obszar z menu, tabela, formularz interaktywny i statyczny (SSR). `dotnet run --project samples/Tacit.Brand.Sample`, potem http://localhost:5273 | rozwój |
 | `../tests/Tacit.Brand.Tests/` | Testy znacznika komponentów (bUnit): powiązania etykiet, `aria-*`, stan pusty, menu | CI |
 | `tools/check-contrast.mjs` | Sprawdza kontrast WCAG wszystkich par tokenów w obu motywach | CI |
@@ -88,7 +89,7 @@ Z `web/` powstają dwie paczki o tej samej wersji, publikowane w **GitHub Packag
 | Paczka | Feed | Dla kogo | Zawartość |
 |---|---|---|---|
 | npm `@tacitsoft/brand` | `https://npm.pkg.github.com` | Starlight, DocFX | Wszystkie pliki CSS i JS, adaptery, fonty |
-| NuGet `Tacit.Brand` | `https://nuget.pkg.github.com/TacitSoft/index.json` | Serwis Blazor, biblioteki z UI modułów | Tokeny, fonty, `tacit-site.css`, `tacit-theme.js`, `tacit-copy.js`, ikony, `<ThemeSwitch />`, komponenty stron modułów, reguła TBRAND001 |
+| NuGet `Tacit.Brand` | `https://nuget.pkg.github.com/TacitSoft/index.json` | Serwis Blazor, biblioteki z UI modułów | Tokeny, fonty, `tacit-site.css`, `tacit-theme.js`, `tacit-copy.js`, `tacit-password.js`, ikony, `<ThemeSwitch />`, komponenty stron modułów, reguła TBRAND001 |
 
 Pliki leżą tylko w `web/`. Projekt `src/Tacit.Brand` ich nie kopiuje, tylko podlinkowuje jako static web assets.
 
@@ -219,6 +220,7 @@ import './tacit-theme-sync.js';
 | `.t-badge` + `--accent`, `--success`, `--danger`, `.t-tags` | Odznaki i tagi (`<TacitBadge Tone>`, `<TacitTags Items>`) |
 | `.t-chips`, `.t-chip`, `.t-chip__count` | Filtry (`<TacitChips>`): przycisk z `aria-pressed` albo link z `aria-current="true"` |
 | `.t-field`, `.t-label`, `.t-hint`, `.t-error`, `.t-input`, `.t-select`, `.t-textarea`, `.t-check`, `.t-search` | Formularze. Obsługują też klasy z `EditForm` (`.invalid`, `.validation-message`, `.validation-errors`). Podsumowanie błędów `<TacitValidationSummary>` to `.t-callout.t-callout--danger.validation-errors` z ikoną; `<ul class="validation-errors">` z Blazora wygląda tak samo, bez ikony |
+| `.t-password`, `.t-password__toggle` | Pole hasła z przyciskiem „Pokaż hasło” 36×36 w środku (`<TacitPassword>`, `tacit-password.js`); bez skryptu przycisk ma `hidden` |
 | `.t-fieldset` + `--small` | Grupa opcji (`<TacitFieldset>`): `<fieldset>` bez ramki, `<legend>` jak mały nagłówek, a z `--small` jak etykieta pola; `.t-hint` i `.t-error` grupy pod legendą |
 | `.t-choices` + `--columns`, `.t-choice` | Kafelki wyboru (`<TacitChoice>`), cały klikalny, zaznaczenie przez `:has(:checked)` |
 | `.t-price` + `--sm` | Cena z okresem, brutto i rabatem (`<TacitPrice>`) |

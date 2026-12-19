@@ -1824,6 +1824,66 @@
 		pointer-events: none;
 	}
 
+	/* Pole hasła z przyciskiem „Pokaż hasło” (<TacitPassword>, tacit-password.js). Przycisk 36×36 (WCAG 2.5.8)
+	   stoi w polu 4 px od prawej krawędzi, a tekst kończy się przed nim. Bez skryptu przycisk ma hidden
+	   i pole nie rezerwuje na niego miejsca. */
+	.t-password {
+		position: relative;
+	}
+
+	.t-password:has(> .t-password__toggle:not([hidden])) > .t-input {
+		padding-inline-end: calc(var(--tacit-target-min-compact) + var(--tacit-space-1) + var(--tacit-space-2));
+	}
+
+	/* Edge i stary IE mają własne oko w polu hasła; dwa przyciski obok siebie myliłyby. */
+	.t-password > .t-input::-ms-reveal {
+		display: none;
+	}
+
+	.t-password__toggle {
+		position: absolute;
+		inset-inline-end: var(--tacit-space-1);
+		top: 50%;
+		display: grid;
+		place-items: center;
+		width: var(--tacit-target-min-compact);
+		height: var(--tacit-target-min-compact);
+		padding: 0;
+		border: 0;
+		border-radius: var(--tacit-radius-sm);
+		background: transparent;
+		color: var(--tacit-color-fg-muted);
+		translate: 0 -50%;
+		cursor: pointer;
+	}
+
+	.t-password__toggle[hidden] {
+		display: none;
+	}
+
+	.t-password__toggle:hover {
+		color: var(--tacit-color-fg);
+	}
+
+	/* Wciśnięty (hasło widoczne): tło primary-soft, jak w Figmie (Visible=Yes). */
+	.t-password__toggle[aria-pressed="true"] {
+		background: var(--tacit-color-primary-soft);
+	}
+
+	.t-password__toggle:focus-visible {
+		outline-offset: 0;
+	}
+
+	.t-password__toggle svg {
+		width: 1rem;
+		height: 1rem;
+	}
+
+	.t-password__toggle[aria-pressed="true"] > .t-password__show,
+	.t-password__toggle:not([aria-pressed="true"]) > .t-password__hide {
+		display: none;
+	}
+
 	/* ── Zakup ── */
 	/* Grupa opcji (<TacitRadio>, <TacitChoice>): <fieldset class="t-fieldset"> z <legend> i opcjonalnym .t-hint.
 	   min-width: 0, bo fieldset ma domyślnie min-content i rozpychał stronę przy 320 px (WCAG 1.4.10). */

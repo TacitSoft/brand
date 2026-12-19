@@ -1,7 +1,7 @@
 @*
     Zasoby marki w <head> aplikacji, w kolejności, od której zależy wygląd:
     1. tacit-theme.js blokująco, bez defer: ustawia motyw przed pierwszym malowaniem, inaczej strona mignie w złym motywie;
-    2. tacit-copy.js z defer: przycisk „Kopiuj” w TacitCode i TacitCommand;
+    2. tacit-copy.js i tacit-password.js z defer: przycisk „Kopiuj” w TacitCode i TacitCommand, „Pokaż hasło” w TacitPassword;
     3. preload czterech fontów łacińskich: bez niego strona przy każdym wejściu rysuje się fontem zastępczym i po chwili
        podmienia krój (latin-ext ma polskie litery);
     4. style: fonty → tokeny → tacit-site.css, przez Assets[...], więc z odciskiem i kompresją;
@@ -25,6 +25,10 @@
 {
     <script src="@Root("_content/Tacit.Brand/tacit-copy.js")" defer></script>
 }
+@if (PasswordScript)
+{
+    <script src="@Root("_content/Tacit.Brand/tacit-password.js")" defer></script>
+}
 @if (PreloadFonts)
 {
     @foreach (var font in Fonts)
@@ -47,6 +51,9 @@
 @code {
     /// <summary>Dołącza tacit-copy.js (przycisk „Kopiuj” w TacitCode i TacitCommand). Domyślnie tak.</summary>
     [Parameter] public bool CopyScript { get; set; } = true;
+
+    /// <summary>Dołącza tacit-password.js (przycisk „Pokaż hasło” w TacitPassword). Domyślnie tak.</summary>
+    [Parameter] public bool PasswordScript { get; set; } = true;
 
     /// <summary>
     /// Ładuje z wyprzedzeniem Newsreader i Public Sans (latin i latin-ext, razem ok. 260 KB, które strona i tak pobiera).

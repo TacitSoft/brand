@@ -15,6 +15,12 @@
     </InputSelect>
 </TacitField>
 
+<TacitField For="() => Model.Secret" Hint="Co najmniej 32 znaki. Zostaw puste, żeby go wygenerować." Context="field">
+    <TacitPassword>
+        <InputText @bind-Value="Model.Secret" type="password" class="t-input t-mono" autocomplete="new-password" @attributes="field.Attributes" />
+    </TacitPassword>
+</TacitField>
+
 <TacitField For="() => Model.RedirectUri" Required Context="field">
     <InputText @bind-Value="Model.RedirectUri" class="t-input" type="url" @attributes="field.Attributes" />
 </TacitField>

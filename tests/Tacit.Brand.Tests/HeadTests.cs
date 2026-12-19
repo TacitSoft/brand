@@ -18,6 +18,7 @@ public sealed class HeadTests : BunitContext
 		[
 			"script /_content/Tacit.Brand/tacit-theme.js",
 			"script /_content/Tacit.Brand/tacit-copy.js",
+			"script /_content/Tacit.Brand/tacit-password.js",
 			"preload /_content/Tacit.Brand/fonts/newsreader-latin.woff2",
 			"preload /_content/Tacit.Brand/fonts/newsreader-latin-ext.woff2",
 			"preload /_content/Tacit.Brand/fonts/public-sans-latin.woff2",
@@ -32,7 +33,7 @@ public sealed class HeadTests : BunitContext
 	}
 
 	[Fact]
-	public void Theme_script_blocks_and_copy_script_is_deferred()
+	public void Theme_script_blocks_and_copy_and_password_scripts_are_deferred()
 	{
 		var cut = Render<TacitHead>();
 
@@ -40,6 +41,7 @@ public sealed class HeadTests : BunitContext
 		Assert.False(scripts[0].HasAttribute("defer"));
 		Assert.False(scripts[0].HasAttribute("async"));
 		Assert.True(scripts[1].HasAttribute("defer"));
+		Assert.True(scripts[2].HasAttribute("defer"));
 	}
 
 	[Fact]
@@ -56,10 +58,11 @@ public sealed class HeadTests : BunitContext
 	}
 
 	[Fact]
-	public void Parameters_drop_copy_script_preloads_and_icons()
+	public void Parameters_drop_copy_and_password_scripts_preloads_and_icons()
 	{
 		var cut = Render<TacitHead>(p => p
 			.Add(h => h.CopyScript, false)
+			.Add(h => h.PasswordScript, false)
 			.Add(h => h.PreloadFonts, false)
 			.Add(h => h.Icons, false));
 

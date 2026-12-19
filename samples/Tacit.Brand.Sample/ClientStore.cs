@@ -57,6 +57,10 @@ public sealed class ClientModel
 	[Display(Name = "Rodzaj klienta")]
 	public ClientKind Kind { get; set; }
 
+	[Display(Name = "Sekret klienta")]
+	[StringLength(128, MinimumLength = 32, ErrorMessage = "Sekret musi mieć od 32 do 128 znaków.")]
+	public string? Secret { get; set; }
+
 	[Display(Name = "Adres przekierowania")]
 	[Required(ErrorMessage = "Podaj adres przekierowania.")]
 	[Url(ErrorMessage = "Podaj pełny adres, np. https://app.example.com/callback.")]
