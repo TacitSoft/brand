@@ -519,6 +519,17 @@ header.header .right-group {
 	gap: var(--tacit-space-2);
 }
 
+/* Miniatura widoku trace przed przyciskami języka i motywu, jak .t-header__inner::after. Ozdoba, od 80em. */
+@media (min-width: 80em) and (forced-colors: none) {
+	header.header .right-group::before {
+		content: "";
+		flex: 0 0 200px;
+		height: 41px;
+		margin-inline-end: var(--tacit-space-2);
+		background: var(--tacit-header-trace);
+	}
+}
+
 /* TacitDocsSearchButton: ramka jak .t-header__action. Na telefonie sama lupa 36 px z celem dotyku 44 px. */
 site-search > button[data-open-modal] {
 	position: relative;
@@ -1222,6 +1233,24 @@ article.card > .body {
 
 .sl-link-card .stack {
 	gap: var(--tacit-space-3);
+}
+
+/* Symbol biblioteki przed tytułem kafelka (starlight/LibraryCard.astro): Icon/Library/* na granacie. */
+.tacit-library-icon {
+	display: inline-grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	margin-inline-end: 0.625rem;
+	vertical-align: middle;
+	border-radius: 0.5rem;
+	background: var(--tacit-color-header-bg);
+	color: var(--tacit-color-header-fg);
+}
+
+.tacit-library-icon svg {
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 .sl-link-card:hover {

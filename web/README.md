@@ -19,7 +19,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
 | `adapters/expressive-code.mjs` | Konfiguracja bloków kodu Starlight (Expressive Code): kolorowanie składni z `--tacit-color-syntax-*` i ramka jak `TacitCode` | Starlight |
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
-| `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight. Odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch` | Starlight |
+| `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight (odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch`) oraz kafelek biblioteki `LibraryCard` | Starlight |
 | `icons/libraries/*.svg` | Symbole bibliotek Tacit do odróżniania ich w serwisie, np. `results.svg` (Tacit.Results). Siatka 16×16, kontur 1,5 px, `stroke="currentColor"`, kolor nadaje otoczenie. Źródło: Figma *Tacit.Brand – Design System*, strona *Icons*, komponenty `Icon/Library/*`. W Blazorze pod `_content/Tacit.Brand/icons/libraries/` | Blazor, Starlight |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
 | `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitPassword`, `TacitFieldset`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
@@ -66,7 +66,7 @@ Jedynym ozdobnikiem jest motyw z edytora kodu, wzięty z logo: bursztynowa belka
 
 - `.t-hero` jest złożone jak plik: każde bezpośrednie dziecko to linia z numerem w rynnie, `h1` to bieżąca linia, a po nim stoi bursztynowy kursor, który mruga trzy razy po załadowaniu (bez animacji przy `prefers-reduced-motion`). Numery i kursor mają pusty tekst alternatywny, więc czytnik ekranu ich nie czyta.
 - Gdy samo hero ma co najmniej 50em szerokości zawartości (zapytanie kontenerowe, więc działa też obok menu bocznego), po prawej od nagłówka stoi smuga śladu: kaskada spanów jak w widoku trace, bursztynowa ścieżka krytyczna z zanikającym ogonem i poświata `--tacit-color-accent-glow`. Smuga zaczyna się w 56% szerokości hero, więc w węższym hero nagłówek powinien być krótki. To pseudoelementy `.t-hero::before` i `::after`, bez znacznika; w trybie wymuszonych kolorów znikają. Nie stawiaj w hero własnego tła ani obrazka po prawej, bo zasłonią smugę.
-- Ten sam motyw powtarzają: dolna krawędź belki (smuga `--tacit-header-streak`, też w adapterach Starlight i DocFX), koniec śladu nad stopką przy prawej krawędzi treści i górna krawędź karty przy najechaniu. Na stronie błędu (`.t-hero--error`, komponent `<TacitErrorPage>`) ślad jest przerwany: ścieżka krytyczna kończy się spanem błędu, dalsze spany są przerywane, poświata `--tacit-color-danger-glow`.
+- Ten sam motyw powtarzają: dolna krawędź belki (smuga `--tacit-header-streak`, też w adapterach Starlight i DocFX), miniatura śladu na belce (`--tacit-header-trace`, od 80em, też w obu adapterach), koniec śladu nad stopką przy prawej krawędzi treści i górna krawędź karty przy najechaniu. Na stronie błędu (`.t-hero--error`, komponent `<TacitErrorPage>`) ślad jest przerwany: ścieżka krytyczna kończy się spanem błędu, dalsze spany są przerywane, poświata `--tacit-color-danger-glow`.
 - Przycisk główny ma bursztynową dolną krawędź (`--tacit-color-primary-bar`; w ciemnym motywie, na bursztynowym przycisku, ciemniejszy bursztyn), a karta z linkiem zmienia górną krawędź na bursztyn po najechaniu.
 - Bursztyn jest tu wyłącznie ozdobą (w jasnym motywie ma 2:1), więc żaden stan nie zależy tylko od niego.
 
@@ -169,6 +169,14 @@ starlight({
 ```
 
 `adapters/starlight.css` styluje język i motyw tylko w komponentach `starlight/*.astro`, więc podpinaj je razem z adapterem. Mają teksty po angielsku, polsku, niemiecku i francusku; w innym języku są angielskie.
+
+Kafelek biblioteki z jej symbolem (w `.mdx`, zwykle w `<CardGrid>`):
+
+```mdx
+import LibraryCard from '@tacitsoft/brand/starlight/LibraryCard.astro';
+
+<LibraryCard icon="results" title="Tacit.Results" description="…" href="/docs/pl/results/" />
+```
 
 `tacitExpressiveCode()` ustawia bloki kodu (Expressive Code): kolorowanie składni z tokenów `--tacit-color-syntax-*` i ramkę jak `TacitCode`. Expressive Code przelicza kolory motywu, więc dostaje je jako hex rozwiązany z `tacit-tokens.css`. Tło bloku w danym motywie podmienia `adapters/starlight.css`.
 

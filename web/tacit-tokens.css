@@ -187,6 +187,24 @@
 	   dalej była oddzielona od strony). Wspólna dla .t-header i adapterów Starlight i DocFX. */
 	--tacit-header-streak: linear-gradient(to right, var(--tacit-color-header-accent) 12%, color-mix(in srgb, var(--tacit-color-header-accent) 30%, transparent) 80%);
 
+	/* Miniatura widoku trace na belce (ozdoba od 80em): po lewej nazwy spanów z wcięciami drzewa, po prawej paski
+	   na osi czasu, bursztyn = najdłuższa ścieżka. Siatka 200 × 41 px: wiersze co 9 px, nazwy 0–40 px, oś 54 px,
+	   paski 60–200 px. Wartość dla background elementu tej wielkości. Wspólna dla .t-header i adapterów Starlight i DocFX. */
+	--tacit-header-trace-name: color-mix(in srgb, var(--tacit-color-header-muted) 45%, transparent);
+	--tacit-header-trace-span: color-mix(in srgb, var(--tacit-color-header-muted) 75%, transparent);
+	--tacit-header-trace:
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 0 1px / 36px 3px no-repeat,
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 5px 10px / 32px 3px no-repeat,
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 10px 19px / 25px 3px no-repeat,
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 10px 28px / 33px 3px no-repeat,
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 5px 37px / 28px 3px no-repeat,
+		linear-gradient(var(--tacit-header-trace-name), var(--tacit-header-trace-name)) 54px 0 / 1px 41px no-repeat,
+		linear-gradient(var(--tacit-header-trace-span), var(--tacit-header-trace-span)) 60px 0 / 140px 5px no-repeat,
+		linear-gradient(var(--tacit-color-header-accent), var(--tacit-color-header-accent)) 63px 9px / 87px 5px no-repeat,
+		linear-gradient(var(--tacit-header-trace-span), var(--tacit-header-trace-span)) 70px 18px / 27px 5px no-repeat,
+		linear-gradient(var(--tacit-color-header-accent), var(--tacit-color-header-accent)) 100px 27px / 48px 5px no-repeat,
+		linear-gradient(var(--tacit-header-trace-span), var(--tacit-header-trace-span)) 155px 36px / 38px 5px no-repeat;
+
 	/* Punkty przełamania. Media queries nie przyjmują var(), więc nie ma ich jako tokenów: używaj tylko tych czterech
 	   wartości, także w *.razor.css (min-width: X albo max-width: X - 0.01em).
 	     36em (576 px)  duży telefon: 2 kolumny kart, etykiety przełącznika motywu
