@@ -1,0 +1,25 @@
+---
+/*
+ * Kafelek biblioteki na stronie startowej dokumentacji: <LinkCard> Starlight z symbolem z icons/libraries/*.svg
+ * (Figma: Icon/Library/*) na granatowym kwadracie przed tytułem. Style są w adapters/starlight.css.
+ * Użycie: web/README.md, „Starlight”. Nowa biblioteka: dodaj jej symbol do icons/libraries/ i do `icons` niżej.
+ *
+ * Symbol wchodzi do tytułu, bo LinkCard renderuje tytuł jako HTML. Dzięki temu zostaje jego układ i link na
+ * całym kafelku, a symbol (aria-hidden) nie zmienia nazwy linku. Znaki < i & w tytule i opisie zapisuj jako encje.
+ */
+import { LinkCard } from '@astrojs/starlight/components';
+import results from '../icons/libraries/results.svg?raw';
+
+const icons = { results };
+
+interface Props {
+	icon: keyof typeof icons;
+	title: string;
+	description?: string;
+	href: string;
+}
+
+const { icon, title, description, href } = Astro.props;
+---
+
+<LinkCard title={`<span class="tacit-library-icon">${icons[icon]}</span>${title}`} description={description} href={href} />

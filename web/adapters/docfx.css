@@ -278,7 +278,7 @@ body > header form.icons .btn::before,
 body > header .navbar .btn[data-bs-target="#navpanel"]::before {
 	content: "";
 	position: absolute;
-	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2);
+	inset: calc((var(--tacit-target-min-compact) - var(--tacit-target-min)) / 2 - var(--tacit-border-width));
 }
 
 body > header form.icons .btn::after {
@@ -293,6 +293,25 @@ body > header .btn[data-bs-target="#navpanel"] > .bi-three-dots::before {
 @media (min-width: 768px) {
 	body > header .navbar .btn[data-bs-target="#navpanel"] {
 		display: none;
+	}
+}
+
+/* Miniatura widoku trace przed przyciskiem motywu, jak .t-header__inner::after. Ozdoba, od 80em. Bierze wolne miejsce
+   przed sobą, więc przycisk motywu traci margin-left: auto z szablonu i stoi tuż za nią. */
+@media (min-width: 80em) and (forced-colors: none) {
+	.navbar #navbar::after {
+		content: "";
+		order: 1;
+		align-self: center;
+		flex: 0 0 200px;
+		height: 41px;
+		margin-inline: auto var(--tacit-space-4);
+		background: var(--tacit-header-trace);
+	}
+
+	.navbar #navbar form.icons {
+		order: 2;
+		margin-left: 0;
 	}
 }
 
