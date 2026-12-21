@@ -1,0 +1,27 @@
+---
+/*
+ * <head> przewodników Starlight (odpowiednik TacitHead): domyślny Head Starlight plus preload fontów marki.
+ * Podpięcie: web/README.md, „Starlight”.
+ *
+ * Bez preloadu przeglądarka zaczyna pobierać font dopiero po rozwiązaniu stylów, często po pierwszym malowaniu,
+ * więc strona rysuje się fontem zastępczym i zaraz potem drugi raz (font-display: swap): tytuł „Tacit Docs”
+ * w belce na każdej stronie rośnie i maleje. Lista jest ta sama co w TacitHead (łaciński i łaciński rozszerzony
+ * Newsreader i Public Sans; latin-ext ma polskie litery) plus łaciński JetBrains Mono: w przewodnikach kod jest
+ * na każdej stronie, także w nagłówkach (`Result<T>`), a kod jest w ASCII.
+ *
+ * Import `?url` oddaje adres pliku po przejściu przez Vite (z hashem), ten sam, który wstawia tacit-fonts.css,
+ * więc przeglądarka użyje pobranego wcześniej pliku. Preload fontu musi mieć crossorigin, bo @font-face pobiera
+ * fonty w trybie CORS; bez niego plik pobrałby się dwa razy.
+ */
+import Default from '@astrojs/starlight/components/Head.astro';
+import jetbrainsMonoLatin from '../fonts/jetbrains-mono-latin.woff2?url';
+import newsreaderLatin from '../fonts/newsreader-latin.woff2?url';
+import newsreaderLatinExt from '../fonts/newsreader-latin-ext.woff2?url';
+import publicSansLatin from '../fonts/public-sans-latin.woff2?url';
+import publicSansLatinExt from '../fonts/public-sans-latin-ext.woff2?url';
+
+const fonts = [newsreaderLatin, newsreaderLatinExt, publicSansLatin, publicSansLatinExt, jetbrainsMonoLatin];
+---
+
+{fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+<Default />
