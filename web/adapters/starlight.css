@@ -676,17 +676,17 @@ tacit-theme-select[data-current='auto'] .tacit-theme__cycle > [data-for='auto'] 
 	display: block;
 }
 
-header.header .tacit-theme__list {
+header.header .right-group .tacit-theme__list {
 	display: none;
 }
 
 /* Lista języków (TacitLanguageMenu): karta w motywie strony, 8 px pod belką. Wyrównana do prawej krawędzi
    przycisku, bo do lewej wychodziłaby poza okno. */
-header.header tacit-language-select details {
+header.header .right-group tacit-language-select details {
 	position: relative;
 }
 
-header.header .tacit-language__panel {
+header.header .right-group .tacit-language__panel {
 	position: absolute;
 	inset-inline-end: 0;
 	top: calc(100% + (var(--tacit-header-height) - var(--tacit-target-min-compact)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
@@ -838,6 +838,69 @@ header.header .tacit-language__panel {
 
 .sl-menu-button > svg {
 	font-size: 1.25rem;
+}
+
+/* Menu ☰ na stronach bez paska bocznego (web/starlight/Header.astro, KAN-614): ten sam przycisk co obok
+   nawigacji, a w menu same sekcje „Język” i „Motyw”. Przycisk i miejsce na niego jak w PageFrame Starlight. */
+.tacit-preferences-button {
+	position: fixed;
+	top: calc((var(--sl-nav-height) - var(--sl-menu-button-size)) / 2);
+	inset-inline-end: var(--sl-nav-pad-x);
+	z-index: var(--sl-z-index-navbar);
+	display: flex;
+	width: var(--sl-menu-button-size);
+	height: var(--sl-menu-button-size);
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+.tacit-preferences-button:has(~ :popover-open) .open-menu,
+.tacit-preferences-button:not(:has(~ :popover-open)) .close-menu {
+	display: none;
+}
+
+@media (max-width: 49.99em) {
+	:root:not([data-has-sidebar]) header.header {
+		padding-inline-end: calc(var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size));
+	}
+}
+
+@media (min-width: 50em) {
+	.tacit-preferences-button {
+		display: none;
+	}
+}
+
+/* Okno menu jak panel nawigacji na telefonie: od belki do dołu ekranu. Leży w znacznikach w header.header
+   (color-scheme: dark i kolory --sl-* belki), więc dostaje z powrotem motyw strony i własne tło. */
+.tacit-preferences {
+	position: fixed;
+	inset: var(--sl-nav-height) 0 0;
+	z-index: var(--sl-z-index-menu);
+	width: 100%;
+	height: auto;
+	margin: 0;
+	padding: var(--tacit-space-4) var(--sl-sidebar-pad-x);
+	border: 0;
+	background: var(--tacit-color-bg);
+	color: var(--tacit-color-fg);
+	overflow-y: auto;
+}
+
+:root[data-theme='light'] .tacit-preferences {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] .tacit-preferences {
+	color-scheme: dark;
+}
+
+.tacit-preferences > .mobile-preferences > :first-child + * {
+	border-top: 0;
+}
+
+body:has(#tacit__preferences:popover-open) {
+	overflow: hidden;
 }
 
 /* TacitDocsSearchDialog. Okno leży w znacznikach w header.header, które ma color-scheme: dark, więc motyw
