@@ -1,0 +1,54 @@
+---
+/*
+ * Belka dokumentacji Starlight (TacitDocsHeader z Figmy): domyślna belka Starlight plus menu ☰ na stronach bez
+ * paska bocznego. Style są w adapters/starlight.css. Podpięcie: web/README.md, „Starlight”.
+ *
+ * Starlight chowa przyciski języka i motywu poniżej 50em, a na telefonie przenosi je do menu ☰ pod nawigacją.
+ * Przycisk ☰ rysuje jednak tylko na stronach z paskiem bocznym, więc na stronie startowej (szablon „splash”)
+ * telefon nie miał jak zmienić języka ani motywu (KAN-614). Tutaj na takich stronach stoi ten sam ☰, a menu ma
+ * same sekcje „Język” i „Motyw” (MobileMenuFooter, ten sam co pod nawigacją). Przycisków w belce nie dokładamy,
+ * bo przy 320 px nie mieszczą się obok nazwy i lupy.
+ *
+ * Menu działa jak to Starlight: popover bez JS (Escape i kliknięcie obok je zamykają), a skrypt dokłada tylko
+ * odcięcie treści pod spodem (inert), żeby Tab nie wychodził poza belkę i menu.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import Default from '@astrojs/starlight/components/Header.astro';
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+
+<Default />
+{
+	!hasSidebar && (
+		<>
+			<button popovertarget="tacit__preferences" class="sl-menu-button tacit-preferences-button print:hidden">
+				<Icon name="bars" class="open-menu" />
+				<Icon name="close" class="close-menu" />
+				<span class="sr-only">{Astro.locals.t('menuButton.accessibleLabel')}</span>
+			</button>
+			<tacit-preferences-pane popover="auto" id="tacit__preferences" class="tacit-preferences">
+				<MobileMenuFooter />
+			</tacit-preferences-pane>
+		</>
+	)
+}
+
+<script>
+	class TacitPreferencesPane extends HTMLElement {
+		constructor() {
+			super();
+			this.addEventListener('toggle', (event) => {
+				const open = (event as ToggleEvent).newState === 'open';
+				document.querySelectorAll<HTMLElement>('.main-frame, .sl-skip-link').forEach((el) => el.toggleAttribute('inert', open));
+			});
+			// Od 50em przyciski języka i motywu są w belce, a ☰ znika: otwarte menu nie może zostać na ekranie.
+			const desktop = matchMedia('(min-width: 50em)');
+			desktop.addEventListener('change', () => {
+				if (desktop.matches && this.matches(':popover-open')) this.hidePopover();
+			});
+		}
+	}
+	customElements.define('tacit-preferences-pane', TacitPreferencesPane);
+</script>
