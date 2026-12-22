@@ -118,9 +118,14 @@ h1#_top,
 	text-underline-offset: 0.2em;
 }
 
-/* Lepki nagłówek nie może zasłaniać fokusu ani celu kotwicy (WCAG 2.4.11). */
+/* Lepki nagłówek nie może zasłaniać fokusu ani celu kotwicy (WCAG 2.4.11).
+   Stałe miejsce na pasek przewijania (jak w tacit-site.css): bez niego strona jest najpierw rysowana na pełnej
+   szerokości i przesuwa się w lewo, gdy pojawi się pasek, a przejście między krótką i długą stroną przesuwa
+   belkę i treść w bok. Dotyczy tylko okna; pasek boczny (.sidebar-pane) ma własne scrollbar-gutter ze Starlight.
+   Na telefonie paski przewijania nakładają się na treść, więc rezerwa ma zerową szerokość. */
 html {
 	scroll-padding-top: calc(var(--sl-nav-height) + var(--tacit-space-4));
+	scrollbar-gutter: stable;
 }
 
 /* Bloki kodu (Expressive Code, adapters/expressive-code.mjs). Motyw Expressive Code ma jedno tło, jaśniejsze
