@@ -19,7 +19,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
 | `adapters/expressive-code.mjs` | Konfiguracja bloków kodu Starlight (Expressive Code): kolorowanie składni z `--tacit-color-syntax-*` i ramka jak `TacitCode` | Starlight |
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
-| `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight (odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch`), belka z menu ☰ na stronach bez paska bocznego (`Header`) oraz kafelek biblioteki `LibraryCard` | Starlight |
+| `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight (odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch`), belka z menu ☰ na stronach bez paska bocznego (`Header`), `<head>` z preloadem fontów (`Head`, odpowiednik `TacitHead`) oraz kafelek biblioteki `LibraryCard` | Starlight |
 | `icons/libraries/*.svg` | Symbole bibliotek Tacit do odróżniania ich w serwisie, np. `results.svg` (Tacit.Results). Siatka 16×16, kontur 1,5 px, `stroke="currentColor"`, kolor nadaje otoczenie. Źródło: Figma *Tacit.Brand – Design System*, strona *Icons*, komponenty `Icon/Library/*`. W Blazorze pod `_content/Tacit.Brand/icons/libraries/` | Blazor, Starlight |
 | `package.json` | Definicja paczki npm `@tacitsoft/brand` | Starlight, DocFX |
 | `../src/Tacit.Brand/` | Paczka NuGet `Tacit.Brand` (Razor Class Library): pliki z `web/` jako zasoby statyczne, `ThemeSwitch.razor`, wspólne komponenty stron modułów (`TacitTable`, `TacitField`, `TacitValidationSummary`, `TacitButton`, `TacitCallout`, `TacitBreadcrumbs`, `TacitNav`, `TacitEmpty`, `TacitBadge`, `TacitTags`, `TacitCard`, `TacitPanel`, `TacitCheck`, `TacitSearch`, `TacitPassword`, `TacitFieldset`, `TacitErrorPage`, `TacitChips`, `TacitCode`, `TacitCommand`, `TacitHeader`, `TacitLanguageSwitch`, `TacitAccountLink`, `TacitSkipLink`, `TacitFooter`, a do zakupu `TacitRadio`, `TacitChoice`, `TacitPrice`, `TacitCartLine`, `TacitOrderSummary`, `TacitSteps`, `TacitCartLink`), ostrzeżenie TBRAND001 o hexie w `*.razor.css`, wzór `App.razor.example` z `App.razor`, `MainLayout.razor` i układem obszaru | Blazor |
@@ -58,7 +58,7 @@ Każdy krój ma jedną rolę: szeryfowy Newsreader tylko w nagłówkach h1–h3 
 
 Fonty ładują się z `font-display: swap`, więc zanim plik dojdzie, tekst rysuje font systemowy. Żeby przy podmianie nic nie skakało (np. znak „Tacit” w nagłówku przy każdym przejściu między stronami), stos w tokenach ma zaraz za fontem Tacit rodziny „Tacit Display Fallback” (Georgia) i „Tacit Sans Fallback” (Arial) z `tacit-fonts.css`. Mają `size-adjust` i nadpisane metryki pionowe, dzięki którym tekst zajmuje tyle samo miejsca co Newsreader i Public Sans. Wartości są zmierzone w przeglądarce osobno dla grubości zwykłej i pogrubionej, bo przy osi rozmiaru optycznego Newsreadera proporcje z pliku się nie zgadzają; sposób pomiaru opisuje komentarz w `tacit-fonts.css`. Po wymianie lub aktualizacji fontu zmierz je ponownie. Tacit Mono nie ma takiego fontu, bo kod rzadko stoi w pierwszym widoku strony.
 
-Fonty zastępcze wyrównują szerokość, ale nie kształt liter: Georgia ma niższe litery niż Newsreader, więc sama podmiana nadal jest widoczna. Dlatego aplikacja w `<head>`, przed arkuszami stylów, ładuje z wyprzedzeniem (`<link rel="preload" as="font" type="font/woff2" crossorigin>`) cztery pliki: `newsreader-latin`, `newsreader-latin-ext`, `public-sans-latin` i `public-sans-latin-ext` (latin-ext ma polskie litery). Wtedy font jest gotowy przed pierwszym malowaniem, także przy wyłączonym cache, co sprawdziliśmy w Edge. W Blazorze robi to `<TacitHead />`.
+Fonty zastępcze wyrównują szerokość, ale nie kształt liter: Georgia ma niższe litery niż Newsreader, więc sama podmiana nadal jest widoczna. Dlatego aplikacja w `<head>`, przed arkuszami stylów, ładuje z wyprzedzeniem (`<link rel="preload" as="font" type="font/woff2" crossorigin>`) cztery pliki: `newsreader-latin`, `newsreader-latin-ext`, `public-sans-latin` i `public-sans-latin-ext` (latin-ext ma polskie litery). Wtedy font jest gotowy przed pierwszym malowaniem, także przy wyłączonym cache, co sprawdziliśmy w Edge. W Blazorze robi to `<TacitHead />`, w Starlight `starlight/Head.astro`, który dokłada jeszcze `jetbrains-mono-latin` (kod jest na każdej stronie przewodnika, także w nagłówkach).
 
 ## Motyw edytora
 
@@ -159,6 +159,8 @@ starlight({
     '@tacitsoft/brand/adapters/starlight.css',
   ],
   components: {
+    // Domyślny <head> Starlight plus preload fontów marki (bez przemalowania fontem zastępczym).
+    Head: '@tacitsoft/brand/starlight/Head.astro',
     // Na stronach bez paska bocznego (strona startowa) menu ☰ z językiem i motywem na telefonie.
     Header: '@tacitsoft/brand/starlight/Header.astro',
     // Zamienione celowo: Starlight rysuje motyw przed językiem, a w projekcie język jest pierwszy.
