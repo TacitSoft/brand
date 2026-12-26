@@ -1,0 +1,7 @@
+{
+  "codeConnect": {
+    "include": ["figma/starlight/*.figma.ts"],
+    "label": "Starlight",
+    "language": "html"
+  }
+}
