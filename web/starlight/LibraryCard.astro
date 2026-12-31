@@ -8,9 +8,10 @@
  * całym kafelku, a symbol (aria-hidden) nie zmienia nazwy linku. Znaki < i & w tytule i opisie zapisuj jako encje.
  */
 import { LinkCard } from '@astrojs/starlight/components';
+import diagnostics from '../icons/libraries/diagnostics.svg?raw';
 import results from '../icons/libraries/results.svg?raw';
 
-const icons = { results };
+const icons = { diagnostics, results };
 
 interface Props {
 	icon: keyof typeof icons;

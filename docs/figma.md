@@ -2,7 +2,7 @@
 
 Projekt wizualny marki jest w pliku Figma [**Tacit.Brand – Design System**](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System). To repozytorium jest jego odpowiednikiem w kodzie. Ten dokument mówi, co z Figmy jest już wdrożone, gdzie leży w repo i co jest dopiero propozycją.
 
-Stan: 2026-12-30.
+Stan: 2026-12-31.
 
 ## Zasady
 
@@ -26,7 +26,7 @@ Linki prowadzą do strony w pliku Figma. Ścieżki `.razor` są względem `src/T
 | [TacitButton](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=7-2) | TacitButton (Variant × Size × State) | `TacitButton.razor`, `.t-btn` | wdrożone | TacitButton | |
 | [TacitField](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=19-24) | TacitInput (Input/Select), TacitField, TacitCheck, TacitCheckField, TacitSearch, TacitFieldset (Size × State, slot Options), TacitPassword | `TacitField.razor`, `TacitCheck.razor`, `TacitSearch.razor`, `TacitFieldset.razor`, `TacitPassword.razor`, `.t-field`, `.t-select`, `.t-textarea`, `.t-check`, `.t-search`, `.t-fieldset`, `.t-password`, `web/tacit-password.js` | wdrożone | TacitInput, TacitField, TacitCheck, TacitCheckField, TacitSearch, TacitFieldset, TacitPassword | Pole w TacitSearch rozciąga się z szerokością instancji (ograniczenie Stretch), jak `.t-search` w kodzie. TacitFieldset wdrożony w KAN-594: `Size=Small` to parametr `Small`. TacitPassword wdrożony w KAN-600: Visible i State to stany skryptu i pola, więc nie zmieniają kodu; TacitField z podstawionym TacitPassword daje w Code Connect `<TacitPassword>` zamiast `InputText` |
 | [TacitCallout](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=30-3) | TacitCallout (Tone: Info/Success/Warning/Danger) | `TacitCallout.razor`, `.t-callout` | wdrożone | TacitCallout | Ikony tonów są wpisane w `TacitCallout.razor` jako inline SVG |
-| [Icons](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=34-5) | Icon/Info, Icon/Success, Icon/Warning, Icon/Danger, Icon/Library/Results, Icon/Search, Icon/ChevronDown, Icon/ChevronRight, Icon/ArrowLeft, Icon/ArrowRight | Ikony statusu: inline SVG w `TacitCallout.razor`. Ikony bibliotek: `web/icons/libraries/*.svg` | częściowo | — (szablon `Starlight` nieopublikowany) | Ikony bibliotek odróżniają biblioteki w serwisie. SVG bez koloru (`stroke="currentColor"`). Icon/Search, Icon/ChevronDown, Icon/ChevronRight, Icon/ArrowLeft i Icon/ArrowRight to propozycja dla strony „Dokumentacja” (KAN-587); w Starlight i DocFX ikony dają same narzędzia, adapter tylko je koloruje |
+| [Icons](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=34-5) | Icon/Info, Icon/Success, Icon/Warning, Icon/Danger, Icon/Library/Results, Icon/Library/Diagnostics, Icon/Search, Icon/ChevronDown, Icon/ChevronRight, Icon/ArrowLeft, Icon/ArrowRight | Ikony statusu: inline SVG w `TacitCallout.razor`. Ikony bibliotek: `web/icons/libraries/*.svg` | częściowo | — (szablon `Starlight` nieopublikowany) | Ikony bibliotek odróżniają biblioteki w serwisie. SVG bez koloru (`stroke="currentColor"`). Icon/Search, Icon/ChevronDown, Icon/ChevronRight, Icon/ArrowLeft i Icon/ArrowRight to propozycja dla strony „Dokumentacja” (KAN-587); w Starlight i DocFX ikony dają same narzędzia, adapter tylko je koloruje |
 | [TacitValidationSummary](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=38-69) | TacitValidationSummary, TacitValidationSummary/Item | `TacitValidationSummary.razor` | wdrożone | TacitValidationSummary | |
 | [TacitBadge](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=40-2) | TacitBadge (Tone), TacitTag | `TacitBadge.razor`, `TacitTags.razor`, `.t-badge`, `.t-tags` | wdrożone | TacitBadge, TacitTag | |
 | [TacitTable](https://www.figma.com/design/LUkrTSxQV5CJdQWXn8R4cj/Tacit.Brand-%E2%80%93-Design-System?node-id=53-2) | TacitTable/Cell, TacitEmpty, TacitPaginator, TacitPaginator/Przycisk | `TacitTable.razor`, `TacitEmpty.razor`, `.t-table`, `.t-empty`, `.t-datagrid`; `src/Tacit.Brand.QuickGrid/TacitPaginator.razor` | wdrożone | TacitTable/Cell, TacitEmpty, TacitPaginator | Paginator jest w osobnej paczce `Tacit.Brand.QuickGrid` |
@@ -53,7 +53,7 @@ Te komponenty Figmy w kodzie renderuje inny komponent, więc osobny kod tylko by
 | TacitLanguageMenu | `TacitLanguageSwitch` (mapowanie ma TacitLanguageButton) |
 | TacitMenuItem | `TacitLanguageSwitch` i `TacitAccountMenu` |
 | TacitSteps/Item, TacitSteps/Telefon | `TacitSteps` z `Items` i `Current`; poniżej 36em ten sam znacznik wygląda jak TacitSteps/Telefon |
-| Icon/* | Ikony statusu i koszyk: komponent, który ich używa. Ikony bibliotek: pliki SVG; Icon/Library/Results ma szablon `Starlight` (klucz `icon` kafelka LibraryCard), nieopublikowany |
+| Icon/* | Ikony statusu i koszyk: komponent, który ich używa. Ikony bibliotek: pliki SVG; Icon/Library/Results i Icon/Library/Diagnostics mają szablony `Starlight` (klucz `icon` kafelka LibraryCard), nieopublikowane |
 | TacitDocsHeader, TacitDocsSearchButton, TacitDocsSearchDialog, TacitDocsSearchResult | Starlight (belka, `<site-search>`, Pagefind) ze stylami `adapters/starlight.css` |
 | TacitDocsSidebar, TacitDocsSidebarGroup, TacitDocsToc, TacitDocsToc/Item | Starlight z `sidebar` w `astro.config.mjs` i nagłówków strony |
 | TacitDocsPagination, TacitDocsPageLink | Starlight z kolejności stron (`prev`/`next` we frontmatter tylko przy zmianie) |
@@ -90,6 +90,7 @@ Komponent, który autor strony wpisuje w Markdown/MDX, ma szablon w `figma/starl
 | TacitDocsTabs | `TacitDocsTabs.figma.ts` | `<Tabs syncKey><TabItem label>` | Slot `Panel` trafia do wybranej zakładki, pozostałe zostają puste do uzupełnienia |
 | TacitHero | `TacitHero.figma.ts` | frontmatter `template: splash`, `hero:` | Bez `Eyebrow`, którego hero Starlight nie ma. Przyciski: Primary = `primary`, Ghost = `minimal`, pozostałe = `secondary` |
 | LibraryCard | `LibraryCard.figma.ts` | `<LibraryCard icon title description href>` | Ikona → `icon` (klucz z szablonu ikony), Tytuł → `title`, Opis → `description`; `<`, `&` i `"` jako encje, bo LinkCard wstawia tytuł i opis jako HTML |
+| Icon/Library/Diagnostics | `LibraryIconDiagnostics.figma.ts` | `diagnostics` (wartość `icon` w LibraryCard) | Lupa z pulsem; plik `web/icons/libraries/diagnostics.svg` |
 | Icon/Library/Results | `LibraryIcon.figma.ts` | `results` (wartość `icon` w LibraryCard) | Sam symbol nie jest znacznikiem: szablon daje klucz, który wstawia szablon LibraryCard. Nowa ikona biblioteki dostaje własny szablon razem z wpisem w `LibraryCard.astro` |
 
 | Element | Komponent w Figmie | Docelowy kod (selektor) | Status | Uwagi |
