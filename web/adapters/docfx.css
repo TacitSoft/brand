@@ -323,7 +323,7 @@ body > header .dropdown-menu {
 	--bs-dropdown-color: var(--tacit-color-fg);
 	--bs-dropdown-link-color: var(--tacit-color-fg);
 	--bs-dropdown-link-hover-color: var(--tacit-color-fg);
-	--bs-dropdown-link-hover-bg: var(--tacit-color-surface-sunken);
+	--bs-dropdown-link-hover-bg: var(--tacit-color-primary-soft);
 	--bs-dropdown-link-active-color: var(--tacit-color-fg);
 	--bs-dropdown-link-active-bg: transparent;
 	--bs-dropdown-spacer: calc((var(--tacit-header-height) - var(--tacit-target-min)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
@@ -352,7 +352,8 @@ body > header form.icons .dropdown-menu {
 	--bs-dropdown-spacer: calc((var(--tacit-header-height) - var(--tacit-target-min-compact)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
 }
 
-/* Wiersze jak TacitMenuItem: cel dotyku 44 px, tekst fg, najechanie i fokus na surface-sunken. */
+/* Wiersze jak TacitMenuItem: cel dotyku 44 px, tekst fg, najechanie i fokus na primary-soft:
+   surface-sunken różni się od tła karty o 1,12:1 w jasnym motywie i 1,01:1 w ciemnym, primary-soft o 1,2:1 w obu. */
 body > header .dropdown-menu :is(.nav-link, .dropdown-item) {
 	display: flex;
 	align-items: center;
@@ -366,7 +367,6 @@ body > header .dropdown-menu :is(.nav-link, .dropdown-item) {
 	text-decoration: none;
 }
 
-/* Nazwa pakietu to kilka węzłów tekstu i <wbr>; display: block w wierszu flex trzyma je w jednym pudełku. */
 /* Nazwa pakietu to kilka węzłów tekstu i <wbr>, stąd display: block zamiast flex. Miejsce po prawej jest na ✓.
    .navbar-nav w selektorze: odstępy boczne .nav-link ustawia .navbar-expand-md o tej samej wadze. */
 body > header .navbar-nav .dropdown-menu .nav-link {
@@ -376,7 +376,7 @@ body > header .navbar-nav .dropdown-menu .nav-link {
 }
 
 body > header .dropdown-menu :is(.nav-link, .dropdown-item):is(:hover, :focus-visible) {
-	background: var(--tacit-color-surface-sunken);
+	background: var(--tacit-color-primary-soft);
 	color: var(--tacit-color-fg);
 }
 
