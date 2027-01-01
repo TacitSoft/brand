@@ -16,7 +16,7 @@ Podgląd wszystkich komponentów w obu motywach: `preview.html`, opublikowany po
 | `tacit-password.js` | Przycisk „Pokaż hasło” w polu hasła (`<TacitPassword>`, `.t-password`): `aria-pressed`, powrót do `password` przy wysyłaniu formularza | Blazor |
 | `tacit-theme-sync.js` | Przenosi wybór motywu z dokumentacji do serwisu | Starlight, DocFX |
 | `adapters/starlight.css` | `--tacit-*` → `--sl-*`, granatowy nagłówek, fonty nagłówków | Starlight |
-| `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
+| `adapters/docfx.css` | `--tacit-*` → zmienne Bootstrap 5, granatowy nagłówek z menu pakietów biblioteki, bloki kodu i kolorowanie składni (highlight.js) | DocFX modern |
 | `adapters/expressive-code.mjs` | Konfiguracja bloków kodu Starlight (Expressive Code): kolorowanie składni z `--tacit-color-syntax-*` i ramka jak `TacitCode` | Starlight |
 | `adapters/resolve-tokens.mjs` | Rozwiązuje tokeny z `tacit-tokens.css` do wartości hex dla narzędzi, które nie przyjmują `var()` (Expressive Code, sprawdzanie kontrastu) | Starlight, CI |
 | `starlight/*.astro` | Przycisk motywu i lista języków w belce oraz w menu na telefonie zamiast list `<select>` Starlight (odpowiedniki `ThemeSwitch` i `TacitLanguageSwitch`), belka z menu ☰ na stronach bez paska bocznego (`Header`), `<head>` z preloadem fontów (`Head`, odpowiednik `TacitHead`) oraz kafelek biblioteki `LibraryCard` | Starlight |
