@@ -627,7 +627,7 @@
 	}
 
 	.t-header__list :is(a, button):hover {
-		background: var(--tacit-color-surface-sunken);
+		background: var(--tacit-color-primary-soft);
 		color: var(--tacit-color-fg);
 	}
 
@@ -778,7 +778,7 @@
 		}
 
 		.t-header__menu .t-header__end .t-segmented button:hover {
-			background: var(--tacit-color-surface-sunken);
+			background: var(--tacit-color-primary-soft);
 			color: var(--tacit-color-fg);
 		}
 

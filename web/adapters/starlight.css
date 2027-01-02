@@ -739,7 +739,7 @@ header.header .right-group .tacit-language__panel {
 }
 
 .tacit-menu-item:hover {
-	background: var(--tacit-color-surface-sunken);
+	background: var(--tacit-color-primary-soft);
 	color: var(--tacit-color-fg);
 }
 

@@ -119,8 +119,9 @@ body > header .nav-link {
 	color: var(--tacit-color-header-muted);
 }
 
-/* Bieżąca sekcja: podkreślenie w kolorze akcentu, nie tylko inny kolor (WCAG 1.4.1). */
-body > header .nav-link.active {
+/* Bieżąca sekcja: podkreślenie w kolorze akcentu, nie tylko inny kolor (WCAG 1.4.1). Tylko pozycje belki:
+   wiersz menu pakietów ma tę samą klasę .nav-link.active, a oznacza go ✓. */
+body > header .navbar-nav > .nav-item > .nav-link.active {
 	color: var(--tacit-color-header-fg) !important;
 	box-shadow: inset 0 -3px 0 var(--tacit-color-header-accent);
 }
@@ -296,6 +297,115 @@ body > header .btn[data-bs-target="#navpanel"] > .bi-three-dots::before {
 	}
 }
 
+/* ── Menu pakietów biblioteki (TacitApiMenu) i lista motywu ──
+   Pozycja belki to biblioteka (a.nav-link.dropdown-toggle), jej pakiety są w ul.dropdown-menu jako a.nav-link;
+   lista motywu ma a.dropdown-item. Bootstrap nie pozycjonuje menu w .navbar Popperem, więc położenie daje CSS. */
+body > header .navbar-nav > .nav-item > .dropdown-toggle {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--tacit-target-min);
+	padding-inline: var(--tacit-space-3);
+}
+
+/* Otwarty przełącznik: pełny kolor tekstu belki. Podkreślenie bieżącej biblioteki zostaje (reguła .active). */
+body > header .navbar-nav > .nav-item > .dropdown-toggle:is(:hover, .show) {
+	color: var(--tacit-color-header-fg);
+}
+
+/* Karta w motywie strony (nie granatowa), 8 px pod belką, od lewej krawędzi przełącznika, jak .t-header__pop-panel.
+   Belka ma color-scheme: dark i własne zmienne Bootstrapa, więc karta dostaje z powrotem motyw i kolory strony. */
+body > header .dropdown-menu {
+	color-scheme: light dark;
+	--bs-body-color: var(--tacit-color-fg);
+	--bs-nav-link-color: var(--tacit-color-fg);
+	--bs-nav-link-hover-color: var(--tacit-color-fg);
+	--bs-navbar-active-color: var(--tacit-color-fg);
+	--bs-dropdown-color: var(--tacit-color-fg);
+	--bs-dropdown-link-color: var(--tacit-color-fg);
+	--bs-dropdown-link-hover-color: var(--tacit-color-fg);
+	--bs-dropdown-link-hover-bg: var(--tacit-color-primary-soft);
+	--bs-dropdown-link-active-color: var(--tacit-color-fg);
+	--bs-dropdown-link-active-bg: transparent;
+	--bs-dropdown-spacer: calc((var(--tacit-header-height) - var(--tacit-target-min)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
+	width: max-content;
+	min-width: 13rem;
+	max-width: min(24rem, calc(100vw - 2 * var(--tacit-gutter)));
+	padding: var(--tacit-space-2) 0;
+	border: var(--tacit-border-width) solid var(--tacit-color-line);
+	border-radius: var(--tacit-radius-lg);
+	background: var(--tacit-color-surface);
+	color: var(--tacit-color-fg);
+	box-shadow: var(--tacit-shadow-raised);
+	font-size: var(--tacit-text-base);
+}
+
+:root:is([data-theme="light"], [data-bs-theme="light"]) body > header .dropdown-menu {
+	color-scheme: light;
+}
+
+:root:is([data-theme="dark"], [data-bs-theme="dark"]) body > header .dropdown-menu {
+	color-scheme: dark;
+}
+
+/* Lista motywu wisi pod przyciskiem 36 px, nie pod pozycją 44 px. */
+body > header form.icons .dropdown-menu {
+	--bs-dropdown-spacer: calc((var(--tacit-header-height) - var(--tacit-target-min-compact)) / 2 + var(--tacit-header-border) + var(--tacit-space-2));
+}
+
+/* Wiersze jak TacitMenuItem: cel dotyku 44 px, tekst fg, najechanie i fokus na primary-soft:
+   surface-sunken różni się od tła karty o 1,12:1 w jasnym motywie i 1,01:1 w ciemnym, primary-soft o 1,2:1 w obu. */
+body > header .dropdown-menu :is(.nav-link, .dropdown-item) {
+	display: flex;
+	align-items: center;
+	gap: var(--tacit-space-2);
+	min-height: var(--tacit-target-min);
+	padding: var(--tacit-space-2) var(--tacit-space-4);
+	color: var(--tacit-color-fg);
+	font-family: var(--tacit-font-sans);
+	font-weight: 400;
+	line-height: var(--tacit-leading-snug);
+	text-decoration: none;
+}
+
+/* Nazwa pakietu to kilka węzłów tekstu i <wbr>, stąd display: block zamiast flex. Miejsce po prawej jest na ✓.
+   .navbar-nav w selektorze: odstępy boczne .nav-link ustawia .navbar-expand-md o tej samej wadze. */
+body > header .navbar-nav .dropdown-menu .nav-link {
+	display: block;
+	align-content: center;
+	padding-inline: var(--tacit-space-4) calc(var(--tacit-space-4) + 1.5em + var(--tacit-space-2));
+}
+
+body > header .dropdown-menu :is(.nav-link, .dropdown-item):is(:hover, :focus-visible) {
+	background: var(--tacit-color-primary-soft);
+	color: var(--tacit-color-fg);
+}
+
+/* Wiersz sięga krawędzi karty, więc obrys fokusu idzie do środka. */
+body > header .dropdown-menu :is(.nav-link, .dropdown-item):focus-visible {
+	outline-offset: calc(-1 * var(--tacit-focus-width));
+}
+
+/* Bieżący pakiet: ✓ w kolorze primary po prawej, nie tylko kolor (WCAG 1.4.1). Znak to ozdoba, stan daje aria-current. */
+body > header .dropdown-menu .nav-link.active {
+	position: relative;
+}
+
+body > header .dropdown-menu .nav-link.active::after {
+	content: "✓" / "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: var(--tacit-space-4);
+	align-content: center;
+	width: 1.5em;
+	color: var(--tacit-color-primary);
+	text-align: center;
+}
+
+body > header .dropdown-menu .bi {
+	color: inherit;
+	font-family: inherit;
+}
+
 /* Miniatura widoku trace przed przyciskiem motywu, jak .t-header__inner::after. Ozdoba, od 80em. Bierze wolne miejsce
    przed sobą, więc przycisk motywu traci margin-left: auto z szablonu i stoi tuż za nią. */
 @media (min-width: 80em) and (forced-colors: none) {
@@ -315,15 +425,156 @@ body > header .btn[data-bs-target="#navpanel"] > .bi-three-dots::before {
 	}
 }
 
-/* Rozwinięte menu na telefonie: pole na całą szerokość. */
+/* Telefon: zwinięta belka (☰) otwiera kartę pod belką, jak TacitHeaderMenu. Każda biblioteka to sekcja: nazwa
+   jako nagłówek, pod nią pakiety, bez rozwijania. Pod bibliotekami wyszukiwarka i motyw. */
 @media (max-width: 767.98px) {
-	.navbar #navbar {
-		align-items: stretch;
+	/* Szablon przykleja belkę dopiero od 768 px; karta liczy położenie od belki i leży nad treścią. */
+	body > header {
+		position: relative;
+		z-index: 1030;
 	}
 
+	body > header .navbar-collapse {
+		color-scheme: light dark;
+		--bs-body-color: var(--tacit-color-fg);
+		position: absolute;
+		inset-inline: var(--tacit-gutter);
+		top: calc(100% + var(--tacit-header-border) + var(--tacit-space-2));
+		max-height: calc(100dvh - var(--tacit-header-height) - var(--tacit-space-8));
+		overflow-y: auto;
+		border: var(--tacit-border-width) solid var(--tacit-color-line);
+		border-radius: var(--tacit-radius-lg);
+		background: var(--tacit-color-surface);
+		color: var(--tacit-color-fg);
+		box-shadow: var(--tacit-shadow-raised);
+	}
+
+	:root:is([data-theme="light"], [data-bs-theme="light"]) body > header .navbar-collapse {
+		color-scheme: light;
+	}
+
+	:root:is([data-theme="dark"], [data-bs-theme="dark"]) body > header .navbar-collapse {
+		color-scheme: dark;
+	}
+
+	.navbar #navbar {
+		align-items: stretch;
+		padding-block: var(--tacit-space-2);
+	}
+
+	.navbar #navbar > .navbar-nav {
+		flex-direction: column;
+	}
+
+	/* Sekcje oddzielone linią. */
+	.navbar #navbar > .navbar-nav > .nav-item {
+		padding-block: var(--tacit-space-2);
+	}
+
+	.navbar #navbar > .navbar-nav > .nav-item + .nav-item,
+	.navbar #navbar > form {
+		border-top: var(--tacit-border-width) solid var(--tacit-color-line);
+	}
+
+	/* Nazwa biblioteki jako nagłówek sekcji: pakiety są zawsze widoczne, więc nie ma czego przełączać.
+	   Bieżący pakiet oznacza ✓ w wierszu, stąd bez podkreślenia. */
+	body > header .navbar-nav > .nav-item > .dropdown-toggle,
+	body > header .navbar-nav > .nav-item > .dropdown-toggle:is(:hover, .show, .active) {
+		display: flex;
+		min-height: 0;
+		padding: 0 var(--tacit-space-4);
+		box-shadow: none;
+		color: var(--tacit-color-fg-muted) !important;
+		font-size: var(--tacit-text-sm);
+		line-height: var(--tacit-leading-body);
+		pointer-events: none;
+	}
+
+	body > header .navbar-nav > .nav-item > .dropdown-toggle::after {
+		content: none;
+	}
+
+	body > header .navbar-nav .dropdown-menu {
+		display: block;
+		position: static;
+		width: auto;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	/* Wyszukiwarka i motyw w karcie: kolory strony zamiast kolorów belki. Wyszukiwarka stoi pierwsza, jak
+	   w znacznikach, więc kolejność fokusu zgadza się z kolejnością na ekranie (WCAG 2.4.3). */
 	.navbar #navbar form.search {
+		order: -2;
 		flex: none;
-		margin: var(--tacit-space-3) 0 0;
+		margin: 0;
+		padding: var(--tacit-space-2) var(--tacit-space-4) var(--tacit-space-4);
+		border-top: 0;
+	}
+
+	.navbar #navbar > .navbar-nav {
+		border-top: var(--tacit-border-width) solid var(--tacit-color-line);
+	}
+
+	.navbar #navbar form.search > input {
+		border-color: var(--tacit-color-line-strong);
+		color: var(--tacit-color-fg);
+	}
+
+	.navbar #navbar form.search > input::placeholder,
+	.navbar #navbar form.search > i.bi {
+		color: var(--tacit-color-fg-muted);
+	}
+
+	.navbar #navbar form.search > input:hover {
+		background: var(--tacit-color-surface-sunken);
+	}
+
+	.navbar #navbar form.search > i.bi {
+		top: calc(var(--tacit-space-2) + var(--tacit-target-min-compact) / 2);
+		left: calc(var(--tacit-space-4) + var(--tacit-space-3));
+		translate: 0 -50%;
+	}
+
+	.navbar #navbar form.icons {
+		align-self: stretch;
+		margin: 0;
+		padding: var(--tacit-space-3) var(--tacit-space-4) var(--tacit-space-1);
+	}
+
+	body > header form.icons .btn {
+		border-color: var(--tacit-color-line-strong) !important;
+	}
+
+	body > header form.icons .btn,
+	body > header form.icons .btn > .bi {
+		color: var(--tacit-color-fg);
+	}
+
+	body > header form.icons .btn:hover {
+		background: var(--tacit-color-surface-sunken);
+	}
+
+	/* Lista motywu otwiera się w karcie, pod przyciskiem. */
+	body > header form.icons .dropdown-menu {
+		--bs-dropdown-spacer: var(--tacit-space-2);
+		position: static;
+		margin-top: var(--tacit-space-2);
+	}
+
+	/* Otwarte ☰: znak × i obwódka w kolorze akcentu, jak TacitHeaderMenuButton. */
+	body > header .navbar .btn[data-bs-target="#navpanel"][aria-expanded="true"] {
+		border-color: var(--tacit-color-header-accent) !important;
+		box-shadow: inset 0 0 0 var(--tacit-border-width) var(--tacit-color-header-accent);
+	}
+
+	body > header .btn[data-bs-target="#navpanel"][aria-expanded="true"] > .bi-three-dots::before {
+		content: "\f659";
 	}
 }
 
@@ -521,9 +772,11 @@ body[data-yaml-mime] article dl.jumplist > dd > :last-child {
 	margin-bottom: 0;
 }
 
+/* Kolumna nazw rośnie z szerokością treści (44 %, od 18 do 29rem), żeby długie nazwy klas mieściły się w wierszu.
+   Jedna szerokość dla wszystkich grup strony, więc kolumny opisów stoją w jednej linii. */
 @media (min-width: 50em) {
 	body[data-yaml-mime] article dl.jumplist {
-		grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+		grid-template-columns: minmax(0, clamp(18rem, 44%, 29rem)) minmax(0, 1fr);
 	}
 }
 
@@ -616,7 +869,7 @@ body > footer a {
 
 /* Tryb wymuszonych kolorów: cień bieżącej sekcji znika, zostaje podkreślenie. */
 @media (forced-colors: active) {
-	body > header .nav-link.active {
+	body > header .navbar-nav > .nav-item > .nav-link.active {
 		text-decoration: underline;
 		text-decoration-thickness: 3px;
 	}
